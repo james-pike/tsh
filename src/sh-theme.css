@@ -1,0 +1,69 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   The Safety House — light theme layered over the MN2 storefront template.
+   global.css keeps every size, gap and breakpoint (the pixel grid); this file
+   only re-skins it: palette, type, denim + topstitch.
+
+   Palette
+     --sh-ink      #22262b  text
+     --sh-denim    #2d3b4f  primary fills (active tab, buttons, prices)
+     --sh-gold     #e6a817  brand gold — accents, contrast topstitch thread
+     --sh-chambray #eef0f3  quiet panels
+     --sh-paper    #ffffff  card ground
+   Type
+     Black Ops One — the stencil brand voice (logo echo, section titles)
+     Barlow        — body / UI, a workwear-signage grotesk
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --sh-ink: #22262b;
+  --sh-denim: #2d3b4f;
+  --sh-denim-deep: #1f2a38;
+  --sh-gold: #e6a817;
+  --sh-gold-deep: #b98308;
+  --sh-chambray: #eef0f3;
+  --sh-paper: #ffffff;
+  --sh-thread: #e6a817;
+  --sh-stencil: 'Black Ops One', 'Barlow', system-ui, sans-serif;
+
+  --font-sans: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ce-green: var(--sh-denim);
+  --ce-green-dark: #3d4a5c;
+  --ce-gold: var(--sh-denim);
+  --ce-orange: var(--sh-gold);
+  --ce-orange-light: #f0bd3f;
+  --mn-panel: #eceef1;
+  --mn-bar-bg: #e4e7eb;
+  --mn-bar-hi: #d3d8de;
+}
+
+body { color: var(--sh-ink); }
+
+/* ── Denim + topstitch primitives (ported from the Safety House site) ── */
+.sh-denim {
+  background-color: var(--sh-denim-deep);
+  background-image:
+    linear-gradient(rgba(31, 42, 56, 0.55), rgba(31, 42, 56, 0.55)),
+    url('/sh/denim.jpg');
+  background-size: auto, 520px;
+  background-position: center;
+}
+
+/* Contrast topstitch: a dashed gold seam inset on chosen edges — the way
+   jeans are sewn. --seam-inset positions it; edges via the modifier. */
+.sh-seam { position: relative; }
+.sh-seam::after {
+  content: '';
+  position: absolute;
+  inset: var(--seam-inset, 6px);
+  pointer-events: none;
+  border-radius: inherit;
+  --d: 5px; --g: 4px; --w: 1.5px; --step: calc(var(--d) + var(--g));
+  background-image:
+    repeating-linear-gradient(90deg, var(--sh-thread) 0 var(--d), transparent var(--d) var(--step)),
+    repeating-linear-gradient(90deg, var(--sh-thread) 0 var(--d), transparent var(--d) var(--step));
+  background-size: 100% var(--w), 100% var(--w);
+  background-position: 0 0, 0 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+}
+.brand-cluster__logo { display: block; height: 26px; width: auto; }
