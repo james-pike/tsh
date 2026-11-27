@@ -76,7 +76,7 @@ const SLIDES: Slide[] = [
     },
     brands: ["rasco", "bigbill", "carhartt", "pioneer", "toughduck", "dickies", "blaklader", "redkap", "cx2", "viking"],
     badge: "3",
-    cta: { en: "Shop Hi-Vis & FR", fr: "Haute visibilité et ignifuge" },
+    cta: { en: "Shop FR & Hi-Vis", fr: "Ignifuge et haute visibilité" },
     cat: "Hi-Vis & FR",
   },
   {
