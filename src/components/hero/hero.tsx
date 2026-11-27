@@ -81,6 +81,8 @@ const TILES: { img: string; title: L; sub: L; cat?: string; href?: string }[] = 
 ];
 
 const INTERVAL = 7000;
+// The four photo tiles under the carousel; hidden for now (flip to show).
+const SHOW_TILES = false;
 // Logos drawn in white/light artwork sit on a dark chip instead of a paper one.
 const LIGHT_LOGOS = new Set(["carhartt", "stormtech", "cx2"]);
 
@@ -181,7 +183,7 @@ export const Hero = component$(() => {
         </div>
       </div>
 
-      <ul class="sh-hero__strip">
+      {SHOW_TILES && <ul class="sh-hero__strip">
         {TILES.map((tile) => (
           <li key={tile.img}>
             {tile.cat ? (
@@ -197,7 +199,7 @@ export const Hero = component$(() => {
             )}
           </li>
         ))}
-      </ul>
+      </ul>}
     </section>
   );
 });

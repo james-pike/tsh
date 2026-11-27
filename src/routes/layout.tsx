@@ -161,17 +161,16 @@ export const useSubmitOrder = routeAction$(
     }
     const db = createClient({ url: tursoUrl, authToken: tursoToken });
 
-    // The gift card # identifies the employee — every order needs a valid card
-    // (even a credit-card-only one), and the name on the card is the order's
-    // name (the checkout has no name fields when the card carries one). Orders
-    // pay by gift card, topped up by credit card only when short.
-    if (!wantsGift) return fail(400, { message: "Pay with your gift card." });
-    if (!data.giftCardCode) return fail(400, { message: "Enter your gift card number." });
-    const holder = await getGiftCard(db, data.giftCardCode);
-    if (!holder || !holder.active) return fail(400, { message: "Gift card not found or inactive." });
-    const holderName = `${holder.firstName} ${holder.lastName}`.trim();
-    if (holderName) employee.name = holderName;
-    else if (!employee.name?.trim()) return fail(400, { message: "Enter your first and last name." });
+    // A gift card is optional. When one is used, the name on the card is the
+    // order's name; otherwise the customer's own name is required.
+    if (wantsGift) {
+      if (!data.giftCardCode) return fail(400, { message: "Enter your gift card number." });
+      const holder = await getGiftCard(db, data.giftCardCode);
+      if (!holder || !holder.active) return fail(400, { message: "Gift card not found or inactive." });
+      const holderName = `${holder.firstName} ${holder.lastName}`.trim();
+      if (holderName) employee.name = holderName;
+    }
+    if (!employee.name?.trim()) return fail(400, { message: "Enter your first and last name." });
 
     // ---- Resolve the gift-card contribution (if any) ----
     let giftAmount = 0;
@@ -951,10 +950,6 @@ export default component$(() => {
             )}
             {/* EN/FR toggle lives in the footer. The cart button opens the
                 checkout page (cart + checkout are one page); on it, it goes back. */}
-            <button type="button" class="sh-theme-btn" onClick$={toggleTheme} aria-label={locale.value === "fr" ? "Mode clair ou sombre" : "Light or dark mode"}>
-              <svg class="sh-theme-btn__moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
-              <svg class="sh-theme-btn__sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
-            </button>
             <button class={`cart-btn ${cart.items.length > 0 ? "cart-btn--active" : ""}`} onClick$={() => { nav(isCheckout.value ? "/" : "/checkout/"); }}>
               <span class="cart-btn__label cart-btn__label-full">{t("cart.mycart", locale.value)}</span>
               <span class="cart-btn__label-short">{t("cart.short", locale.value)}</span>

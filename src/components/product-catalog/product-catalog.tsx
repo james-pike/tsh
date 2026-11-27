@@ -1104,17 +1104,6 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
                   </li>
                 </ul>
               )}
-              <label class="sh-results__search">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
-                <input
-                  type="search"
-                  value={searchQuery.value}
-                  placeholder={locale.value === "fr" ? "Rechercher des produits" : "Search products"}
-                  aria-label={locale.value === "fr" ? "Rechercher des produits" : "Search products"}
-                  onInput$={(_, el) => { searchQuery.value = el.value; }}
-                  onKeyDown$={(e, el) => { if (e.key === "Escape") { searchQuery.value = ""; el.blur(); } }}
-                />
-              </label>
               <label class="sh-results__sort">
                 <span>{locale.value === "fr" ? "Trier par" : "Sort by"}</span>
                 <select

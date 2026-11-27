@@ -65,9 +65,10 @@ const translations = {
   "cart.continuepayment": { en: "Continue to Payment", fr: "Passer au paiement" },
   // Payment method
   "pay.title": { en: "Payment", fr: "Paiement" },
+  "pay.card": { en: "Credit card", fr: "Carte de crédit" },
   "pay.giftcard": { en: "Gift card", fr: "Carte-cadeau" },
   "pay.giftcard_card": { en: "Gift card + credit card", fr: "Carte-cadeau + carte de crédit" },
-  "pay.gift.label": { en: "Gift card code", fr: "Code de carte-cadeau" },
+  "pay.gift.label": { en: "Gift card (optional)", fr: "Carte-cadeau (facultatif)" },
   "pay.gift.placeholder": { en: "Gift card number", fr: "Numéro de carte-cadeau" },
   "pay.gift.apply": { en: "Apply", fr: "Appliquer" },
   "pay.gift.checking": { en: "Checking…", fr: "Vérification…" },

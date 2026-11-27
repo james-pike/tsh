@@ -743,8 +743,7 @@ html:has(.site-header--gift) .site-header::before { background: var(--sh-denim-d
 /* Search lives in the results bar on desktop; the header keeps logo, nav, cart. */
 .sh-results__search { display: none; }
 @media (min-width: 1025px) {
-  html:has(.site-header--gift) .site-header .site-header__search,
-  html:has(.site-header--gift) .site-header .site-header__search-btn { display: none !important; }
+
   .sh-results__search {
     display: flex;
     align-items: center;
@@ -1070,3 +1069,12 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
 }
 @media (max-width: 900px) { .sh-hero__stage { height: 440px; } .sh-hero__content { bottom: 62px; } }
 @keyframes sh-rise { from { opacity: 0; transform: translateY(calc(-62% + 14px)); } to { opacity: 1; transform: translateY(-62%); } }
+@media (min-width: 901px) { .sh-hero__stage { height: clamp(460px, 60vh, 580px); } }
+@media (max-width: 900px) { .sh-hero__stage { height: 470px; } }
+/* Header search: right side, beside the cart, clear of the centred nav. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .site-header .site-header__search { width: 260px !important; flex: 0 0 260px !important; max-width: 260px !important; }
+}
+@media (min-width: 1025px) and (max-width: 1240px) {
+  html:has(.site-header--gift) .site-header .site-header__search { width: 200px !important; flex-basis: 200px !important; max-width: 200px !important; }
+}

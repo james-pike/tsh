@@ -81,8 +81,9 @@ export default component$(() => {
   const empCity = useSignal("");
   const empPostal = useSignal("");
 
-  // Payment: gift card, or gift card + credit card (Stripe covers the balance).
-  const payMethod = useSignal<"giftcard" | "giftcard_card">("giftcard");
+  // Payment: credit card by default; an applied gift card covers what it can and
+  // a credit card (Stripe) pays any balance.
+  const payMethod = useSignal<"card" | "giftcard" | "giftcard_card">("card");
   const giftCode = useSignal("");
   const giftBalance = useSignal<number | null>(null); // null = not yet checked
   const giftChecking = useSignal(false);
@@ -137,9 +138,10 @@ export default component$(() => {
   const giftShort = useComputed$(() => giftBalance.value != null && giftRemaining.value > 0);
   useTask$(({ track }) => {
     const short = track(() => giftShort.value);
-    payMethod.value = short ? "giftcard_card" : "giftcard";
+    const applied = track(() => giftBalance.value != null);
+    payMethod.value = !applied ? "card" : short ? "giftcard_card" : "giftcard";
   });
-  const goesToCard = useComputed$(() => payMethod.value === "giftcard_card" && giftRemaining.value > 0);
+  const goesToCard = useComputed$(() => payMethod.value === "card" || (payMethod.value === "giftcard_card" && giftRemaining.value > 0));
   const taxLabel = useComputed$(() => {
     if (taxRate.value === undefined) return t("cart.invoice.tax", locale.value);
     const pct = +(taxRate.value * 100).toFixed(3);
@@ -151,7 +153,6 @@ export default component$(() => {
     if (!empFirstName.value.trim() || !empLastName.value.trim() || !empEmail.value.trim()
         || !empPhone.value.trim() || !empProvince.value) return false;
     if (!empAddress1.value.trim() || !empCity.value.trim() || !empPostal.value.trim()) return false;
-    if (giftBalance.value == null) return false; // card not applied yet (it's the employee's ID)
     if (payMethod.value === "giftcard" && giftRemaining.value > 0) return false; // gift doesn't cover it
     return true;
   });
@@ -159,7 +160,6 @@ export default component$(() => {
   // fields — clicking then flags each blank/invalid field right on the field
   // (submitOrder's checks). Non-field blockers still disable it.
   const canTryOrder = useComputed$(() => {
-    if (giftBalance.value == null) return false;
     if (payMethod.value === "giftcard" && giftRemaining.value > 0) return false;
     return true;
   });
@@ -258,7 +258,7 @@ export default component$(() => {
     const device: "mobile" | "tablet" | "desktop" = window.innerWidth <= 600 ? "mobile" : window.innerWidth <= 1024 ? "tablet" : "desktop";
     const orderData = {
       paymentMethod: payMethod.value,
-      giftCardCode: giftCode.value.trim(),
+      giftCardCode: giftBalance.value != null ? giftCode.value.trim() : "",
       device,
       employee: {
         name: `${empFirstName.value} ${empLastName.value}`,
@@ -390,7 +390,7 @@ export default component$(() => {
           <>
             {/* Until a gift card is applied, only the code field shows — the
                 address/contact fields and payment section stay hidden (CSS). */}
-            <div class={`cart-drawer__details-step${giftBalance.value == null ? " cart-drawer__details-step--gift-locked" : ""}`}>
+            <div class="cart-drawer__details-step">
               <Link href="/" class="cart-drawer__back-btn">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
                 {locale.value === "fr" ? "Retour à la boutique" : "Back to shop"}
@@ -472,10 +472,8 @@ export default component$(() => {
                   )}
                   {giftError.value && <div class="checkout-modal__gift-msg checkout-modal__gift-msg--err">{giftError.value}</div>}
                 </div>
-                {/* Once the card is applied, First/Last Name come filled in from the
-                    card — read-only when the card carries a name, since the order
-                    always uses the card holder's name (server side). */}
-                {giftBalance.value != null && (
+                {/* Name: typed in, or filled from an applied gift card (read-only
+                    then, since the order uses the card holder's name). */}
                 <div class="checkout-modal__row">
                   <div class={`checkout-modal__field ${fe.firstName ? "checkout-modal__field--error" : ""}`}>
                     <label>{t("cart.firstname", locale.value)}</label>
@@ -488,7 +486,6 @@ export default component$(() => {
                     <input type="text" value={empLastName.value} readOnly={giftHolder.value} class={giftHolder.value ? "checkout-modal__input--locked" : ""} onInput$={(_, el) => { empLastName.value = el.value; formError.value = ""; delete fe.lastName; }} />
                   </div>
                 </div>
-                )}
                 {/* Full shipping address — all required. */}
                 <div class={`checkout-modal__field ${fe.address ? "checkout-modal__field--error" : ""}`}>
                   <label>{t("cart.address", locale.value)}</label>
@@ -552,9 +549,11 @@ export default component$(() => {
                     // Gift card when it covers the order; gift card + credit card
                     // only when the applied balance falls short (gift card alone
                     // can't pay then).
-                    giftShort.value
-                      ? { key: "giftcard_card" as const, label: t("pay.giftcard_card", locale.value) }
-                      : { key: "giftcard" as const, label: t("pay.giftcard", locale.value) },
+                    giftBalance.value == null
+                      ? { key: "card" as const, label: t("pay.card", locale.value) }
+                      : giftShort.value
+                        ? { key: "giftcard_card" as const, label: t("pay.giftcard_card", locale.value) }
+                        : { key: "giftcard" as const, label: t("pay.giftcard", locale.value) },
                   ].map((opt) => (
                     <button
                       key={opt.key}
