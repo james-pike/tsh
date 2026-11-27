@@ -12,8 +12,7 @@ export const head: DocumentHead = {
   // The first hero slide is the largest paint: fetch it early, at the size the
   // viewport will use.
   links: [
-    { rel: "preload", as: "image", href: "/sh/slide-workwear-1920.webp", media: "(min-width: 901px)", fetchpriority: "high" } as any,
-    { rel: "preload", as: "image", href: "/sh/slide-workwear-900.webp", media: "(max-width: 900px)", fetchpriority: "high" } as any,
+    { rel: "preload", as: "image", href: "/sh/slide-workwear-1440.webp", imagesrcset: "/sh/slide-workwear-900.webp 900w, /sh/slide-workwear-1440.webp 1440w, /sh/slide-workwear-1920.webp 1920w", imagesizes: "(min-width: 1600px) 1600px, 100vw", fetchpriority: "high" } as any,
   ],
   // schema.org LocalBusiness: address, phone and hours for search results.
   scripts: [{

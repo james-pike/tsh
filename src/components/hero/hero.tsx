@@ -124,7 +124,7 @@ const CrossfadeLogo = component$<{ brand: string; delay: number; align: "start" 
         alt={on ? BRAND_NAMES[key] || key : ""}
         width="120"
         height="40"
-        loading="lazy"
+        loading="eager"
         class={`sh-xlogo sh-xlogo--${align}`}
         style={{
           opacity: on ? 1 : 0,
@@ -195,14 +195,16 @@ export const Hero = component$(() => {
     >
       {SLIDES.map((sl, i) => (
         <picture key={sl.img} class="sh-xhero__bg" style={{ opacity: bgSlide.value === i ? 1 : 0 }}>
-          {(i === 0 || restReady.value || bgSlide.value === i) && <source media="(max-width: 900px)" srcset={`/sh/slide-${sl.img}-900.webp`} />}
           <img
-            src={i === 0 || restReady.value || bgSlide.value === i ? `/sh/slide-${sl.img}-1920.webp` : undefined}
+            src={i === 0 || restReady.value || bgSlide.value === i ? `/sh/slide-${sl.img}-1440.webp` : undefined}
+            srcset={i === 0 || restReady.value || bgSlide.value === i ? `/sh/slide-${sl.img}-900.webp 900w, /sh/slide-${sl.img}-1440.webp 1440w, /sh/slide-${sl.img}-1920.webp 1920w` : undefined}
+            sizes="(min-width: 1600px) 1600px, 100vw"
             alt={bgSlide.value === i ? sl.alt[lang] : ""}
             width="1920"
             height="960"
-            fetchPriority={i === 0 ? "high" : undefined}
-            decoding="async"
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : "low"}
+            decoding={i === 0 ? "sync" : "async"}
           />
         </picture>
       ))}
@@ -215,7 +217,7 @@ export const Hero = component$(() => {
 
       {/* Per-slide seal, top-right stamp. */}
       {s.badge && <div class="sh-xhero__seal" style={{ opacity: visible.value ? 0.9 : 0, transition: visible.value ? "opacity 240ms ease 50ms" : "opacity 110ms ease" }}>
-        <img key={`seal-${active.value}`} src={`/sh/seals/${s.badge}.webp`} alt="" aria-hidden="true" width="260" height="260" />
+        <img key={`seal-${active.value}`} src={`/sh/seals/${s.badge}.webp`} alt="" aria-hidden="true" width="260" height="260" loading="eager" decoding="async" />
       </div>}
 
       <div class="sh-xhero__content">

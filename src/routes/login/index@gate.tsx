@@ -36,7 +36,6 @@ export default component$(() => {
       <div class="sh-gate__card">
         <img class="sh-gate__logo" src="/sh/logo-white.png" alt="The Safety House" width="600" height="73" />
         <h1 class="sh-gate__title">Enter Password</h1>
-        <p class="sh-gate__lede">This site is private for now. Enter the password to continue.</p>
         <Form action={login} class="sh-gate__form">
           <input type="hidden" name="next" value={safeNext(loc.url.searchParams.get("next"))} />
           <label class="sh-gate__label" for="gate-pw">Password</label>
@@ -49,7 +48,18 @@ export default component$(() => {
   );
 });
 
+// While the visitor types, fetch what the home page's first screen needs so it
+// appears at once after signing in: the first hero photo, logo, seal and logos.
+const FIRST_SCREEN = [
+  "/sh/logo-600.webp", "/sh/seals/8.webp",
+  ...["carhartt", "dickies", "blaklader", "bigbill", "toughduck", "rasco", "redkap"].map((b) => `/sh/brands/${b}.webp`),
+];
+
 export const head: DocumentHead = {
   title: "The Safety House",
+  links: [
+    { rel: "preload", as: "image", href: "/sh/slide-workwear-1440.webp", imagesrcset: "/sh/slide-workwear-900.webp 900w, /sh/slide-workwear-1440.webp 1440w, /sh/slide-workwear-1920.webp 1920w", imagesizes: "(min-width: 1600px) 1600px, 100vw" } as any,
+    ...FIRST_SCREEN.map((href) => ({ rel: "prefetch", as: "image", href })),
+  ],
   meta: [{ name: "robots", content: "noindex, nofollow" }],
 };
