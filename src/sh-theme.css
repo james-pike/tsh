@@ -1017,3 +1017,29 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
   html:has(.site-header--gift) .site-header__logo { margin-right: auto !important; }
 }
 @media (min-width: 1025px) and (max-width: 1240px) { .sh-nav { gap: 2px; } }
+
+/* ── Scale-up pass: fill the space like the original site ─────────────────── */
+@media (min-width: 901px) {
+  .sh-hero__stage { height: clamp(500px, 68vh, 660px); }
+  .sh-hero__content { max-width: min(760px, 60%); gap: 16px; }
+  .sh-hero__place { font-size: 1.2rem; }
+  .sh-hero__title { font-size: clamp(3.2rem, 6vw, 6rem); line-height: 0.95; }
+  .sh-hero__lede { font-size: clamp(1.25rem, 1.6vw, 1.5rem); max-width: 40ch; }
+  .sh-hero__cta { height: 58px; padding: 0 32px; font-size: 1.2rem; }
+  .sh-hero__brands { gap: 40px; }
+  .sh-hero__brands li { height: 56px; }
+  .sh-hero__brands img { height: 44px; max-width: 160px; }
+  .sh-hero__dot { width: 44px; height: 5px; }
+  .sh-hero__mark { width: 120px; }
+  .sh-tile { height: 180px; }
+  .sh-tile__text { padding: 0 26px 22px; }
+  .sh-tile__text strong { font-size: 1.45rem; }
+  .sh-tile__text span { font-size: 1.05rem; }
+}
+@media (min-width: 1025px) {
+  .brand-cluster__logo { height: 36px; }
+  .sh-nav a { font-size: 1.15rem; padding: 0 16px; }
+  html:has(.site-header--gift) .site-header .cart-btn { font-size: 1.2rem !important; }
+  .sh-results__count strong { font-size: 1.3rem; }
+  .sh-results__count span { font-size: 1.05rem; }
+}
