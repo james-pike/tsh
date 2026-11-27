@@ -57,7 +57,8 @@ const PROVINCE_NAMES: Record<string, string> = {
 // tab bar and breadcrumb look short after a tab click.
 // Store pages, in header / menu / footer order.
 const SITE_PAGES = [
-  { href: "/", en: "Shop", fr: "Boutique" },
+  { href: "/", en: "Home", fr: "Accueil" },
+  { href: "/#catalog", en: "Shop", fr: "Boutique" },
   { href: "/about/", en: "About", fr: "À propos" },
   { href: "/faq/", en: "FAQ", fr: "FAQ" },
   { href: "/contact/", en: "Contact", fr: "Nous joindre" },
@@ -540,6 +541,23 @@ export default component$(() => {
   const locale = useSignal<Locale>(savedLocale.value);
 
   // EN/FR language toggle (footer on tablet+desktop, menu drawer on mobile).
+  // Home → top of the home page; Shop → the catalog (scrolls there on "/",
+  // otherwise opens "/" and lands on the products). Other links navigate as usual.
+  const goPage = $(async (e: Event, href: string) => {
+    const toCatalog = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const catalog = document.querySelector(".home-catalog");
+      if (catalog) window.scrollTo({ top: catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2, behavior: "smooth" });
+    }));
+    if (href === "/#catalog") {
+      e.preventDefault();
+      if (loc.url.pathname !== "/") await nav("/");
+      toCatalog();
+    } else if (href === "/" && loc.url.pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
   const toggleTheme = $(() => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
@@ -839,7 +857,9 @@ export default component$(() => {
           </Link>
           <nav class="sh-nav" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>
             {SITE_PAGES.map((pg) => (
-              <Link key={pg.href} href={pg.href} class={(pg.href === "/" ? loc.url.pathname === "/" || /^\/[A-Z]{2}-\d+\/?$/.test(loc.url.pathname) : loc.url.pathname.startsWith(pg.href)) ? "active" : ""}>{locale.value === "fr" ? pg.fr : pg.en}</Link>
+              <Link key={pg.href} href={pg.href}
+                class={(pg.href === "/" ? loc.url.pathname === "/" : pg.href === "/#catalog" ? /^\/[A-Z]{2}-\d+\/?$/.test(loc.url.pathname) : loc.url.pathname.startsWith(pg.href)) ? "active" : ""}
+                onClick$={(e) => goPage(e, pg.href)}>{locale.value === "fr" ? pg.fr : pg.en}</Link>
             ))}
           </nav>
           <nav class="site-header__nav">
@@ -1139,7 +1159,7 @@ export default component$(() => {
             </div>
             <nav class="sh-drawer-pages" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>
               {SITE_PAGES.map((pg) => (
-                <Link key={pg.href} href={pg.href} onClick$={() => { menuOpen.value = false; }}>{locale.value === "fr" ? pg.fr : pg.en}</Link>
+                <Link key={pg.href} href={pg.href} onClick$={(e) => { menuOpen.value = false; goPage(e, pg.href); }}>{locale.value === "fr" ? pg.fr : pg.en}</Link>
               ))}
             </nav>
           </nav>
