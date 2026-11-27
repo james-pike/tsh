@@ -125,6 +125,7 @@ const translations = {
   "cat.Workwear": { en: "Workwear", fr: "Vêtements de travail" },
   "cat.Hi-Vis & FR": { en: "Hi-Vis & FR", fr: "Haute visibilité et ignifuge" },
   "cat.Casual": { en: "Casual", fr: "Tout-aller" },
+  "cat.Safety Supplies": { en: "Safety Supplies", fr: "Fournitures de sécurité" },
   "cat.Hi-Vis": { en: "Hi-Vis", fr: "Haute visibilité" },
   "cat.FR Clothing": { en: "FR Clothing", fr: "Vêtements ignifuges" },
   "cat.Coveralls": { en: "Coveralls", fr: "Combinaisons" },

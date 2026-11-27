@@ -1351,3 +1351,13 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   html:has(.site-header--gift) .site-header .brand-cluster__logo { height: 32px; }
 }
 .sh-filter-more { margin: 4px 0 6px 16px; padding: 4px 0; border: 0; background: none; color: var(--sh-denim); font: inherit; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* Sidebar rows: sized so the longest collection name fits, bold or not. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .home-catalog__catnav-item { font-size: 1.08rem !important; gap: 9px !important; }
+  html:has(.site-header--gift) .sh-catgroup__item { font-size: 1rem !important; }
+}
+@media (min-width: 1025px) and (max-width: 1180px) {
+  html:has(.site-header--gift) .home-catalog__catnav-item { font-size: 0.95rem !important; gap: 7px !important; padding-left: 12px !important; padding-right: 10px !important; }
+  html:has(.site-header--gift) .sh-catgroup__item { padding-left: 34px !important; font-size: 0.92rem !important; }
+}
+@media (min-width: 1025px) and (max-width: 1180px) { html:has(.site-header--gift) .home-catalog__catnav-icon { display: none !important; } }

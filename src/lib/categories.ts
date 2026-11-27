@@ -14,7 +14,7 @@ export const CATEGORY_GROUPS: { key: string; cats: string[] }[] = [
   { key: "Hi-Vis & FR", cats: ["Hi-Vis", "FR Clothing"] },
   { key: "Footwear", cats: ["Footwear"] },
   { key: "Casual", cats: ["Fleece", "Polos"] },
-  { key: "Accessories", cats: ["Gloves", "Headwear", "Bags"] },
+  { key: "Safety Supplies", cats: ["Gloves", "Headwear", "Bags"] },
 ];
 /** The categories a selection covers ("All" -> null = everything). */
 export const catsFor = (sel: string): string[] | null =>
@@ -28,7 +28,7 @@ export const CATEGORY_ICONS: Record<string, string> = {
   "Workwear": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 5 5v16h14V5l-4-2-3 3-3-3zM12 6v15"/></svg>',
   "Hi-Vis & FR": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 6v15h16V6l-5-3M9 3l3 4 3-4M12 7v14"/></svg>',
   "Casual": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4 6 2 9.5 5 12v9h14v-9l3-2.5L20 6l-4.5-3"/><path d="M8.5 3a3.5 3.5 0 007 0"/></svg>',
-  "Accessories": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 13H5L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
+  "Safety Supplies": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 13H5L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
   "Hi-Vis": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 6v15h16V6l-5-3M9 3l3 4 3-4M12 7v14"/></svg>',
   "FR Clothing": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5-1-7z"/></svg>',
   "Shirts": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 3 6l2 2 1-1v14h12V7l1 1 2-2-3-3-3 2a3 3 0 0 1-6 0z"/></svg>',

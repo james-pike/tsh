@@ -948,7 +948,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               with a SKU count pill. The tab strip stays for mobile/tablet. */}
           <nav class="home-catalog__catnav" aria-label="Collections">
             <div class="home-catalog__catnav-head">
-              <div class="home-catalog__catnav-title">{(locale.value === "fr" ? "Catégories" : "Categories")}</div>
+              <div class="home-catalog__catnav-title">{"Collections"}</div>
             </div>
             <button
               class={`home-catalog__catnav-item ${activeCat.value === "All" ? "active" : ""}`}
