@@ -1235,7 +1235,7 @@ html:has(.site-header--gift) .home-catalog__catnav-item:not(.sh-catgroup__head[a
 }
 @media (min-width: 1000px) and (max-width: 1100px) {
   html:has(.site-header--gift) .home-catalog__inner {
-    background: linear-gradient(90deg, var(--sh-canvas) 0 220px, var(--sh-line) 220px 221px, var(--sh-paper) 221px) !important;
+    background: linear-gradient(90deg, var(--sh-canvas) 0 230px, var(--sh-line) 230px 231px, var(--sh-paper) 231px) !important;
   }
 }
 /* Product page: room above the photo and the title, top-aligned. */
@@ -1537,3 +1537,13 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   .sh-xhero__title { font-size: 5rem; }
 }
 @media (min-width: 1024px) { .sh-xhero__title { font-size: min(5rem, 5vw); } }
+
+/* Sidebar width: one sixth of the store column (≈267px at the 1600px max),
+   never narrower than 256px. Product columns are then 5/24 each. */
+@media (min-width: 1101px) {
+  html:has(.site-header--gift) { --sh-side: max(256px, calc(var(--site-max) / 6)); }
+  html:has(.site-header--gift) .home-catalog__inner { grid-template-columns: var(--sh-side) minmax(0, 1fr) !important; }
+  html:has(.site-header--gift) .home-catalog__inner {
+    background: linear-gradient(90deg, var(--sh-canvas) 0 var(--sh-side), var(--sh-line) var(--sh-side) calc(var(--sh-side) + 1px), var(--sh-paper) calc(var(--sh-side) + 1px)) !important;
+  }
+}
