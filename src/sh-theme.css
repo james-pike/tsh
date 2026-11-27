@@ -1770,3 +1770,5 @@ html:has(.site-header--gift) .checkout-modal__gift--entry .checkout-modal__gift-
 /* First paint: no delayed entrance on the logo row; it appears with the cover. */
 .sh-xhero__brands { animation: none; }
 .sh-gate__title { margin-bottom: 20px; }
+/* Headline a touch smaller. */
+@media (min-width: 1024px) { .sh-xhero__title { font-size: min(5.3rem, 5.25vw); } }
