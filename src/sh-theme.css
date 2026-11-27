@@ -903,3 +903,56 @@ html:has(.site-header--gift) body .site-header.site-header--gift .site-header__i
     padding-bottom: 20px !important;
   }
 }
+
+/* ── Grouped categories ──────────────────────────────────────────────────── */
+html:has(.site-header--gift) .sh-catgroup__head .home-catalog__catnav-label { flex: 1; }
+html:has(.site-header--gift) .sh-catgroup__head::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: 10px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(-45deg);
+  opacity: 0.55;
+  flex: 0 0 auto;
+}
+html:has(.site-header--gift) .sh-catgroup--open > .sh-catgroup__head::after { transform: rotate(45deg) translate(-2px, -2px); }
+html:has(.site-header--gift) .sh-catgroup__head:not([aria-expanded])::after { display: none; }
+html:has(.site-header--gift) .sh-catgroup__head--within { color: var(--sh-ink) !important; font-weight: 700 !important; }
+html:has(.site-header--gift) .sh-catgroup--open { padding-bottom: 6px; box-shadow: inset 0 -1px 0 var(--sh-line); }
+html:has(.site-header--gift) .sh-catgroup__item {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  padding-left: 44px !important;
+  font-size: 0.95em !important;
+}
+html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { flex: 1; }
+
+/* Phones / tablets: a group's categories as chips in the results bar. */
+.sh-subcats { display: none; }
+@media (max-width: 1024px) {
+  .sh-subcats {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    order: 5;
+  }
+  .sh-subcats::-webkit-scrollbar { display: none; }
+  .sh-subcats__chip {
+    flex: 0 0 auto;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--sh-line);
+    border-radius: 16px;
+    background: var(--sh-paper);
+    color: var(--sh-ink-2);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sh-subcats__chip.active { background: var(--sh-denim); border-color: var(--sh-denim); color: #fff; }
+}

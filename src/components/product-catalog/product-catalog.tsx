@@ -2,7 +2,7 @@ import { component$, useSignal, useComputed$, useContext, $, useTask$, useVisibl
 import { useLocation, useNavigate } from "@builder.io/qwik-city";
 import { LocaleContext, t } from "../../i18n";
 import { allProducts, categoryLabel, colorName } from "../../routes/apparel/products";
-import { GIFT_CATEGORIES, CATEGORY_ICONS } from "../../lib/categories";
+import { GIFT_CATEGORIES, CATEGORY_ICONS, CATEGORY_GROUPS, catsFor, groupOf, catSlug } from "../../lib/categories";
 import type { Product } from "../../routes/apparel/products";
 import { sizeGroups, sortColorsWhiteLast } from "../../routes/apparel/utils";
 import { stickyTop } from "../../routes/layout";
@@ -151,7 +151,7 @@ export function stripBrand(title: string, brand: string | null): string {
 
 // #<category> hash -> category name (e.g. "#fleece" selects the Fleece tab).
 const HASH_TO_CAT: Record<string, string> = Object.fromEntries(
-  GIFT_CATEGORIES.filter((c) => c !== "All").map((c) => [c.toLowerCase().replace(/\s+/g, "-"), c]),
+  [...GIFT_CATEGORIES.filter((c) => c !== "All"), ...CATEGORY_GROUPS.map((g) => g.key)].map((c) => [catSlug(c), c]),
 );
 
 // Brands carried, in sidebar display order. A brand must be listed here to show
@@ -720,6 +720,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
   const categoryCounts = useComputed$(() => {
     const counts: Record<string, number> = { All: baseProducts.value.length };
     for (const p of baseProducts.value) counts[p.category] = (counts[p.category] ?? 0) + 1;
+    for (const g of CATEGORY_GROUPS) counts[g.key] = g.cats.reduce((n, c) => n + (counts[c] ?? 0), 0);
     return counts;
   });
 
@@ -743,7 +744,12 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       }));
       return;
     }
-    if (activeCat.value === cat) { activeCat.value = "All"; scrollProductsBelowBar(); return; }
+    if (activeCat.value === cat) {
+      const g = groupOf(cat);
+      activeCat.value = g && g.key !== cat && g.cats.length > 1 ? g.key : "All";
+      scrollProductsBelowBar();
+      return;
+    }
     activeCat.value = cat;
     scrollProductsBelowBar();
   });
@@ -763,7 +769,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
   const facetOptions = useComputed$(() => {
     const inCat = activeCat.value === "All"
       ? baseProducts.value
-      : baseProducts.value.filter((p) => p.category === activeCat.value);
+      : baseProducts.value.filter((p) => (catsFor(activeCat.value) ?? []).includes(p.category));
     const genders = new Set(inCat.map(genderOf));
     const sizes = new Set(inCat.flatMap((p) => sizesOf(p)));
     const brands = new Set(inCat.map(brandOf).filter(Boolean) as string[]);
@@ -797,7 +803,8 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
     }
 
     if (activeCat.value !== "All") {
-      return applyFacets(products.filter((p) => p.category === activeCat.value));
+      const cats = catsFor(activeCat.value) ?? [];
+      return applyFacets(products.filter((p) => cats.includes(p.category)));
     }
 
     return applyFacets(products);
@@ -847,10 +854,10 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               tabsAtEnd.value = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
             }}
           >
-            {GIFT_CATEGORIES.map((cat) => (
+            {["All", ...CATEGORY_GROUPS.map((g) => g.key)].map((cat) => (
               <button
                 key={cat}
-                class={`apparel-titlebar__tab ${activeCat.value === cat ? "active" : ""}`}
+                class={`apparel-titlebar__tab ${activeCat.value === cat || (cat !== "All" && groupOf(activeCat.value)?.key === cat) ? "active" : ""}`}
                 onClick$={(_, el) => {
                   // Center the tapped tab in the scrollable strip so an
                   // edge tap reveals the neighboring categories (no-op when
@@ -940,21 +947,40 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
             <div class="home-catalog__catnav-head">
               <div class="home-catalog__catnav-title">{(locale.value === "fr" ? "Catégories" : "Categories")}</div>
             </div>
-            {GIFT_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                class={`home-catalog__catnav-item ${activeCat.value === cat ? "active" : ""}`}
-                onClick$={() => selectCat(cat)}
-              >
-                <span class="home-catalog__catnav-icon" dangerouslySetInnerHTML={CATEGORY_ICONS[cat]} />
-                <span class="home-catalog__catnav-label">
-                  {cat === "All"
-                    ? t("apparel.all", locale.value)
-                    : categoryLabel(cat, locale.value)}
-                </span>
-                <span class="home-catalog__catnav-count">{categoryCounts.value[cat] ?? 0}</span>
-              </button>
-            ))}
+            <button
+              class={`home-catalog__catnav-item ${activeCat.value === "All" ? "active" : ""}`}
+              onClick$={() => selectCat("All")}
+            >
+              <span class="home-catalog__catnav-icon" dangerouslySetInnerHTML={CATEGORY_ICONS["All"]} />
+              <span class="home-catalog__catnav-label">{t("apparel.all", locale.value)}</span>
+              <span class="home-catalog__catnav-count">{categoryCounts.value["All"] ?? 0}</span>
+            </button>
+            {CATEGORY_GROUPS.map((g) => {
+              const open = g.cats.length > 1 && (activeCat.value === g.key || g.cats.includes(activeCat.value));
+              return (
+                <div key={g.key} class={`sh-catgroup ${open ? "sh-catgroup--open" : ""}`}>
+                  <button
+                    class={`home-catalog__catnav-item sh-catgroup__head ${activeCat.value === g.key ? "active" : ""} ${g.cats.includes(activeCat.value) ? "sh-catgroup__head--within" : ""}`}
+                    aria-expanded={g.cats.length > 1 ? open : undefined}
+                    onClick$={() => selectCat(g.key)}
+                  >
+                    <span class="home-catalog__catnav-icon" dangerouslySetInnerHTML={CATEGORY_ICONS[g.key]} />
+                    <span class="home-catalog__catnav-label">{categoryLabel(g.key, locale.value)}</span>
+                    <span class="home-catalog__catnav-count">{categoryCounts.value[g.key] ?? 0}</span>
+                  </button>
+                  {open && g.cats.map((cat) => (
+                    <button
+                      key={cat}
+                      class={`home-catalog__catnav-item sh-catgroup__item ${activeCat.value === cat ? "active" : ""}`}
+                      onClick$={() => selectCat(cat)}
+                    >
+                      <span class="home-catalog__catnav-label">{categoryLabel(cat, locale.value)}</span>
+                      <span class="home-catalog__catnav-count">{categoryCounts.value[cat] ?? 0}</span>
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
           </nav>
           {!isPdp.value && facetOptions.value.genders.length >= 1 && (
             <div class="home-catalog__filter-group">
@@ -1039,6 +1065,20 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
                 </strong>
                 <span>{sorted.value.length} {locale.value === "fr" ? (sorted.value.length === 1 ? "article" : "articles") : (sorted.value.length === 1 ? "item" : "items")}</span>
               </p>
+              {(() => {
+                const g = groupOf(activeCat.value);
+                if (!g || g.cats.length < 2 || searchQuery.value) return null;
+                return (
+                  <div class="sh-subcats" role="group" aria-label={categoryLabel(g.key, locale.value)}>
+                    {[g.key, ...g.cats].map((c) => (
+                      <button key={c} type="button" class={`sh-subcats__chip ${activeCat.value === c ? "active" : ""}`}
+                        onClick$={() => { activeCat.value = c; }}>
+                        {c === g.key ? (locale.value === "fr" ? "Tout" : "All") : categoryLabel(c, locale.value)}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
               {(effFilters.value.genders.length > 0 || effFilters.value.brands.length > 0) && (
                 <ul class="sh-results__chips" aria-label={locale.value === "fr" ? "Filtres actifs" : "Active filters"}>
                   {effFilters.value.genders.map((g) => (

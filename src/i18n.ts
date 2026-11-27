@@ -121,6 +121,9 @@ const translations = {
   "order.continue": { en: "Home", fr: "Accueil" },
 
   // Categories (used in apparel chips & product cards)
+  "cat.Workwear": { en: "Workwear", fr: "Vêtements de travail" },
+  "cat.Hi-Vis & FR": { en: "Hi-Vis & FR", fr: "Haute visibilité et ignifuge" },
+  "cat.Casual": { en: "Casual", fr: "Tout-aller" },
   "cat.Hi-Vis": { en: "Hi-Vis", fr: "Haute visibilité" },
   "cat.FR Clothing": { en: "FR Clothing", fr: "Vêtements ignifuges" },
   "cat.Coveralls": { en: "Coveralls", fr: "Combinaisons" },
