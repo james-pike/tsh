@@ -1547,3 +1547,5 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
     background: linear-gradient(90deg, var(--sh-canvas) 0 var(--sh-side), var(--sh-line) var(--sh-side) calc(var(--sh-side) + 1px), var(--sh-paper) calc(var(--sh-side) + 1px)) !important;
   }
 }
+/* Desktop carousel: about 82% of the screen height, so the catalog shows below it. */
+@media (min-width: 1025px) { .sh-xhero { min-height: clamp(600px, 82svh, 860px); } }
