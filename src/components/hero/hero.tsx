@@ -19,6 +19,8 @@ type Slide = {
   img: string;
   alt: L;
   head: [L, L];
+  /** Colour of the headline's second word (defaults to gold). */
+  accent?: string;
   /** Small badge above the headline. */
   eyebrow: L;
   sub: L;
@@ -77,6 +79,7 @@ const SLIDES: Slide[] = [
   {
     img: "embroidery",
     alt: { en: "In-house commercial embroidery machine stitching a garment", fr: "Une machine à broder commerciale en action, sur place" },
+    accent: "#5aa9e6",
     eyebrow: { en: "In-house embroidery & screen print", fr: "Broderie et sérigraphie sur place" },
     head: [{ en: "Custom Embroidery", fr: "Broderie sur mesure" }, { en: "Built for Crews", fr: "Pour les équipes" }],
     sub: {
@@ -222,7 +225,7 @@ export const Hero = component$(() => {
               const i = t.indexOf(" ");
               return (
                 <span style={fade(60)}>
-                  {i === -1 ? t : <>{t.slice(0, i)} <span class="sh-xhero__accent">{t.slice(i + 1)}</span></>}
+                  {i === -1 ? t : <>{t.slice(0, i)} <span class="sh-xhero__accent" style={s.accent ? { color: s.accent } : undefined}>{t.slice(i + 1)}</span></>}
                 </span>
               );
             })()}
