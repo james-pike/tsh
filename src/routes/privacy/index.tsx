@@ -1,55 +1,54 @@
 import { component$, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Link } from "@builder.io/qwik-city";
-import { LocaleContext, t } from "../../i18n";
+import { LocaleContext } from "../../i18n";
+import { InfoPage, STORE } from "../../components/info-page/info-page";
 
 export default component$(() => {
   const locale = useContext(LocaleContext);
-  const email = "info@safetyhouse.ca";
-  const body = t("privacy.body", locale.value);
-  const [beforeResend, afterResend = ""] = body.split("Resend");
-  const [middle = "", afterEmail = ""] = afterResend.split(email);
+  const fr = locale.value === "fr";
   return (
-    // Reuse the shared page frame (surround + card ring + the persistent orange
-    // strip below the header) so this document sits inside the same card the
-    // catalog and product pages use — only the strip's text changes per view.
-    <div class="privacy-page apparel-page dot-pattern">
-      <div class="apparel-catalog" id="products">
-        <nav class="pdp-breadcrumb" aria-label="Breadcrumb">
-          <Link
-            href="/"
-            class="pdp-breadcrumb__link pdp-breadcrumb__back"
-            onClick$={(e) => {
-              // Go back to wherever the user came from rather than always Home;
-              // fall back to Home (the href) when there's no history to go back to.
-              if (typeof window !== "undefined" && window.history.length > 1) {
-                e.preventDefault();
-                window.history.back();
-              }
-            }}
-          >
-            <svg class="pdp-breadcrumb__arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            {t("nav.back", locale.value)}
-          </Link>
-          <span class="pdp-breadcrumb__sku">{t("privacy.title", locale.value)}</span>
-        </nav>
-        <div class="product-detail">
-          <div class="doc-panel">
-            <h1 class="privacy-page__title">{t("privacy.title", locale.value)}</h1>
-            <p class="privacy-page__body">
-              {beforeResend}
-              <a class="privacy-page__contact-link" href="https://resend.com" target="_blank" rel="noopener noreferrer">Resend</a>
-              {middle}
-              <a class="privacy-page__contact-link" href={`mailto:${email}`}>{email}</a>
-              {afterEmail}
-            </p>
-          </div>
-        </div>
+    <InfoPage
+      title={fr ? "Politique de confidentialité" : "Privacy policy"}
+      lede={fr ? "Ce que nous recueillons quand vous commandez, et pourquoi." : "What we collect when you order, and why."}
+    >
+      <div class="sh-prose">
+        <h2>{fr ? "Votre commande" : "Your order"}</h2>
+        <p>
+          {fr
+            ? "Notre base de données conserve votre nom et le détail de votre commande (articles, montants, mode de paiement). Votre courriel, votre téléphone et votre adresse de livraison n’y sont pas conservés."
+            : "Our order database keeps your name and the details of your order (items, amounts, how you paid). Your email, phone number and shipping address are not stored there."}
+        </p>
+        <h2>{fr ? "Courriels de confirmation" : "Confirmation emails"}</h2>
+        <p>
+          {fr
+            ? "Votre courriel, votre téléphone et votre adresse figurent dans le courriel de confirmation de commande. Ces courriels sont envoyés par un fournisseur tiers ("
+            : "Your email, phone number and address appear in the order confirmation email. Those emails are sent by a third-party provider ("}
+          <a href="https://resend.com" target="_blank" rel="noopener noreferrer">Resend</a>
+          {fr ? ") et conservés jusqu’à 30 jours avant d’être supprimés." : ") and kept for up to 30 days before they are deleted."}
+        </p>
+        <h2>{fr ? "Paiement" : "Payment"}</h2>
+        <p>
+          {fr
+            ? "Les paiements par carte de crédit sont traités par Stripe. Nous ne voyons jamais et ne conservons jamais votre numéro de carte."
+            : "Credit card payments are processed by Stripe. We never see or store your card number."}
+        </p>
+        <h2>{fr ? "Dans votre navigateur" : "In your browser"}</h2>
+        <p>
+          {fr
+            ? "Votre panier, votre langue et votre choix de mode clair ou sombre sont gardés dans votre navigateur pour vos prochaines visites. Ils ne nous sont pas envoyés."
+            : "Your cart, language and light or dark mode choice are kept in your browser for your next visit. They are not sent to us."}
+        </p>
+        <h2>{fr ? "Questions" : "Questions"}</h2>
+        <p>
+          {fr ? "Écrivez-nous à " : "Email us at "}<a href={`mailto:${STORE.email}`}>{STORE.email}</a>
+          {fr ? " ou appelez au " : " or call "}<a href={STORE.tel}>{STORE.phone}</a>.
+        </p>
       </div>
-    </div>
+    </InfoPage>
   );
 });
 
 export const head: DocumentHead = {
-  title: "Privacy Policy — The Safety House",
+  title: "Privacy policy — The Safety House",
+  meta: [{ name: "description", content: "What The Safety House collects when you order, and why." }],
 };

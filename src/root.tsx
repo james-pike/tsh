@@ -25,7 +25,7 @@ export default component$(() => {
     <QwikCityProvider viewTransition={false}>
       <head>
         <meta charset="utf-8" />
-        <meta name="theme-color" content="#ffffff" />
+        <meta name="theme-color" content="#1a2433" />
         <meta name="google" content="notranslate" />
         {/* The Safety House mark. Explicit tags — without them the browser silently falls
             back to /favicon.ico, which used to be the inherited pinwheel. */}

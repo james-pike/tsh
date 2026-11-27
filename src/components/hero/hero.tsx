@@ -123,6 +123,11 @@ export const Hero = component$(() => {
         onMouseLeave$={() => (paused.value = false)}
         onFocusIn$={() => (paused.value = true)}
         onFocusOut$={() => (paused.value = false)}
+        tabIndex={0}
+        onKeyDown$={(e) => {
+          if (e.key === "ArrowRight") active.value = (active.value + 1) % SLIDES.length;
+          else if (e.key === "ArrowLeft") active.value = (active.value - 1 + SLIDES.length) % SLIDES.length;
+        }}
         onClick$={(e) => {
           // Click the photo to advance; links, buttons and the dots keep their own job.
           if ((e.target as HTMLElement).closest("a, button")) return;
@@ -160,6 +165,25 @@ export const Hero = component$(() => {
             )}
           </div>
         </div>
+
+        {/* Slide index (desktop): each slide's name, a rule and a diamond; the
+            active rule fills as the slide's timer runs. */}
+        <ul class="sh-hero__index" aria-label={lang === "fr" ? "Diapositives" : "Slides"}>
+          {SLIDES.map((sl, i) => (
+            <li key={sl.img}>
+              <button
+                type="button"
+                class={`sh-hero__index-item ${i === active.value ? "is-active" : ""} ${paused.value ? "is-paused" : ""}`}
+                aria-current={i === active.value ? "true" : undefined}
+                onClick$={() => (active.value = i)}
+              >
+                <span class="sh-hero__index-label">{sl.title[lang]}</span>
+                <span class="sh-hero__index-rule" aria-hidden="true" />
+                <span class="sh-hero__index-mark" aria-hidden="true">{i === active.value ? "◆" : "◇"}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
 
         <div class="sh-hero__foot">
           <ul class="sh-hero__brands" aria-label={lang === "fr" ? "Marques offertes" : "Brands we carry"}>

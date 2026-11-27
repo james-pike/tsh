@@ -15,10 +15,29 @@ export const head: DocumentHead = {
     { rel: "preload", as: "image", href: "/sh/slide-workwear-1920.webp", media: "(min-width: 901px)", fetchpriority: "high" } as any,
     { rel: "preload", as: "image", href: "/sh/slide-workwear-900.webp", media: "(max-width: 900px)", fetchpriority: "high" } as any,
   ],
+  // schema.org LocalBusiness: address, phone and hours for search results.
+  scripts: [{
+    props: { type: "application/ld+json" },
+    script: JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ClothingStore",
+      name: "The Safety House",
+      description: "Workwear, CSA safety footwear and in-house embroidery.",
+      telephone: "+1-613-224-6804",
+      email: "info@safetyhouse.ca",
+      address: { "@type": "PostalAddress", streetAddress: "595 West Hunt Club Road", addressLocality: "Nepean", addressRegion: "ON", postalCode: "K2G 5X6", addressCountry: "CA" },
+      openingHoursSpecification: [
+        { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Friday"], opens: "08:30", closes: "18:00" },
+        { "@type": "OpeningHoursSpecification", dayOfWeek: "Thursday", opens: "08:30", closes: "19:00" },
+        { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "09:00", closes: "16:00" },
+      ],
+      sameAs: ["https://www.instagram.com/thesafetyhouse/", "https://www.facebook.com/thesafetyhouse/"],
+    }),
+  }],
   title: "The Safety House — Workwear & Safety Footwear, Ottawa",
   meta: [
     { name: "description", content: "Workwear, CSA safety footwear and in-house embroidery from The Safety House in Ottawa." },
-    { name: "theme-color", content: "#ffffff" },
+    { name: "theme-color", content: "#1a2433" },
     { property: "og:title", content: "The Safety House" },
     { property: "og:description", content: "Workwear, CSA safety footwear and in-house embroidery from The Safety House in Ottawa." },
     { property: "og:type", content: "website" },
