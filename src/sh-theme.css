@@ -1332,3 +1332,21 @@ html:has(.site-header--gift) .checkout-modal__pay-opt.active { border-color: #1a
 @media (max-width: 600px) { .sh-results__count { flex: 1 1 0; min-width: 0; } .sh-results__sort { flex: 0 0 auto; } }
 html:has(.site-header--gift) .product-modal__details li { list-style: none !important; }
 html:has(.site-header--gift) .product-modal__details li::marker { content: '' !important; }
+
+/* One desktop gutter (32px) for header logo, footer and information pages. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .site-header__inner { padding-left: 0 !important; }
+  html:has(.site-header--gift) .site-header__logo { margin-left: 32px !important; }
+  .sh-footer__inner { padding-left: 32px; padding-right: 32px; }
+  .sh-footer__base { padding-left: 32px; padding-right: 32px; }
+  .sh-page__band { padding-left: 32px; padding-right: 32px; }
+  .sh-page__body { padding-left: 32px; padding-right: 32px; }
+}
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) body .site-header .site-header__inner { padding-left: 0 !important; }
+  html:has(.site-header--gift) body .site-header .site-header__inner .site-header__logo { margin-left: 32px !important; }
+}
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) body .site-header .site-header__inner .site-header__logo { transform: none !important; }
+  html:has(.site-header--gift) .site-header .brand-cluster__logo { height: 32px; }
+}
