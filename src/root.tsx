@@ -46,7 +46,8 @@ export default component$(() => {
           body.loading{opacity:0}
           body.ready{opacity:1;transition:opacity 0.1s ease}
         `} />
-        {/* Hero intro animations play on every home-page render — no session gate. */}
+        {/* Theme before first paint (no light flash for dark-mode visitors). */}
+        <script dangerouslySetInnerHTML={`(function(){try{var t=localStorage.getItem('sh-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})()`} />
       </head>
       <body lang="en" translate="no" class="notranslate loading">
         <RouterOutlet />

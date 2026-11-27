@@ -4,7 +4,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-  X-Robots-Tag: noindex, nofollow
 
 # Cloudflare Pages serves static assets with `max-age=0, must-revalidate` unless
 # told otherwise, so without the rules below EVERY asset — every product photo,
@@ -30,6 +29,12 @@
   Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
 
 /textures/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+
+/gift/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+
+/sh/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
 
 # HTML is server-rendered per request and must not be cached by the browser.

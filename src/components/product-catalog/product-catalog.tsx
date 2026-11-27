@@ -786,6 +786,12 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       // activeCat here carries the selection over to the grid.
       activeCat.value = cat;
       await nav("/");
+      // The home page opens with the store-front hero; a category pick should
+      // land on the products, so jump past it once the grid has rendered.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const catalog = document.querySelector(".home-catalog");
+        if (catalog) window.scrollTo({ top: catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2, behavior: "instant" });
+      }));
       return;
     }
     if (activeCat.value === cat) { activeCat.value = "All"; scrollProductsBelowBar(); return; }

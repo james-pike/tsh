@@ -309,7 +309,7 @@ export const useSubmitOrder = routeAction$(
       if (b && !/^https?:\/\//i.test(b)) b = "https://" + b;
       let origin = url.origin;
       try { origin = new URL(b).origin; } catch { origin = url.origin; }
-      return `${origin}/favicon-512.png`;
+      return `${origin}/sh/logo-white.png`;
     })();
 
     // Build the confirmation-email payload once (used by the no-card path and
@@ -533,6 +533,12 @@ export default component$(() => {
   const locale = useSignal<Locale>(savedLocale.value);
 
   // EN/FR language toggle (footer on tablet+desktop, menu drawer on mobile).
+  const toggleTheme = $(() => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("sh-theme", next); } catch { /* private mode */ }
+  });
+
   const toggleLocale = $(() => {
     locale.value = locale.value === "en" ? "fr" : "en";
     document.cookie = `${LOCALE_COOKIE}=${locale.value};path=/;max-age=31536000`;
@@ -936,6 +942,10 @@ export default component$(() => {
             )}
             {/* EN/FR toggle lives in the footer. The cart button opens the
                 checkout page (cart + checkout are one page); on it, it goes back. */}
+            <button type="button" class="sh-theme-btn" onClick$={toggleTheme} aria-label={locale.value === "fr" ? "Mode clair ou sombre" : "Light or dark mode"}>
+              <svg class="sh-theme-btn__moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+              <svg class="sh-theme-btn__sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+            </button>
             <button class={`cart-btn ${cart.items.length > 0 ? "cart-btn--active" : ""}`} onClick$={() => { nav(isCheckout.value ? "/" : "/checkout/"); }}>
               <span class="cart-btn__label cart-btn__label-full">{t("cart.mycart", locale.value)}</span>
               <span class="cart-btn__label-short">{t("cart.short", locale.value)}</span>
@@ -1156,6 +1166,10 @@ export default component$(() => {
             <a href="mailto:info@safetyhouse.ca">info@safetyhouse.ca</a>
             <Link href="/privacy/">{t("footer.privacypolicy", locale.value)}</Link>
             <button type="button" class="sh-footer__locale" onClick$={toggleLocale} aria-label="Toggle language">{locale.value === "en" ? "Français" : "English"}</button>
+            <button type="button" class="sh-footer__locale sh-footer__theme" onClick$={toggleTheme}>
+              <span class="sh-theme-label--light">{locale.value === "fr" ? "Mode sombre" : "Dark mode"}</span>
+              <span class="sh-theme-label--dark">{locale.value === "fr" ? "Mode clair" : "Light mode"}</span>
+            </button>
           </div>
           <img class="sh-footer__mule" src="/sh/stubbornly-different.png" alt="Stubbornly Different" width="2400" height="3000" loading="lazy" />
         </div>
