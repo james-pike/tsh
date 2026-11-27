@@ -1191,17 +1191,19 @@ export default component$(() => {
             <a href="tel:+16132246804">613-224-6804</a>
             <a href="mailto:info@safetyhouse.ca">info@safetyhouse.ca</a>
             <Link href="/contact/">{locale.value === "fr" ? "Heures d’ouverture" : "Store hours"}</Link>
-            <button type="button" class="sh-footer__locale" onClick$={toggleLocale} aria-label="Toggle language">{locale.value === "en" ? "Français" : "English"}</button>
-            <button type="button" class="sh-footer__locale sh-footer__theme" onClick$={toggleTheme}>
-              <span class="sh-theme-label--light">{locale.value === "fr" ? "Mode sombre" : "Dark mode"}</span>
-              <span class="sh-theme-label--dark">{locale.value === "fr" ? "Mode clair" : "Light mode"}</span>
-            </button>
+
           </div>
           <img class="sh-footer__mule" src="/sh/stubbornly-different.png" alt="Stubbornly Different" width="2400" height="3000" loading="lazy" />
         </div>
         <div class="sh-footer__base">
           <span>© {new Date().getFullYear()} The Safety House</span>
-          <span>Ottawa, Ontario</span>
+          <span class="sh-footer__prefs">
+            <button type="button" class="sh-footer__locale" onClick$={toggleLocale} aria-label="Toggle language">{locale.value === "en" ? "Français" : "English"}</button>
+            <button type="button" class="sh-footer__locale sh-footer__theme" onClick$={toggleTheme}>
+              <span class="sh-theme-label--light">{locale.value === "fr" ? "Mode sombre" : "Dark mode"}</span>
+              <span class="sh-theme-label--dark">{locale.value === "fr" ? "Mode clair" : "Light mode"}</span>
+            </button>
+          </span>
         </div>
       </footer>
 

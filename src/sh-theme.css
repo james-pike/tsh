@@ -1002,3 +1002,5 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
   .apparel-page:has(.sh-hero) .home-catalog__inner { padding-top: 0 !important; }
   .sh-hero { margin-top: 44px; }
 }
+.sh-footer__prefs { display: inline-flex; gap: 18px; }
+.sh-footer__prefs .sh-footer__locale { font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); }
