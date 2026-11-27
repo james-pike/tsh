@@ -91,7 +91,7 @@ const SLIDES: Slide[] = [
     },
     brands: ["carhartt", "dickies", "stormtech", "cx2", "pioneer", "bigbill", "blaklader", "redkap", "toughduck", "orangeriver"],
     badge: "9e",
-    cta: { en: "About Our Embroidery", fr: "Notre broderie" },
+    cta: { en: "Our Embroidery", fr: "Notre broderie" },
     href: "/about/",
   },
 ];
