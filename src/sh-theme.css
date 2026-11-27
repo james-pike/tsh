@@ -1658,3 +1658,30 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   html:has(.site-header--gift) .sh-catgroup__item { padding-left: 47px !important; }
   html:has(.site-header--gift) .sh-filter-more { margin-left: 19px; }
 }
+
+/* Header cart: subtle, matching the search field (desktop). */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner .cart-btn,
+  html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner .cart-btn.cart-btn--active {
+    align-self: center !important;
+    height: 42px !important;
+    margin: 0 24px 0 0 !important;
+    padding: 0 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.32) !important;
+    border-radius: 4px !important;
+    background-color: rgba(255, 255, 255, 0.07) !important;
+    color: #fff !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    gap: 8px !important;
+  }
+  html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner .cart-btn svg { stroke: #fff !important; color: #fff !important; width: 18px; height: 18px; }
+  html:has(.site-header--gift) body .site-header.site-header--gift .cart-btn__dot { background: var(--sh-gold) !important; box-shadow: 0 0 0 2px #1a2433 !important; }
+}
+@media (min-width: 1025px) and (hover: hover) {
+  html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner .cart-btn:hover {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+  }
+}
