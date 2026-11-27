@@ -1732,3 +1732,5 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
 @media (min-width: 1024px) { .sh-xhero__title { font-size: min(5.9rem, 5.85vw); } }
 .sh-xhero__cta { height: 62px; padding: 0 34px; font-size: 1.25rem; }
 @media (min-width: 1024px) { .sh-xhero__title { font-size: min(5.75rem, 5.7vw); } }
+/* Headline: slightly tighter letter spacing. */
+.sh-xhero__title { letter-spacing: -0.01em; }
