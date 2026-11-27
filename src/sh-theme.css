@@ -27,7 +27,12 @@
   --sh-canvas: #eef0f3;
   --sh-canvas-2: #e3e7ec;
   --sh-line: #d9dee5;
-  --sh-paper: #ffffff;
+  --sh-paper: #f6f7f9;
+  /* template white surfaces follow the off-white paper */
+  --bg-ffffff: #f6f7f9;
+  --bg-fafafa: #f6f7f9;
+  --bg-f8f8f8: #f4f5f7;
+  --bg-f8f9fb: #f4f5f7;
   --sh-stencil: 'Black Ops One', 'Barlow', system-ui, sans-serif;
 
   --font-sans: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -568,17 +573,17 @@ html[data-theme="dark"] :is(.product-modal__price, .product-card__price, .produc
   justify-content: space-between;
   gap: 12px 20px;
   flex-wrap: wrap;
-  padding: 14px 16px;
+  padding: 8px 16px;
   background: var(--sh-paper);
   border-bottom: 1px solid var(--sh-line);
 }
 .sh-results__count { display: flex; align-items: baseline; gap: 10px; margin: 0; }
-.sh-results__count strong { font-size: 1.2rem; font-weight: 700; color: var(--sh-ink); }
+.sh-results__count strong { font-size: 1.12rem; font-weight: 700; color: var(--sh-ink); }
 .sh-results__count span { font-size: 0.98rem; color: var(--sh-ink-2); font-variant-numeric: tabular-nums; }
 .sh-results__sort { display: flex; align-items: center; gap: 10px; font-size: 0.98rem; color: var(--sh-ink-2); }
 .sh-results__sort select {
-  height: 38px;
-  padding: 0 34px 0 12px;
+  height: 34px;
+  padding: 0 32px 0 12px;
   border: 1px solid var(--sh-line);
   border-radius: 3px;
   background: var(--sh-paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231d2229' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center;
@@ -745,7 +750,7 @@ html:has(.site-header--gift) .site-header::before { background: var(--sh-denim-d
     align-items: center;
     gap: 8px;
     width: min(300px, 32%);
-    height: 38px;
+    height: 34px;
     padding: 0 12px;
     margin-left: auto;
     border: 1px solid var(--sh-line);
@@ -1004,3 +1009,11 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
 }
 .sh-footer__prefs { display: inline-flex; gap: 18px; }
 .sh-footer__prefs .sh-footer__locale { font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); }
+
+/* Header: logo left, site nav centred, theme + cart right. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .site-header__inner { position: relative; }
+  .sh-nav { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); margin: 0 !important; gap: 10px; }
+  html:has(.site-header--gift) .site-header__logo { margin-right: auto !important; }
+}
+@media (min-width: 1025px) and (max-width: 1240px) { .sh-nav { gap: 2px; } }
