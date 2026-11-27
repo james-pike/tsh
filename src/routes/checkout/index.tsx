@@ -438,7 +438,7 @@ export default component$(() => {
                     ) : (
                       <div class="cart-drawer__summary-item">
                         <span>+ {t("cart.invoice.tax", locale.value)}</span>
-                        <span>—</span>
+                        <span class="sh-tax-note">{locale.value === "fr" ? "Choisissez une province" : "Select a province"}</span>
                       </div>
                     )}
                   </div>

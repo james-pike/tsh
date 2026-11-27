@@ -145,7 +145,7 @@ const translations = {
   "cat.Sweaters": { en: "Sweaters", fr: "Chandails" },
   "cat.Fleece": { en: "Fleece", fr: "Molletons" },
   "cat.Bags": { en: "Bags", fr: "Sacs" },
-  "cat.Footwear": { en: "Safety Footwear", fr: "Chaussures de sécurité" },
+  "cat.Footwear": { en: "Footwear", fr: "Chaussures" },
   "cat.Headwear": { en: "Headwear", fr: "Couvre-chefs" },
   "cat.Pants": { en: "Pants", fr: "Pantalons" },
   "cat.Safety Vests": { en: "Safety Vests", fr: "Gilets de sécurité" },

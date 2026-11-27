@@ -1212,3 +1212,123 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
   .sh-hero__lede { max-width: 36ch; }
 }
 @media (max-width: 900px) { .sh-hero__title { font-size: min(8.2vw, 2.8rem); } }
+
+/* ── Design review, batch 1: alignment and leftovers ──────────────────────── */
+/* Sidebar counts: one right-aligned numeric column. Rows without a chevron
+   reserve the chevron's slot so every count lines up. */
+html:has(.site-header--gift) .home-catalog__catnav-count { min-width: 2ch; text-align: right; justify-content: flex-end; }
+html:has(.site-header--gift) .home-catalog__catnav-item:not(.sh-catgroup__head[aria-expanded])::after {
+  content: '';
+  display: block;
+  flex: 0 0 7px;
+  width: 7px;
+  margin-left: 10px;
+  border: 0;
+  transform: none;
+}
+/* Sidebar panel runs the full height of the catalog row. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .home-catalog__inner {
+    background: linear-gradient(90deg, var(--sh-canvas) 0 248px, var(--sh-line) 248px 249px, var(--sh-paper) 249px) !important;
+  }
+  html:has(.site-header--gift) .home-catalog__filters { box-shadow: none !important; }
+}
+@media (min-width: 1000px) and (max-width: 1100px) {
+  html:has(.site-header--gift) .home-catalog__inner {
+    background: linear-gradient(90deg, var(--sh-canvas) 0 220px, var(--sh-line) 220px 221px, var(--sh-paper) 221px) !important;
+  }
+}
+/* Product page: room above the photo and the title, top-aligned. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .product-modal__layout { padding-top: 28px !important; align-items: start !important; }
+}
+/* Checkout: one clean bar, full-height columns, no stray fragments. */
+html:has(.site-header--gift) .checkout-page { min-height: calc(100vh - 73px); background: var(--sh-paper) !important; }
+html:has(.site-header--gift) .checkout-page .cart-drawer__back-btn,
+html:has(.site-header--gift) .checkout-page .cart-drawer__header { box-shadow: none !important; border-bottom: 1px solid var(--sh-line) !important; }
+html:has(.site-header--gift) .checkout-page .drawer.cart-drawer { box-shadow: none !important; background: var(--sh-paper) !important; min-height: calc(100vh - 73px); }
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .checkout-page .cart-drawer__summary-toggle,
+  html:has(.site-header--gift) .checkout-page .cart-drawer__summary-head svg { display: none !important; }
+}
+
+/* ── Design review, batch 2: consistency and type ─────────────────────────── */
+/* One primary button: gold. Disabled stays gold, faded. */
+html:has(.site-header--gift) .btn--primary,
+html:has(.site-header--gift) .product-modal__add,
+html:has(.site-header--gift) .cart-drawer__order-btn {
+  background-color: var(--sh-gold) !important;
+  border-color: var(--sh-gold) !important;
+  color: #1a2433 !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16) !important;
+}
+html:has(.site-header--gift) .btn--primary svg,
+html:has(.site-header--gift) .product-modal__add svg,
+html:has(.site-header--gift) .cart-drawer__order-btn svg { stroke: #1a2433 !important; color: #1a2433 !important; }
+@media (hover: hover) {
+  html:has(.site-header--gift) .btn--primary:hover,
+  html:has(.site-header--gift) .product-modal__add:hover,
+  html:has(.site-header--gift) .cart-drawer__order-btn:hover { background-color: #eab53a !important; }
+}
+html:has(.site-header--gift) .cart-drawer__order-btn--disabled,
+html:has(.site-header--gift) .cart-drawer__order-btn:disabled { opacity: 0.5 !important; cursor: not-allowed; }
+/* Secondary actions (Apply, Check): ink. */
+html:has(.site-header--gift) .checkout-modal__gift-apply { background-color: #1a2433 !important; border-color: #1a2433 !important; color: #fff !important; }
+
+/* Product details: tighter list, gold square bullets, firmer labels. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .product-modal__name { font-size: 2.1rem !important; line-height: 1.15 !important; }
+  html:has(.site-header--gift) .product-modal__material,
+  html:has(.site-header--gift) .product-modal__details li { font-size: 1rem !important; line-height: 1.45 !important; }
+}
+html:has(.site-header--gift) .product-modal__details { list-style: none !important; }
+html:has(.site-header--gift) .product-modal__details li { position: relative; padding-left: 16px !important; color: var(--sh-ink-2); }
+html:has(.site-header--gift) .product-modal__details li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; background: var(--sh-gold); }
+html:has(.site-header--gift) .product-modal__label { color: var(--sh-ink) !important; font-weight: 700 !important; letter-spacing: 0.1em !important; }
+html:has(.site-header--gift) .product-modal__qty-btn { font-size: 0 !important; }
+html:has(.site-header--gift) .product-modal__qty-btn::before { font-size: 1.15rem; line-height: 1; }
+html:has(.site-header--gift) .product-modal__qty-btn:first-of-type::before { content: '−'; }
+html:has(.site-header--gift) .product-modal__qty-btn:last-of-type::before { content: '+'; }
+html:has(.site-header--gift) .product-modal__color.active { box-shadow: none !important; outline: 2px solid var(--sh-gold) !important; outline-offset: 2px; }
+
+/* Filters: options sit below their headings in size; tighter rows. */
+html:has(.site-header--gift) .home-catalog__filter-title { font-size: 0.95rem !important; margin-top: 6px; }
+html:has(.site-header--gift) .home-catalog__filter-opt { font-size: 0.98rem !important; padding-top: 3px !important; padding-bottom: 3px !important; }
+
+/* Checkout form. */
+html:has(.site-header--gift) .checkout-page :is(input:not([type=checkbox]):not([type=radio]), select) {
+  height: 44px !important;
+  border: 1px solid #c9ced6 !important;
+  border-radius: 3px !important;
+  background: #fff !important;
+}
+html:has(.site-header--gift) .checkout-page :is(input, select):focus { border-color: #1a2433 !important; box-shadow: 0 0 0 3px rgba(224, 165, 38, 0.35) !important; outline: 0 !important; }
+html:has(.site-header--gift) .checkout-page label { color: var(--sh-ink) !important; font-weight: 700 !important; }
+html:has(.site-header--gift) .checkout-modal__pay-opt { background: #fff !important; border-color: #c9ced6 !important; }
+html:has(.site-header--gift) .checkout-modal__pay-opt.active { border-color: #1a2433 !important; box-shadow: inset 3px 0 0 var(--sh-gold) !important; }
+
+/* About: stronger copy, more room. */
+.sh-page p, .sh-page li { color: #3a4350; }
+.sh-about { gap: 72px; }
+.sh-about__text h2::before { content: ''; display: block; width: 40px; height: 3px; margin-bottom: 14px; background: var(--sh-gold); }
+.sh-about__text h2 { font-size: 1.75rem; }
+
+/* Phones. */
+@media (max-width: 1024px) {
+  html:has(.site-header--gift) .home-catalog__tabs { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+}
+@media (max-width: 600px) {
+  .sh-results { flex-wrap: wrap; }
+  .sh-results__count { flex: 1 1 auto; }
+  .sh-results__count strong { font-size: 1.2rem; }
+  .sh-results__sort { margin-left: auto; }
+  html:has(.site-header--gift) .product-modal__name { font-size: 1.5rem !important; line-height: 1.2 !important; }
+}
+
+/* Dark mode is parked: hide its toggle for now. */
+.sh-footer__theme { display: none !important; }
+.sh-tax-note { font-size: 0.9rem; color: #6b7480; }
+@media (max-width: 600px) { .sh-results__count { flex: 1 1 0; min-width: 0; } .sh-results__sort { flex: 0 0 auto; } }
+html:has(.site-header--gift) .product-modal__details li { list-style: none !important; }
+html:has(.site-header--gift) .product-modal__details li::marker { content: '' !important; }
