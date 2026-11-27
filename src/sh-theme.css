@@ -1619,3 +1619,5 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   .sh-xhero__idx.is-on .sh-xhero__idx-rule span { width: 36px; }
   .sh-xhero__idx-mark { font-size: 1.15rem; color: rgba(255, 255, 255, 0.9); }
 }
+/* Subtitles: balanced line lengths. */
+.sh-xhero__sub { text-wrap: balance; }
