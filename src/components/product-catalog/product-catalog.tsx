@@ -5,7 +5,7 @@ import { allProducts, categoryLabel, colorName } from "../../routes/apparel/prod
 import { GIFT_CATEGORIES, CATEGORY_ICONS } from "../../lib/categories";
 import type { Product } from "../../routes/apparel/products";
 import { sizeGroups, sortColorsWhiteLast } from "../../routes/apparel/utils";
-import { stickyTop, checkGiftCardBalance } from "../../routes/layout";
+import { stickyTop } from "../../routes/layout";
 import { SecondaryBarContext } from "../../context/secondary-bar";
 import { inStore } from "../../lib/lineup";
 
@@ -222,57 +222,6 @@ function scrollProductsBelowBar() {
 // lazy-loads on scroll — the "All" tab is 80+ products, and eager-loading all of
 // them would mean 80+ requests / megabytes of photos on first paint.
 const EAGER_CARDS = 8;
-
-// Sidebar: check a gift card's balance before shopping (same lookup
-// the checkout uses). Desktop sidebar only.
-const GiftBalanceCheck = component$(() => {
-  const locale = useContext(LocaleContext);
-  const code = useSignal("");
-  const busy = useSignal(false);
-  const result = useSignal<{ ok: boolean; balance?: number; name?: string } | null>(null);
-  const fr = locale.value === "fr";
-  const check = $(async () => {
-    const c = code.value.trim();
-    if (!c) { result.value = { ok: false }; return; }
-    busy.value = true;
-    try {
-      const v = await checkGiftCardBalance(c);
-      result.value = v?.valid
-        ? { ok: true, balance: Number(v.balance) || 0, name: `${v.firstName || ""} ${v.lastName || ""}`.trim() }
-        : { ok: false };
-      // Remember a valid code for this browser tab so the checkout can fill it in.
-      try { if (v?.valid) sessionStorage.setItem("mn_gift_code", c); } catch { /* ignore */ }
-    } catch {
-      result.value = { ok: false };
-    } finally { busy.value = false; }
-  });
-  return (
-    <div class="gift-balance">
-      <div class="home-catalog__filter-title">{fr ? "Vérifier le solde" : "Check Balance"}</div>
-      <form class="gift-balance__row" preventdefault:submit onSubmit$={check}>
-        <input
-          type="text"
-          class="gift-balance__input"
-          value={code.value}
-          placeholder={fr ? "N° de carte-cadeau" : "Gift Card #"}
-          aria-label={fr ? "Code de la carte-cadeau" : "Gift card code"}
-          onInput$={(_, el) => { code.value = el.value; result.value = null; }}
-        />
-        <button type="submit" class="gift-balance__btn" disabled={busy.value}>
-          {busy.value ? "…" : (fr ? "Vérifier" : "Check")}
-        </button>
-      </form>
-      {result.value && (result.value.ok ? (
-        <div class="gift-balance__result">
-          <span class="gift-balance__amount">${(result.value.balance ?? 0).toFixed(2)}</span>
-          <span class="gift-balance__label">{fr ? "disponible" : "available"}{result.value.name ? ` · ${result.value.name}` : ""}</span>
-        </div>
-      ) : (
-        <div class="gift-balance__error">{fr ? "Carte introuvable ou inactive." : "Card not found or inactive."}</div>
-      ))}
-    </div>
-  );
-});
 
 const ProductCard = component$<{ item: Product; sku: string; index: number }>(({ item, sku, index }) => {
   const locale = useContext(LocaleContext);
@@ -854,6 +803,18 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
     return applyFacets(products);
   });
 
+  // Sort control in the results bar. "featured" keeps the store's own order.
+  const sortKey = useSignal<"featured" | "price-asc" | "price-desc" | "name">("featured");
+  const sorted = useComputed$(() => {
+    const list = filtered.value.slice();
+    switch (sortKey.value) {
+      case "price-asc": return list.sort((a, b) => a.price - b.price);
+      case "price-desc": return list.sort((a, b) => b.price - a.price);
+      case "name": return list.sort((a, b) => stripBrand(a.name, brandOf(a)).localeCompare(stripBrand(b.name, brandOf(b))));
+      default: return list;
+    }
+  });
+
   // A silver light travels once around the sidebar banner's frame (same sheen
   // as the Add to Cart button) when the "gift-sheen-pending" session flag is set:
   // 350ms after mount, or on a "gift-sheen" window event.
@@ -1060,7 +1021,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               with a SKU count pill. The tab strip stays for mobile/tablet. */}
           <nav class="home-catalog__catnav" aria-label="Collections">
             <div class="home-catalog__catnav-head">
-              <div class="home-catalog__catnav-title">{(locale.value === "fr" ? "Boutique" : "Shop the store")}</div>
+              <div class="home-catalog__catnav-title">{(locale.value === "fr" ? "Catégories" : "Categories")}</div>
             </div>
             {GIFT_CATEGORIES.map((cat) => (
               <button
@@ -1133,7 +1094,6 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               {t("filter.clear", locale.value)}
             </button>
           )}
-          <GiftBalanceCheck />
         </aside>
         {isPdp.value ? (
           <div
@@ -1151,7 +1111,31 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
           </div>
         ) : (
           <div class="apparel-grid apparel-grid--cols-3">
-            {filtered.value.map((item, i) => (
+            <div class="sh-results">
+              <p class="sh-results__count">
+                <strong>
+                  {searchQuery.value
+                    ? (locale.value === "fr" ? `Résultats pour « ${searchQuery.value} »` : `Results for “${searchQuery.value}”`)
+                    : activeCat.value === "All"
+                      ? (locale.value === "fr" ? "Tous les produits" : "All products")
+                      : categoryLabel(activeCat.value, locale.value)}
+                </strong>
+                <span>{sorted.value.length} {locale.value === "fr" ? (sorted.value.length === 1 ? "article" : "articles") : (sorted.value.length === 1 ? "item" : "items")}</span>
+              </p>
+              <label class="sh-results__sort">
+                <span>{locale.value === "fr" ? "Trier par" : "Sort by"}</span>
+                <select
+                  value={sortKey.value}
+                  onChange$={(_, el) => { sortKey.value = el.value as typeof sortKey.value; }}
+                >
+                  <option value="featured">{locale.value === "fr" ? "En vedette" : "Featured"}</option>
+                  <option value="price-asc">{locale.value === "fr" ? "Prix : croissant" : "Price: low to high"}</option>
+                  <option value="price-desc">{locale.value === "fr" ? "Prix : décroissant" : "Price: high to low"}</option>
+                  <option value="name">{locale.value === "fr" ? "Nom : A à Z" : "Name: A to Z"}</option>
+                </select>
+              </label>
+            </div>
+            {sorted.value.map((item, i) => (
               <ProductCard key={item.sku} item={item} sku={item.sku} index={i} />
             ))}
           </div>

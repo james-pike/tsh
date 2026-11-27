@@ -55,6 +55,14 @@ const PROVINCE_NAMES: Record<string, string> = {
 // surround shows above the card), so bottom = 4 + height. Using the height
 // alone puts content 4px too high — under the header — which is what made the
 // tab bar and breadcrumb look short after a tab click.
+// Store pages, in header / menu / footer order.
+const SITE_PAGES = [
+  { href: "/", en: "Shop", fr: "Boutique" },
+  { href: "/about/", en: "About", fr: "À propos" },
+  { href: "/contact/", en: "Contact", fr: "Nous joindre" },
+  { href: "/faq/", en: "FAQ", fr: "FAQ" },
+];
+
 export function stickyTop(): number {
   const el = document.querySelector(".site-header") as HTMLElement | null;
   if (el) {
@@ -830,9 +838,10 @@ export default component$(() => {
           >
             <img class="brand-cluster__logo" src="/sh/logo.png" alt="The Safety House" width="2471" height="300" />
           </Link>
-          <nav class="site-header__categories">
-            <Link href="/" class={loc.url.pathname === "/" ? "active" : ""}>{t("nav.home", locale.value)}</Link>
-            <Link href="/" class={!loc.url.pathname.startsWith("/privacy") && !loc.url.pathname.startsWith("/checkout") ? "active" : ""}>{t("nav.milestone", locale.value)}</Link>
+          <nav class="sh-nav" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>
+            {SITE_PAGES.map((pg) => (
+              <Link key={pg.href} href={pg.href} class={(pg.href === "/" ? loc.url.pathname === "/" || /^\/[A-Z]{2}-\d+\/?$/.test(loc.url.pathname) : loc.url.pathname.startsWith(pg.href)) ? "active" : ""}>{locale.value === "fr" ? pg.fr : pg.en}</Link>
+            ))}
           </nav>
           <nav class="site-header__nav">
             {showSearch.value && (
@@ -1130,6 +1139,11 @@ export default component$(() => {
                 );
               })()}
             </div>
+            <nav class="sh-drawer-pages" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>
+              {SITE_PAGES.map((pg) => (
+                <Link key={pg.href} href={pg.href} onClick$={() => { menuOpen.value = false; }}>{locale.value === "fr" ? pg.fr : pg.en}</Link>
+              ))}
+            </nav>
           </nav>
         </div>
       )}
@@ -1160,11 +1174,20 @@ export default component$(() => {
               <Link key={cat} href={`/#${cat.toLowerCase()}`} onClick$={(e) => { if (loc.url.pathname === "/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: cat })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{categoryLabel(cat, locale.value)}</Link>
             ))}
           </nav>
+          <nav class="sh-footer__col" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>
+            <h2 class="sh-footer__title">{locale.value === "fr" ? "Le magasin" : "The store"}</h2>
+            <Link href="/about/">{locale.value === "fr" ? "À propos" : "About us"}</Link>
+            <Link href="/faq/">{locale.value === "fr" ? "Questions fréquentes" : "Questions & answers"}</Link>
+            <Link href="/gift-cards/">{locale.value === "fr" ? "Cartes-cadeaux" : "Gift cards"}</Link>
+            <Link href="/accessibility/">{locale.value === "fr" ? "Accessibilité" : "Accessibility"}</Link>
+            <Link href="/privacy/">{t("footer.privacypolicy", locale.value)}</Link>
+          </nav>
           <div class="sh-footer__col">
             <h2 class="sh-footer__title">{locale.value === "fr" ? "Nous joindre" : "Contact"}</h2>
+            <address class="sh-footer__address">595 West Hunt Club Road<br />Nepean, ON K2G 5X6</address>
             <a href="tel:+16132246804">613-224-6804</a>
             <a href="mailto:info@safetyhouse.ca">info@safetyhouse.ca</a>
-            <Link href="/privacy/">{t("footer.privacypolicy", locale.value)}</Link>
+            <Link href="/contact/">{locale.value === "fr" ? "Heures d’ouverture" : "Store hours"}</Link>
             <button type="button" class="sh-footer__locale" onClick$={toggleLocale} aria-label="Toggle language">{locale.value === "en" ? "Français" : "English"}</button>
             <button type="button" class="sh-footer__locale sh-footer__theme" onClick$={toggleTheme}>
               <span class="sh-theme-label--light">{locale.value === "fr" ? "Mode sombre" : "Dark mode"}</span>
