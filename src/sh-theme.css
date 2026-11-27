@@ -1204,3 +1204,11 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
 }
 @media (min-width: 901px) and (max-width: 1100px) { .sh-hero__brands li:nth-child(n + 6) { display: none; } }
 @media (min-width: 1101px) { .sh-hero__brands li:nth-child(n + 5) { display: flex; } }
+/* Slide headlines stay on one line. */
+.sh-hero__title { white-space: nowrap; }
+@media (min-width: 901px) {
+  .sh-hero__content { max-width: calc(100% - 300px); }
+  .sh-hero__title { font-size: clamp(2.8rem, 5vw, 5.2rem); }
+  .sh-hero__lede { max-width: 36ch; }
+}
+@media (max-width: 900px) { .sh-hero__title { font-size: min(8.2vw, 2.8rem); } }

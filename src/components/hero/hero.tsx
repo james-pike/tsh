@@ -36,7 +36,7 @@ const SLIDES: Slide[] = [
     img: "footwear",
     alt: { en: "A wall of CSA-certified work boots", fr: "Un mur de bottes de travail certifiées CSA" },
     eyebrow: { en: "CSA-certified", fr: "Certifiées CSA" },
-    title: { en: "Safety footwear", fr: "Chaussures de sécurité" },
+    title: { en: "Safety Footwear", fr: "Chaussures de sécurité" },
     sub: {
       en: "Steel toe, composite and met-guard boots from the brands crews rely on. Come in and try them on.",
       fr: "Embout d’acier, composite et protège-métatarse, des marques auxquelles les équipes se fient. Venez les essayer.",
@@ -62,7 +62,7 @@ const SLIDES: Slide[] = [
     img: "fr",
     alt: { en: "Arc-rated flame-resistant workwear", fr: "Vêtements ignifuges résistants aux arcs électriques" },
     eyebrow: { en: "Arc-rated FR", fr: "Ignifuge, résistant aux arcs" },
-    title: { en: "Flame resistant", fr: "Vêtements ignifuges" },
+    title: { en: "Flame Resistant", fr: "Vêtements ignifuges" },
     sub: {
       en: "FR layers and coveralls for welding, utility and electrical crews.",
       fr: "Couches et combinaisons ignifuges pour les soudeurs et les équipes de services publics et d’électricité.",
