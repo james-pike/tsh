@@ -216,7 +216,16 @@ export const Hero = component$(() => {
         <div class="sh-xhero__copy">
           <p class="sh-xhero__badge" style={fade(20)}>{s.eyebrow[lang]}</p>
           <h1 class="sh-xhero__title">
-            <span style={fade(60)}>{s.head[0][lang]}</span>
+            {(() => {
+              // First word white, the rest in the brand gold.
+              const t = s.head[0][lang];
+              const i = t.indexOf(" ");
+              return (
+                <span style={fade(60)}>
+                  {i === -1 ? t : <>{t.slice(0, i)} <span class="sh-xhero__accent">{t.slice(i + 1)}</span></>}
+                </span>
+              );
+            })()}
           </h1>
           <p class="sh-xhero__sub" style={fade(150)}>{s.sub[lang]}</p>
         </div>

@@ -1621,3 +1621,4 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
 }
 /* Subtitles: balanced line lengths. */
 .sh-xhero__sub { text-wrap: balance; }
+.sh-xhero__title .sh-xhero__accent { display: inline; color: var(--sh-gold); }
