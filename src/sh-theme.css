@@ -1078,3 +1078,12 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
 @media (min-width: 1025px) and (max-width: 1240px) {
   html:has(.site-header--gift) .site-header .site-header__search { width: 200px !important; flex-basis: 200px !important; max-width: 200px !important; }
 }
+/* Taller carousel (tiles hidden) and larger brand logos. */
+@media (min-width: 901px) {
+  .sh-hero__stage { height: clamp(500px, 68vh, 660px); }
+  .sh-hero__brands { gap: 48px; }
+  .sh-hero__brands li { height: 64px; }
+  .sh-hero__brands img { height: 54px; max-width: 200px; }
+  .sh-hero__foot { bottom: 28px; }
+}
+@media (max-width: 900px) { .sh-hero__stage { height: 500px; } }
