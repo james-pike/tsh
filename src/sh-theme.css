@@ -1524,3 +1524,16 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
 @media (min-width: 1025px) and (hover: hover) {
   html:has(.site-header--gift) body .site-header.site-header--gift .cart-btn:hover { background-color: #eab53a !important; }
 }
+
+/* Hero: wider side margins; stencil headlines (Black Ops One). */
+.sh-xhero__title { font-family: var(--sh-stencil); font-weight: 400; letter-spacing: 0.01em; line-height: 1.02; }
+@media (min-width: 1024px) {
+  .sh-xhero__content { padding-left: 72px; padding-right: 72px; }
+  .sh-xhero__brands { padding-left: 72px; padding-right: 72px; }
+  .sh-xhero__index { right: 56px; }
+}
+@media (min-width: 1280px) {
+  .sh-xhero__seal { right: 72px; }
+  .sh-xhero__title { font-size: 5rem; }
+}
+@media (min-width: 1024px) { .sh-xhero__title { font-size: min(5rem, 5vw); } }
