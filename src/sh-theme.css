@@ -1734,3 +1734,8 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
 @media (min-width: 1024px) { .sh-xhero__title { font-size: min(5.75rem, 5.7vw); } }
 /* Headline: slightly tighter letter spacing. */
 .sh-xhero__title { letter-spacing: -0.01em; }
+/* Product page: no empty band above the photo and title. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .product-modal__layout { padding-top: 0 !important; }
+}
+@media (min-width: 1025px) { html:has(.site-header--gift) .product-modal__details { padding-top: 6px !important; } }
