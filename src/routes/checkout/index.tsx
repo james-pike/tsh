@@ -5,9 +5,8 @@
  * the exact drawer markup and classes (.drawer.cart-drawer / .checkout-modal__*
  * / .cart-drawer__*), so it renders pixel-identical to the old drawer step.
  *
- * The cart itself stays a slide-in drawer in the layout; its "Checkout" button
- * now navigates here. Payment is purchase-order only (no Stripe / gift card),
- * matching the rest of mn2.
+ * The cart and checkout are one page: the order summary is the cart. Payment
+ * is by gift card, with Stripe covering any balance the card falls short of.
  */
 import { component$, useSignal, useStore, useComputed$, useContext, useVisibleTask$, useTask$, $ } from "@builder.io/qwik";
 import { Link, useNavigate } from "@builder.io/qwik-city";
@@ -15,9 +14,10 @@ import type { DocumentHead } from "@builder.io/qwik-city";
 import { Modal, Collapsible } from "@qwik-ui/headless";
 import { LocaleContext, t } from "../../i18n";
 import { colorName } from "../apparel/products";
-import { LoginTypeContext, useSubmitOrder, checkGiftCardBalance, useAuthCheck } from "../layout";
-import { hidesPrices, poOptional, kitMissing, fixedQtyFor, ELECTRICAL_SHIP_TO, ELECTRICAL_SUMMARY_ORDER } from "../../lib/lineup";
-import { ElectricalBrandPanel } from "../../components/kit-panel/kit-panel";
+import { useSubmitOrder, checkGiftCardBalance } from "../layout";
+
+// Cart storage key shared with the layout's cart drawer.
+const CART_KEY = "ce_cart_mn_gift";
 
 // Provincial tax rates — mirrors the layout's table so the checkout total can
 // update live as soon as a province is picked (the server re-derives it too).
@@ -50,7 +50,6 @@ interface CartItem {
 export default component$(() => {
   const nav = useNavigate();
   const locale = useContext(LocaleContext);
-  const loginType = useContext(LoginTypeContext);
   const orderAction = useSubmitOrder();
 
   const cart = useStore<{ items: CartItem[] }>({ items: [] });
@@ -60,9 +59,8 @@ export default component$(() => {
   const formError = useSignal("");
   // Per-field validation messages, shown on each field's label line (not one
   // message at the bottom). Keys: firstName lastName email phone address city
-  // province postal po. Cleared as the field is edited.
+  // province postal. Cleared as the field is edited.
   const fe = useStore<Record<string, string>>({});
-  const formTouched = useSignal(false);
   const submitting = useSignal(false);
   const orderSubmitted = useSignal(false);
   const orderNum = useSignal("");
@@ -78,26 +76,19 @@ export default component$(() => {
   const empLastName = useSignal("");
   const empEmail = useSignal("");
   const empPhone = useSignal("");
-  const empDept = useSignal("");
-  // Electrical ships every order to one fixed address (lib/lineup.ts).
-  const fixedShip = loginType.value === "electrical" ? ELECTRICAL_SHIP_TO : null;
-  const empProvince = useSignal(fixedShip?.province ?? "");
-  const empAddress1 = useSignal(fixedShip?.address1 ?? "");
-  const empCity = useSignal(fixedShip?.city ?? "");
-  const empPostal = useSignal(fixedShip?.postal ?? "");
-  const empPO = useSignal("");
+  const empProvince = useSignal("");
+  const empAddress1 = useSignal("");
+  const empCity = useSignal("");
+  const empPostal = useSignal("");
 
-  // Gift login: Wills-style payment — gift card, gift card + credit card
-  // (Stripe covers the balance), credit card, or PO. Other logins stay PO-only.
-  const isGift = loginType.value === "gift";
-  const payMethod = useSignal<"po" | "giftcard" | "giftcard_card" | "card">(isGift ? "giftcard" : "po");
+  // Payment: gift card, or gift card + credit card (Stripe covers the balance).
+  const payMethod = useSignal<"giftcard" | "giftcard_card">("giftcard");
   const giftCode = useSignal("");
   const giftBalance = useSignal<number | null>(null); // null = not yet checked
   const giftChecking = useSignal(false);
   const giftError = useSignal("");
-  // Gift portal: the applied card has a holder name on file (name fields hidden).
+  // The applied card has a holder name on file (name fields locked).
   const giftHolder = useSignal(false);
-  const usesGift = useComputed$(() => payMethod.value === "giftcard" || payMethod.value === "giftcard_card");
   const checkGiftCard = $(async () => {
     giftError.value = "";
     if (!giftCode.value.trim()) { giftError.value = t("pay.gift.enter", locale.value); return; }
@@ -117,11 +108,11 @@ export default component$(() => {
       giftBalance.value = null; giftError.value = t("pay.gift.invalid", locale.value);
     } finally { giftChecking.value = false; }
   });
-  // Gift portal: a code already checked in the sidebar (this tab) is filled in and
-  // applied, so the holder's name and balance are ready without retyping.
+  // A code already checked in the sidebar (this tab) is filled in and applied,
+  // so the holder's name and balance are ready without retyping.
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(() => {
-    if (!isGift || giftCode.value) return;
+    if (giftCode.value) return;
     let saved = "";
     try { saved = sessionStorage.getItem("mn_gift_code") || ""; } catch { /* ignore */ }
     if (!saved) return;
@@ -139,41 +130,37 @@ export default component$(() => {
   const giftCovers = useComputed$(() => (giftBalance.value == null ? 0 : Math.min(giftBalance.value, orderTotal.value)));
   const giftRemaining = useComputed$(() => Math.max(0, +(orderTotal.value - giftCovers.value).toFixed(2)));
   const giftLeftover = useComputed$(() => Math.max(0, +((giftBalance.value ?? 0) - giftCovers.value).toFixed(2)));
-  // Gift portal payment: gift card only, plus "gift card + credit card" ONLY once
+  // Payment: gift card only, plus "gift card + credit card" ONLY once
   // an applied card falls short of the total (no credit-card-only option). Keep
   // the selection valid as the balance / total (province tax) changes: short →
   // gift + card, covered → gift card.
   const giftShort = useComputed$(() => giftBalance.value != null && giftRemaining.value > 0);
   useTask$(({ track }) => {
     const short = track(() => giftShort.value);
-    if (!isGift) return;
     payMethod.value = short ? "giftcard_card" : "giftcard";
   });
-  const goesToCard = useComputed$(() => payMethod.value === "card" || (payMethod.value === "giftcard_card" && giftRemaining.value > 0));
+  const goesToCard = useComputed$(() => payMethod.value === "giftcard_card" && giftRemaining.value > 0);
   const taxLabel = useComputed$(() => {
     if (taxRate.value === undefined) return t("cart.invoice.tax", locale.value);
     const pct = +(taxRate.value * 100).toFixed(3);
     return `${t("cart.invoice.tax", locale.value)} (${empProvince.value} ${pct}%)`;
   });
-  // Every required field filled + a PO number — drives the greyed-out button.
+  // Every required field filled — drives the greyed-out button.
   // Detailed email/phone/postal FORMAT checks stay on submit.
   const canPlaceOrder = useComputed$(() => {
     if (!empFirstName.value.trim() || !empLastName.value.trim() || !empEmail.value.trim()
         || !empPhone.value.trim() || !empProvince.value) return false;
-    if (!empAddress1.value.trim() || !empCity.value.trim() || (!empPostal.value.trim() && !fixedShip)) return false;
-    if (payMethod.value === "po" && !empPO.value.trim() && !poOptional(loginType.value)) return false;
-    if ((usesGift.value || isGift) && giftBalance.value == null) return false; // card not applied yet (gift: it's the employee's ID)
+    if (!empAddress1.value.trim() || !empCity.value.trim() || !empPostal.value.trim()) return false;
+    if (giftBalance.value == null) return false; // card not applied yet (it's the employee's ID)
     if (payMethod.value === "giftcard" && giftRemaining.value > 0) return false; // gift doesn't cover it
-    if (kitMissing(loginType.value, cart.items.map((i: any) => i.sku)).length) return false; // Electrical: full kit only
     return true;
   });
   // The order button is clickable whenever the only things missing are form
   // fields — clicking then flags each blank/invalid field right on the field
   // (submitOrder's checks). Non-field blockers still disable it.
   const canTryOrder = useComputed$(() => {
-    if ((usesGift.value || isGift) && giftBalance.value == null) return false;
+    if (giftBalance.value == null) return false;
     if (payMethod.value === "giftcard" && giftRemaining.value > 0) return false;
-    if (kitMissing(loginType.value, cart.items.map((i: any) => i.sku)).length) return false;
     return true;
   });
 
@@ -183,10 +170,8 @@ export default component$(() => {
   useVisibleTask$(({ cleanup }) => {
     const loadCart = () => {
       try {
-        const saved = localStorage.getItem(`ce_cart_mn_${loginType.value || "clothing"}`);
+        const saved = localStorage.getItem(CART_KEY);
         cart.items = saved ? (JSON.parse(saved) as CartItem[]) : [];
-        // Electrical: kit lines always carry the current fixed quantities.
-        for (const it of cart.items as any[]) { const fq = fixedQtyFor(loginType.value, it.sku); if (fq) it.quantity = fq; }
       } catch {
         cart.items = [];
       }
@@ -203,7 +188,7 @@ export default component$(() => {
     cleanup(() => window.removeEventListener("cart-updated", loadCart));
   });
 
-  // Gift portal: the cart and checkout are one page — the order summary is the
+  // The cart and checkout are one page — the order summary is the
   // cart (change quantity / remove), so there's no separate cart drawer step.
   // Writes the same localStorage cart the layout reads, then tells it to reload.
   const updateQty = $((index: number, delta: number) => {
@@ -214,7 +199,7 @@ export default component$(() => {
     const next = q < 1 ? items.filter((_, i) => i !== index) : items.map((x, i) => (i === index ? { ...x, quantity: q } : x));
     cart.items = next;
     try {
-      localStorage.setItem(`ce_cart_mn_${loginType.value || "clothing"}`, JSON.stringify(next));
+      localStorage.setItem(CART_KEY, JSON.stringify(next));
       document.cookie = `ce_cart_count=${next.reduce((n, x) => n + x.quantity, 0)};path=/;max-age=31536000`;
     } catch { /* ignore */ }
     window.dispatchEvent(new CustomEvent("cart-updated"));
@@ -233,44 +218,27 @@ export default component$(() => {
   });
 
   const submitOrder = $(async () => {
-    if (!(isGift ? canTryOrder.value : canPlaceOrder.value) || submitting.value) return;
-    formTouched.value = true;
-    if (!isGift) {
-      // Other portals: unchanged — one message under the form.
-      if (!empFirstName.value || !empLastName.value || !empAddress1.value || !empCity.value
-          || (!empPostal.value && !fixedShip) || !empEmail.value || !empPhone.value || !empProvince.value || (payMethod.value === "po" && !empPO.value && !poOptional(loginType.value))) {
-        formError.value = t("cart.error.required", locale.value);
-        return;
-      }
-      const fmtErrors: string[] = [];
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(empEmail.value.trim())) fmtErrors.push(t("cart.error.email", locale.value));
-      const pd = empPhone.value.replace(/[^\d]/g, "");
-      if (pd.length < 10 || pd.length > 15 || !/^[\d\s+()\-.]+$/.test(empPhone.value.trim())) fmtErrors.push(t("cart.error.phone", locale.value));
-      if (!fixedShip && !/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/.test(empPostal.value.trim())) fmtErrors.push(t("cart.error.postal", locale.value));
-      if (fmtErrors.length) { formError.value = fmtErrors.join("\n"); return; }
-    }
-    // Gift portal: check every field and report each problem ON that field.
+    if (!canTryOrder.value || submitting.value) return;
+
+    // Check every field and report each problem ON that field.
     const fr = locale.value === "fr";
     const req = fr ? "Obligatoire" : "Required";
     const errs: Record<string, string> = {};
     if (!empFirstName.value.trim()) errs.firstName = req;
     if (!empLastName.value.trim()) errs.lastName = req;
-    if (!fixedShip) {
-      if (!empAddress1.value.trim()) errs.address = req;
-      if (!empCity.value.trim()) errs.city = req;
-      if (!empProvince.value) errs.province = req;
-      if (!empPostal.value.trim()) errs.postal = req;
-      else if (!/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/.test(empPostal.value.trim())) errs.postal = fr ? "Format : A1A 1A1" : "Use format A1A 1A1";
-    }
+    if (!empAddress1.value.trim()) errs.address = req;
+    if (!empCity.value.trim()) errs.city = req;
+    if (!empProvince.value) errs.province = req;
+    if (!empPostal.value.trim()) errs.postal = req;
+    else if (!/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/.test(empPostal.value.trim())) errs.postal = fr ? "Format : A1A 1A1" : "Use format A1A 1A1";
     if (!empEmail.value.trim()) errs.email = req;
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(empEmail.value.trim())) errs.email = fr ? "Courriel invalide" : "Enter a valid email";
     const phoneDigits = empPhone.value.replace(/[^\d]/g, "");
     if (!empPhone.value.trim()) errs.phone = req;
     else if (phoneDigits.length < 10 || phoneDigits.length > 15 || !/^[\d\s+()\-.]+$/.test(empPhone.value.trim())) errs.phone = fr ? "Numéro invalide" : "Enter a valid phone number";
-    if (payMethod.value === "po" && !empPO.value && !poOptional(loginType.value)) errs.po = req;
     for (const k of Object.keys(fe)) delete fe[k];
-    if (isGift) Object.assign(fe, errs);
-    if (isGift && Object.keys(errs).length) {
+    Object.assign(fe, errs);
+    if (Object.keys(errs).length) {
       formError.value = "";
       // Bring the first problem into view.
       requestAnimationFrame(() => document.querySelector(".checkout-modal__field--error")?.scrollIntoView({ behavior: "smooth", block: "center" }));
@@ -290,18 +258,18 @@ export default component$(() => {
     const device: "mobile" | "tablet" | "desktop" = window.innerWidth <= 600 ? "mobile" : window.innerWidth <= 1024 ? "tablet" : "desktop";
     const orderData = {
       paymentMethod: payMethod.value,
-      ...(usesGift.value || isGift ? { giftCardCode: giftCode.value.trim() } : {}),
+      giftCardCode: giftCode.value.trim(),
       device,
       employee: {
         name: `${empFirstName.value} ${empLastName.value}`,
         email: empEmail.value,
         phone: empPhone.value,
-        department: empDept.value,
+        department: "",
         province: empProvince.value,
         address1: empAddress1.value,
         city: empCity.value,
         postal: empPostal.value,
-        po: empPO.value,
+        po: "",
       },
       items: cart.items.map((i: any) => ({
         name: i.name || "",
@@ -373,7 +341,7 @@ export default component$(() => {
       return;
     }
 
-    // Card / gift + card (Gift login): the server created a Stripe Checkout
+    // Gift + card: the server created a Stripe Checkout
     // session — hand off to Stripe. The cart is cleared on return (success page).
     if (v?.redirectUrl) {
       window.location.href = v.redirectUrl;
@@ -384,7 +352,7 @@ export default component$(() => {
     // confirmation.
     orderNum.value = v?.orderNumber || "";
     try {
-      localStorage.removeItem(`ce_cart_mn_${loginType.value || "clothing"}`);
+      localStorage.removeItem(CART_KEY);
       document.cookie = "ce_cart_count=0;path=/;max-age=31536000";
     } catch { /* ignore */ }
     cart.items = [];
@@ -395,55 +363,15 @@ export default component$(() => {
 
   const isEmpty = cartHydrated.value && cart.items.length === 0;
 
-  // Electrical, tablets + phones: the checkout starts exactly where the header
-  // ends (the header height differs by device), so nothing hides under it.
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(({ cleanup }) => {
-    if (loginType.value !== "electrical") return;
-    const set = () => {
-      const h = document.querySelector(".site-header") as HTMLElement | null;
-      if (h) document.documentElement.style.setProperty("--mn-co-top", `${Math.round(h.getBoundingClientRect().bottom)}px`);
-    };
-    set();
-    const ro = new ResizeObserver(set);
-    const h = document.querySelector(".site-header");
-    if (h) ro.observe(h);
-    window.addEventListener("resize", set);
-    cleanup(() => { ro.disconnect(); window.removeEventListener("resize", set); });
-  });
-
-  // Electrical: clicking anywhere outside the order-success card closes it —
-  // the same as Home (back to the kit, with the now-empty cart).
-  // A capture-phase window listener, because the modal stops click
-  // propagation on its own (full-screen) dialog element.
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(({ track, cleanup }) => {
-    track(() => orderSubmitted.value);
-    if (!orderSubmitted.value || loginType.value !== "electrical") return;
-    const onClick = (e: MouseEvent) => {
-      const t = e.target as HTMLElement;
-      if (!t.closest("dialog") || t.closest(".order-confirm")) return;
-      window.location.href = "/";
-    };
-    window.addEventListener("click", onClick, true);
-    cleanup(() => window.removeEventListener("click", onClick, true));
-  });
-
   return (
-    <div class={`modal-overlay checkout-page checkout-page--${loginType.value || "service"}`}>
-      {/* Electrical (desktop): the branding panel stays on the left here too. */}
-      {loginType.value === "electrical" && (
-        <div class="home-catalog--electrical mn-checkout-panel">
-          <ElectricalBrandPanel />
-        </div>
-      )}
+    <div class="modal-overlay checkout-page checkout-page--gift">
       <div class="drawer cart-drawer">
         <div class="cart-drawer__site-header">
           <Link href="/" class="site-header__logo">
             <img src="/logo.png" alt="The Safety House" class="site-header__logo-img" width="200" height="200" loading="eager" decoding="sync" />
           </Link>
           <nav class="site-header__nav">
-            <button class="cart-btn" onClick$={() => { if (!isGift) { try { sessionStorage.setItem("reopen-cart", "1"); } catch { /* ignore */ } } nav("/"); }}>
+            <button class="cart-btn" onClick$={() => {  nav("/"); }}>
               <span class="cart-btn__label">{t("cart.mycart", locale.value)}</span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
             </button>
@@ -456,43 +384,24 @@ export default component$(() => {
         {isEmpty ? (
           <div class="cart-drawer__empty">
             <p>{t("cart.empty", locale.value)}</p>
-            <Link href="/" class="cart-drawer__back-link">{t(loginType.value === "electrical" ? "cart.backtokit" : "cart.backtoapparel", locale.value)}</Link>
+            <Link href="/" class="cart-drawer__back-link">{t("cart.backtoapparel", locale.value)}</Link>
           </div>
         ) : (
           <>
-            {/* Gift portal: until a gift card is applied, only the code field shows —
-                the address/contact fields and payment section stay hidden (CSS). */}
-            <div class={`cart-drawer__details-step${isGift && giftBalance.value == null ? " cart-drawer__details-step--gift-locked" : ""}`}>
-              {/* Electrical: "Back to FR Kit" above the order summary (no cart, so
-                  no "Back to Cart"). */}
-              {loginType.value === "electrical" && (
-                <Link href="/" class="checkout-back-kit">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-                  <span>{t("cart.backtokit", locale.value)}</span>
-                </Link>
-              )}
-              {/* Electrical has no cart (no cart buttons anywhere), so no "Back to Cart". */}
-              {isGift && (
-                <Link href="/" class="cart-drawer__back-btn">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
-                  {locale.value === "fr" ? "Retour aux récompenses" : "Back to Awards"}
-                </Link>
-              )}
-              {loginType.value !== "electrical" && !isGift && (
-              <button class="cart-drawer__back-btn" onClick$={() => { try { sessionStorage.setItem("reopen-cart", "1"); } catch { /* ignore */ } nav("/"); }}>
+            {/* Until a gift card is applied, only the code field shows — the
+                address/contact fields and payment section stay hidden (CSS). */}
+            <div class={`cart-drawer__details-step${giftBalance.value == null ? " cart-drawer__details-step--gift-locked" : ""}`}>
+              <Link href="/" class="cart-drawer__back-btn">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
-                {t("cart.backtocart", locale.value)}
-              </button>
-              )}
+                {locale.value === "fr" ? "Retour aux récompenses" : "Back to Awards"}
+              </Link>
               <Collapsible.Root class="cart-drawer__summary" bind:open={summaryOpen}>
                 <Collapsible.Trigger class="cart-drawer__checkout-title">
-                  {t("cart.ordersummary", locale.value)}{loginType.value !== "electrical" && <> — {cartCount.value} {cartCount.value !== 1 ? t("cart.items", locale.value) : t("cart.item", locale.value)}</>}
+                  {t("cart.ordersummary", locale.value)}{<> — {cartCount.value} {cartCount.value !== 1 ? t("cart.items", locale.value) : t("cart.item", locale.value)}</>}
                 </Collapsible.Trigger>
                 <Collapsible.Content>
                   <div class="cart-drawer__summary-list">
-                    {(loginType.value === "electrical"
-                      ? [...cart.items].sort((a: any, b: any) => ELECTRICAL_SUMMARY_ORDER.indexOf(a.sku) - ELECTRICAL_SUMMARY_ORDER.indexOf(b.sku))
-                      : cart.items).map((item, i) => isGift ? (
+                    {cart.items.map((item, i) => (
                       <div key={`${item.name}-${item.size}-${item.color}`} class="cart-drawer__summary-item gift-line">
                         <Link href={item.sku ? `/${item.sku}/` : "/"} class="gift-line__img"><img src={item.img} alt="" width="56" height="56" /></Link>
                         <div class="gift-line__main">
@@ -510,127 +419,83 @@ export default component$(() => {
                         <span class="gift-line__price">${(((Number(item.price) || 0) * item.quantity)).toFixed(2)}</span>
                         <button type="button" class="gift-line__remove" aria-label={`Remove ${item.name}`} title={locale.value === "fr" ? "Retirer" : "Remove"} onClick$={() => updateQty(i, -item.quantity)}>×</button>
                       </div>
-                    ) : (
-                      <div key={`${item.name}-${item.size}`} class="cart-drawer__summary-item">
-                        <span>
-                          {item.color && item.color.startsWith("#") && <span class="cart-drawer__summary-swatch" style={{ background: item.color }} aria-hidden="true" />}
-                          {item.quantity}x {stripColorSuffix(item.name)}{(item.color || item.size) ? ` — ${item.color ? (item.color.startsWith("#") ? colorName(item.color, loginType.value === "electrical" ? "en" : locale.value) : item.color) : ""}${item.color && item.size ? " / " : ""}${item.size || ""}` : ""}
-                          {(item as any).logoPosition ? <span class="cart-drawer__summary-logo"> · Logo: {(item as any).logoPosition}{(item as any).logoStyle ? ` (${(item as any).logoStyle})` : ""}</span> : null}
-                        </span>
-                        {!hidesPrices(loginType.value) && <span>${(((Number(item.price) || 0) * item.quantity)).toFixed(2)}</span>}
-                      </div>
                     ))}
-                    {!hidesPrices(loginType.value) && (
+                    <div class="cart-drawer__summary-item cart-drawer__summary-total">
+                      <span>{t("cart.invoice.subtotal", locale.value)}</span>
+                      <span>${subtotal.value.toFixed(2)}</span>
+                    </div>
+                    {empProvince.value ? (
                       <>
-                        <div class="cart-drawer__summary-item cart-drawer__summary-total">
-                          <span>{t("cart.invoice.subtotal", locale.value)}</span>
-                          <span>${subtotal.value.toFixed(2)}</span>
+                        <div class="cart-drawer__summary-item">
+                          <span>{taxLabel.value}</span>
+                          <span>${(taxAmount.value ?? 0).toFixed(2)}</span>
                         </div>
-                        {empProvince.value ? (
-                          <>
-                            <div class="cart-drawer__summary-item">
-                              <span>{taxLabel.value}</span>
-                              <span>${(taxAmount.value ?? 0).toFixed(2)}</span>
-                            </div>
-                            <div class="cart-drawer__summary-item cart-drawer__summary-total">
-                              <span>{t("cart.invoice.total", locale.value)}</span>
-                              <span>${orderTotal.value.toFixed(2)}</span>
-                            </div>
-                          </>
-                        ) : (
-                          <div class="cart-drawer__summary-item">
-                            <span>+ {t("cart.invoice.tax", locale.value)}</span>
-                            <span>—</span>
-                          </div>
-                        )}
+                        <div class="cart-drawer__summary-item cart-drawer__summary-total">
+                          <span>{t("cart.invoice.total", locale.value)}</span>
+                          <span>${orderTotal.value.toFixed(2)}</span>
+                        </div>
                       </>
+                    ) : (
+                      <div class="cart-drawer__summary-item">
+                        <span>+ {t("cart.invoice.tax", locale.value)}</span>
+                        <span>—</span>
+                      </div>
                     )}
                   </div>
                 </Collapsible.Content>
               </Collapsible.Root>
               <div class="checkout-modal__form">
                 <h3 class="checkout-modal__form-title">{t("cart.orderdetails", locale.value)}</h3>
-                {isGift && (
-                  /* Gift portal: the gift card # comes first — applying it fills in
-                     the employee's name from the card. */
-                  <div class="checkout-modal__gift checkout-modal__gift--top">
-                    <div class="checkout-modal__gift-row">
-                      <div class={`checkout-modal__field ${giftError.value ? "checkout-modal__field--error" : ""}`}>
-                        <label>{t("pay.gift.label", locale.value)}</label>
-                        <input
-                          type="text"
-                          value={giftCode.value}
-                          placeholder={t("pay.gift.placeholder", locale.value)}
-                          onInput$={(_, el) => { giftCode.value = el.value; giftBalance.value = null; giftError.value = ""; }}
-                        />
-                      </div>
-                      <button type="button" class="btn checkout-modal__gift-apply" onClick$={checkGiftCard} disabled={giftChecking.value}>
-                        {giftChecking.value ? t("pay.gift.checking", locale.value) : t("pay.gift.apply", locale.value)}
-                      </button>
+                {/* The gift card # comes first — applying it fills in the
+                    employee's name from the card. */}
+                <div class="checkout-modal__gift checkout-modal__gift--top">
+                  <div class="checkout-modal__gift-row">
+                    <div class={`checkout-modal__field ${giftError.value ? "checkout-modal__field--error" : ""}`}>
+                      <label>{t("pay.gift.label", locale.value)}</label>
+                      <input
+                        type="text"
+                        value={giftCode.value}
+                        placeholder={t("pay.gift.placeholder", locale.value)}
+                        onInput$={(_, el) => { giftCode.value = el.value; giftBalance.value = null; giftError.value = ""; }}
+                      />
                     </div>
-                    {/* Balance up top, in the right half beside the code row, once applied. */}
-                    {giftBalance.value != null && (
-                      <div class="checkout-modal__gift-bal">
-                        <span class="checkout-modal__gift-bal-amt">${giftBalance.value.toFixed(2)}</span>
-                        <span class="checkout-modal__gift-bal-label">{locale.value === "fr" ? "solde de la carte" : "card balance"}</span>
-                      </div>
-                    )}
-                    {giftError.value && <div class="checkout-modal__gift-msg checkout-modal__gift-msg--err">{giftError.value}</div>}
+                    <button type="button" class="btn checkout-modal__gift-apply" onClick$={checkGiftCard} disabled={giftChecking.value}>
+                      {giftChecking.value ? t("pay.gift.checking", locale.value) : t("pay.gift.apply", locale.value)}
+                    </button>
                   </div>
-                )}
-                {/* Gift portal: once the card is applied, First/Last Name come filled in
-                    from the card — read-only when the card carries a name, since the
-                    order always uses the card holder's name (server side). */}
-                {(!isGift || giftBalance.value != null) && (
+                  {/* Balance up top, in the right half beside the code row, once applied. */}
+                  {giftBalance.value != null && (
+                    <div class="checkout-modal__gift-bal">
+                      <span class="checkout-modal__gift-bal-amt">${giftBalance.value.toFixed(2)}</span>
+                      <span class="checkout-modal__gift-bal-label">{locale.value === "fr" ? "solde de la carte" : "card balance"}</span>
+                    </div>
+                  )}
+                  {giftError.value && <div class="checkout-modal__gift-msg checkout-modal__gift-msg--err">{giftError.value}</div>}
+                </div>
+                {/* Once the card is applied, First/Last Name come filled in from the
+                    card — read-only when the card carries a name, since the order
+                    always uses the card holder's name (server side). */}
+                {giftBalance.value != null && (
                 <div class="checkout-modal__row">
-                  <div class={`checkout-modal__field ${(isGift ? fe.firstName : formTouched.value && !empFirstName.value) ? "checkout-modal__field--error" : ""}`}>
+                  <div class={`checkout-modal__field ${fe.firstName ? "checkout-modal__field--error" : ""}`}>
                     <label>{t("cart.firstname", locale.value)}</label>
                     {fe.firstName && <span class="checkout-modal__field-msg" role="alert">{fe.firstName}</span>}
-                    <input type="text" value={empFirstName.value} readOnly={isGift && giftHolder.value} class={isGift && giftHolder.value ? "checkout-modal__input--locked" : ""} onInput$={(_, el) => { empFirstName.value = el.value; formError.value = ""; delete fe.firstName; }} />
+                    <input type="text" value={empFirstName.value} readOnly={giftHolder.value} class={giftHolder.value ? "checkout-modal__input--locked" : ""} onInput$={(_, el) => { empFirstName.value = el.value; formError.value = ""; delete fe.firstName; }} />
                   </div>
-                  <div class={`checkout-modal__field ${(isGift ? fe.lastName : formTouched.value && !empLastName.value) ? "checkout-modal__field--error" : ""}`}>
+                  <div class={`checkout-modal__field ${fe.lastName ? "checkout-modal__field--error" : ""}`}>
                     <label>{t("cart.lastname", locale.value)}</label>
                     {fe.lastName && <span class="checkout-modal__field-msg" role="alert">{fe.lastName}</span>}
-                    <input type="text" value={empLastName.value} readOnly={isGift && giftHolder.value} class={isGift && giftHolder.value ? "checkout-modal__input--locked" : ""} onInput$={(_, el) => { empLastName.value = el.value; formError.value = ""; delete fe.lastName; }} />
+                    <input type="text" value={empLastName.value} readOnly={giftHolder.value} class={giftHolder.value ? "checkout-modal__input--locked" : ""} onInput$={(_, el) => { empLastName.value = el.value; formError.value = ""; delete fe.lastName; }} />
                   </div>
                 </div>
                 )}
-                {fixedShip ? (
-                  /* Electrical: email + phone first, then the one fixed ship-to
-                     address (not editable). */
-                  <>
-                {/* Email + Phone share a row. */}
-                <div class="checkout-modal__row">
-                <div class={`checkout-modal__field ${(isGift ? fe.email : formTouched.value && !empEmail.value) ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.email", locale.value)}</label>
-                    {fe.email && <span class="checkout-modal__field-msg" role="alert">{fe.email}</span>}
-                  <input type="email" value={empEmail.value} onInput$={(_, el) => { empEmail.value = el.value; formError.value = ""; delete fe.email; }} />
-                </div>
-                <div class={`checkout-modal__field ${(isGift ? fe.phone : formTouched.value && !empPhone.value) ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.phone", locale.value)}</label>
-                    {fe.phone && <span class="checkout-modal__field-msg" role="alert">{fe.phone}</span>}
-                  <input type="tel" value={empPhone.value} onInput$={(_, el) => { empPhone.value = el.value; formError.value = ""; delete fe.phone; }} />
-                </div>
-                </div>
-                  <div class="checkout-modal__field checkout-modal__field--shipto">
-                    <label>{locale.value === "fr" ? "Livrer à" : "Ship to"}</label>
-                    <div class="checkout-modal__shipto">
-                      <span class="checkout-modal__shipto-name">{fixedShip.label}</span>
-                      <span>{fixedShip.attn}</span>
-                      <span>{fixedShip.street}</span>
-                      <span>{fixedShip.city}, {fixedShip.province} {fixedShip.postal}</span>
-                    </div>
-                  </div>
-                  </>
-                ) : (
-                <>
                 {/* Full shipping address — all required. */}
-                <div class={`checkout-modal__field ${(isGift ? fe.address : formTouched.value && !empAddress1.value) ? "checkout-modal__field--error" : ""}`}>
+                <div class={`checkout-modal__field ${fe.address ? "checkout-modal__field--error" : ""}`}>
                   <label>{t("cart.address", locale.value)}</label>
                     {fe.address && <span class="checkout-modal__field-msg" role="alert">{fe.address}</span>}
                   <input type="text" autoComplete="street-address" value={empAddress1.value} onInput$={(_, el) => { empAddress1.value = el.value; formError.value = ""; delete fe.address; }} />
                 </div>
-                <div class={`checkout-modal__field ${(isGift ? fe.city : formTouched.value && !empCity.value) ? "checkout-modal__field--error" : ""}`}>
+                <div class={`checkout-modal__field ${fe.city ? "checkout-modal__field--error" : ""}`}>
                   <label>{t("cart.city", locale.value)}</label>
                     {fe.city && <span class="checkout-modal__field-msg" role="alert">{fe.city}</span>}
                   <input type="text" autoComplete="address-level2" value={empCity.value} onInput$={(_, el) => { empCity.value = el.value; formError.value = ""; delete fe.city; }} />
@@ -639,13 +504,13 @@ export default component$(() => {
                     Province sits high so the tax line in the summary updates as
                     soon as possible. */}
                 <div class="checkout-modal__row">
-                <div class={`checkout-modal__field ${(isGift ? fe.province : formTouched.value && !empProvince.value) ? "checkout-modal__field--error" : ""}`}>
+                <div class={`checkout-modal__field ${fe.province ? "checkout-modal__field--error" : ""}`}>
                   <label>{t("cart.province", locale.value)}</label>
                     {fe.province && <span class="checkout-modal__field-msg" role="alert">{fe.province}</span>}
                   <select required value={empProvince.value} onChange$={(_, el) => { empProvince.value = el.value; formError.value = ""; delete fe.province; }}>
                     {/* Shown (selected) while no province is picked — a hidden placeholder
                         made the browser display Alberta though nothing was chosen. */}
-                    <option value="" disabled hidden={!isGift} selected={isGift && !empProvince.value}>{locale.value === "fr" ? "Sélectionner…" : "Select…"}</option>
+                    <option value="" disabled selected={!empProvince.value}>{locale.value === "fr" ? "Sélectionner…" : "Select…"}</option>
                     <option value="AB">{t("prov.AB", locale.value)}</option>
                     <option value="BC">{t("prov.BC", locale.value)}</option>
                     <option value="MB">{t("prov.MB", locale.value)}</option>
@@ -658,47 +523,39 @@ export default component$(() => {
                     <option value="SK">{t("prov.SK", locale.value)}</option>
                   </select>
                 </div>
-                <div class={`checkout-modal__field ${(isGift ? fe.postal : formTouched.value && !empPostal.value) ? "checkout-modal__field--error" : ""}`}>
+                <div class={`checkout-modal__field ${fe.postal ? "checkout-modal__field--error" : ""}`}>
                   <label>{t("cart.postal", locale.value)}</label>
                     {fe.postal && <span class="checkout-modal__field-msg" role="alert">{fe.postal}</span>}
                   <input type="text" autoComplete="postal-code" value={empPostal.value} onInput$={(_, el) => { empPostal.value = el.value; formError.value = ""; delete fe.postal; }} />
                 </div>
                 </div>
-                </>
-                )}
-                {!fixedShip && (
-                <>
                 {/* Email + Phone share a row. */}
                 <div class="checkout-modal__row">
-                <div class={`checkout-modal__field ${(isGift ? fe.email : formTouched.value && !empEmail.value) ? "checkout-modal__field--error" : ""}`}>
+                <div class={`checkout-modal__field ${fe.email ? "checkout-modal__field--error" : ""}`}>
                   <label>{t("cart.email", locale.value)}</label>
                     {fe.email && <span class="checkout-modal__field-msg" role="alert">{fe.email}</span>}
                   <input type="email" value={empEmail.value} onInput$={(_, el) => { empEmail.value = el.value; formError.value = ""; delete fe.email; }} />
                 </div>
-                <div class={`checkout-modal__field ${(isGift ? fe.phone : formTouched.value && !empPhone.value) ? "checkout-modal__field--error" : ""}`}>
+                <div class={`checkout-modal__field ${fe.phone ? "checkout-modal__field--error" : ""}`}>
                   <label>{t("cart.phone", locale.value)}</label>
                     {fe.phone && <span class="checkout-modal__field-msg" role="alert">{fe.phone}</span>}
                   <input type="tel" value={empPhone.value} onInput$={(_, el) => { empPhone.value = el.value; formError.value = ""; delete fe.phone; }} />
                 </div>
                 </div>
-                </>
-                )}
               </div>
 
-              {/* ---- Payment method ---- (Electrical checks out without a PO) */}
-              {isGift ? (
-                <>
+              {/* ---- Payment method ---- */}
               <div class="checkout-modal__pay">
                 <h3 class="checkout-modal__form-title">{t("pay.title", locale.value)}</h3>
                 <div class="checkout-modal__pay-options">
-                  {([
-                    // Gift (Milestone Awards): no PO, no credit-card-only. Gift card
-                    // when it covers the order; gift card + credit card only when the
-                    // applied balance falls short (gift card alone can't pay then).
+                  {[
+                    // Gift card when it covers the order; gift card + credit card
+                    // only when the applied balance falls short (gift card alone
+                    // can't pay then).
                     giftShort.value
                       ? { key: "giftcard_card" as const, label: t("pay.giftcard_card", locale.value) }
                       : { key: "giftcard" as const, label: t("pay.giftcard", locale.value) },
-                  ]).map((opt) => (
+                  ].map((opt) => (
                     <button
                       key={opt.key}
                       type="button"
@@ -711,10 +568,9 @@ export default component$(() => {
                   ))}
                 </div>
 
-
-                {/* Gift card balance — for the gift methods (the code itself is
-                    entered at the top of Order details). */}
-                {usesGift.value && giftBalance.value != null && (
+                {/* Gift card balance (the code itself is entered at the top of
+                    Order details). */}
+                {giftBalance.value != null && (
                   <div class="checkout-modal__gift">
                     {!giftError.value && (
                       <div class="checkout-modal__gift-summary">
@@ -741,40 +597,17 @@ export default component$(() => {
                   </div>
                 )}
               </div>
-                </>
-              ) : (
-              !poOptional(loginType.value) && (
-              <div class="checkout-modal__pay">
-                <h3 class="checkout-modal__form-title">{t("pay.title", locale.value)}</h3>
-                {/* MN accepts purchase-order checkout only — no gift card or
-                    credit-card options. */}
-                <div class={`checkout-modal__field ${(isGift ? fe.po : formTouched.value && !empPO.value) ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.po", locale.value)}</label>
-                    {fe.po && <span class="checkout-modal__field-msg" role="alert">{fe.po}</span>}
-                  <input type="text" value={empPO.value} onInput$={(_, el) => { empPO.value = el.value; delete fe.po; }} />
-                </div>
-              </div>
-              )
-              )}
             </div>
             {formError.value && (
               <div class="cart-drawer__error" role="alert">{formError.value}</div>
             )}
-            {kitMissing(loginType.value, cart.items.map((i: any) => i.sku)).length > 0 && (
-              <div class="cart-drawer__error cart-drawer__kit-note" role="status">
-                {locale.value === "fr" ? "Chaque commande comprend l’ensemble complet (3 shirts, 4 pants, 2 hoodies, 1 cap). Il manque : " : "Every order is the full kit (3 shirts, 4 pants, 2 hoodies, 1 cap). Still to add: "}{kitMissing(loginType.value, cart.items.map((i: any) => i.sku)).join(", ")}.
-              </div>
-            )}
             <div class="cart-drawer__footer">
-              {/* Electrical: no item count (the kit is fixed). */}
-              {loginType.value === "electrical" ? <span class="cart-drawer__total" /> : (
               <span class="cart-drawer__total">
-                {cartCount.value} {cartCount.value !== 1 ? t("cart.items", locale.value) : t("cart.item", locale.value)}{!hidesPrices(loginType.value) && (empProvince.value ? ` — $${orderTotal.value.toFixed(2)}` : ` — $${subtotal.value.toFixed(2)} + ${t("cart.invoice.tax", locale.value).toLowerCase()}`)}
+                {cartCount.value} {cartCount.value !== 1 ? t("cart.items", locale.value) : t("cart.item", locale.value)}{empProvince.value ? ` — $${orderTotal.value.toFixed(2)}` : ` — $${subtotal.value.toFixed(2)} + ${t("cart.invoice.tax", locale.value).toLowerCase()}`}
               </span>
-              )}
               <button
                 class={`btn btn--primary cart-drawer__order-btn ${!canPlaceOrder.value ? "cart-drawer__order-btn--disabled" : ""}`}
-                disabled={!(isGift ? canTryOrder.value : canPlaceOrder.value) || submitting.value}
+                disabled={!canTryOrder.value || submitting.value}
                 onClick$={submitOrder}
               >
                 {submitting.value ? (
@@ -785,7 +618,7 @@ export default component$(() => {
                 ) : (
                   <>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-                    {isGift && goesToCard.value ? t("cart.continuepayment", locale.value) : t("cart.createorder", locale.value)}
+                    {goesToCard.value ? t("cart.continuepayment", locale.value) : t("cart.createorder", locale.value)}
                   </>
                 )}
               </button>
@@ -811,8 +644,8 @@ export default component$(() => {
               </svg>
               <svg class="order-confirm__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
             </div>
-            <h2 class="order-confirm__title">{t(loginType.value === "electrical" ? "order.title.electrical" : "order.title", locale.value)}</h2>
-            <p class="order-confirm__text">{t(loginType.value === "electrical" ? "order.text.electrical" : "order.text", locale.value)}</p>
+            <h2 class="order-confirm__title">{t("order.title", locale.value)}</h2>
+            <p class="order-confirm__text">{t("order.text", locale.value)}</p>
             {/* Plain <a> (full page load) so the app re-mounts and every signal
                 (cart, this modal flag) resets cleanly. */}
             <a href="/" class="btn btn--primary order-confirm__btn">{t("order.continue", locale.value)}</a>
@@ -844,7 +677,7 @@ export default component$(() => {
   );
 });
 
-export const head: DocumentHead = ({ resolveValue }) => ({
-  title: resolveValue(useAuthCheck).loginType === "gift" ? "Checkout — The Safety House" : "Checkout — The Safety House",
+export const head: DocumentHead = {
+  title: "Checkout — The Safety House",
   meta: [{ name: "robots", content: "noindex" }],
-});
+};

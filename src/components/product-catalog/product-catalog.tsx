@@ -1,21 +1,18 @@
-import { component$, useSignal, useComputed$, useContext, $, useTask$, useVisibleTask$, useOnDocument, Slot, type QRL } from "@builder.io/qwik";
+import { component$, useSignal, useComputed$, useContext, $, useTask$, useVisibleTask$, useOnDocument, Slot } from "@builder.io/qwik";
 import { useLocation, useNavigate } from "@builder.io/qwik-city";
 import { LocaleContext, t } from "../../i18n";
 import { allProducts, categoryLabel, colorName } from "../../routes/apparel/products";
-import { CLOTHING_CATEGORIES, CATEGORY_ICONS } from "../../lib/categories";
+import { GIFT_CATEGORIES, CATEGORY_ICONS } from "../../lib/categories";
 import type { Product } from "../../routes/apparel/products";
 import { sizeGroups, sortColorsWhiteLast } from "../../routes/apparel/utils";
-import { stickyTop, LoginTypeContext, checkGiftCardBalance } from "../../routes/layout";
+import { stickyTop, checkGiftCardBalance } from "../../routes/layout";
 import { SecondaryBarContext } from "../../context/secondary-bar";
-import { getLogoConfig } from "../../data/logo-placements";
+import { inStore } from "../../lib/lineup";
 
 // Category list + glyphs live in a shared leaf module so the shell's menu drawer
 // uses the exact same source (see src/lib/categories.ts). Re-exported here for
 // any consumer that still imports them from the catalog.
-export { CLOTHING_CATEGORIES, CATEGORY_ICONS };
-
-// FIT (gender) sidebar facet — shown on the desktop sidebar for Carmichael.
-const SHOW_FIT_FACET = true;
+export { GIFT_CATEGORIES, CATEGORY_ICONS };
 
 // Card colour preview: resolve a colour to the gallery image that depicts it,
 // using the same name→filename rule the PDP applies (see product-detail's
@@ -79,29 +76,11 @@ export function swatchOrder(colors: readonly string[]): string[] {
     .map(([c]) => c);
 }
 
-// Login lineups (Electrical SKUs, isSkuInLineup) live in lib/lineup.ts and the
-// HVAC rule in lib/hvac.ts, shared with the layout's menu drawer.
-export { ELECTRICAL_SKUS, isSkuInLineup } from "../../lib/lineup";
-import { ELECTRICAL_SKUS, ELECTRICAL_SKU_SET, hidesPrices, isGiftOnly, portalCatKey, giftNamed } from "../../lib/lineup";
-import { KitBuilder, ElectricalBrandPanel } from "../kit-panel/kit-panel";
-export { SAFETY_CATEGORIES, SAFETY_SKU_ORDER, isSafetyProduct } from "../../lib/hvac";
-import { isSafetyProduct, SAFETY_CATEGORIES, SAFETY_SKU_ORDER } from "../../lib/hvac";
-
 // Colors hidden from catalog-card swatches (still visible on product detail page).
 const CARD_HIDDEN_COLORS = new Set(["#c0392b", "#1e40af", "#6b3fa0"]);
-// SKUs exempt from CARD_HIDDEN_COLORS: products where a normally-decluttered
-// accent colour (e.g. red) is a first-class option and must show on the card.
-// MN-33 offers Black / Red / White, so its red swatch stays.
-const CARD_SHOW_ALL_COLORS = new Set(["MN-33"]);
-const EMPTY_COLOR_SET = new Set<string>();
-
-// Longer category names shown ONLY in the desktop sidebar column; mobile/tablet
-// tabs keep the short cat.* labels (see the --short/--full spans + CSS).
-export const FULL_CAT_KEYS: Record<string, string> = {};
 
 // Search matcher for name/sku/category, with a simple plural fallback so
-// "boots" still hits "Safety Boot" (names are singular, and the footwear
-// categories are remapped to "Footwear" in the clothing catalog).
+// "jackets" still hits "Jacket" (names are singular).
 function matchesQuery(p: Product, q: string): boolean {
   const hay = `${p.name} ${p.sku} ${p.category}`.toLowerCase();
   if (hay.includes(q)) return true;
@@ -157,7 +136,7 @@ export const CARD_TITLE: Record<string, string> = {
   "MN-49": "Nike Club Fleece Sleeve Swoosh Hoodie", // Nike Club Fleece … Pullover Hoodie
 };
 
-// Gift portal cards: the brand is shown on its own small line above the title,
+// Cards: the brand is shown on its own small line above the title,
 // so it's taken out of the card title ("Nike Club …" -> "Club …"). Matches the
 // brand as written in the name ("North Face" for The North Face).
 export function stripBrand(title: string, brand: string | null): string {
@@ -170,8 +149,10 @@ export function stripBrand(title: string, brand: string | null): string {
   return title;
 }
 
-// Milestone Awards (gift login) category tabs, in sidebar order.
-const GIFT_CATEGORIES = ["All", "Fleece", "Jackets", "Polos", "Bags"];
+// #<category> hash -> category name (e.g. "#fleece" selects the Fleece tab).
+const HASH_TO_CAT: Record<string, string> = Object.fromEntries(
+  GIFT_CATEGORIES.filter((c) => c !== "All").map((c) => [c.toLowerCase().replace(/\s+/g, "-"), c]),
+);
 
 // Brands carried, in sidebar display order. A brand must be listed here to show
 // up as a filter (the facet list is BRAND_LIST ∩ brands-present).
@@ -187,14 +168,7 @@ const BRAND_LIST = [
 // Brand overrides for products whose brand isn't in the display name (identified
 // from the product spec). Everything else is matched by name against BRAND_LIST.
 const BRAND_BY_SKU: Record<string, string> = {
-  "MN-3": "Gildan", // 6oz US cotton, 18 singles, no optical brighteners, tear-away label
-  "MN-5": "Cap America", // Cap America supplier; Flexfit 110 trucker style
-
-  "MN-11": "FootJoy", // Men's Speckle Print Polo
-  "MN-12": "FootJoy", // Women's Speckle Print Polo
-  "MN-29": "Nexgen",  // Microfiber Waffle Towel
-  "MN-24": "2 Buds", // 2 Buds Pro Wireless ANC Earbuds (ANC = feature, not brand)
-  "MN-54": "The North Face", // gift: titled "North Face AIM …" (no "The")
+  "MN-54": "The North Face", // titled "North Face AIM …" (no "The")
   "MN-55": "The North Face",
 };
 export function brandOf(p: Product): string | null {
@@ -249,7 +223,7 @@ function scrollProductsBelowBar() {
 // them would mean 80+ requests / megabytes of photos on first paint.
 const EAGER_CARDS = 8;
 
-// Gift portal sidebar: check a gift card's balance before shopping (same lookup
+// Sidebar: check a gift card's balance before shopping (same lookup
 // the checkout uses). Desktop sidebar only.
 const GiftBalanceCheck = component$(() => {
   const locale = useContext(LocaleContext);
@@ -302,9 +276,6 @@ const GiftBalanceCheck = component$(() => {
 
 const ProductCard = component$<{ item: Product; sku: string; index: number }>(({ item, sku, index }) => {
   const locale = useContext(LocaleContext);
-  const loginType = useContext(LoginTypeContext);
-  // Price hidden on the card for logins that never see prices (Electrical).
-  const isTech = hidesPrices(loginType.value);
   const eager = index < EAGER_CARDS;
 
   const nav = useNavigate();
@@ -313,24 +284,9 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
   // colour rides along to the PDP via ?c= so it opens on the same colour.
   const activeImg = useSignal(item.img);
   const activeColor = useSignal("");
-  // The colour actually SHOWN (base image + logo overlay), updated only after the
-  // new image has decoded. `activeColor` flips immediately for the swatch
-  // highlight, but for logo products the base image AND the CSS logo overlay both
-  // derive from the shown colour, so gating them on decode keeps them in sync —
-  // otherwise the logo jumps to the new position over a still-loading image.
-  const shownColor = useSignal("");
   const goToPdp = $(() =>
     nav(`/${sku}/${activeColor.value ? `?c=${encodeURIComponent(activeColor.value)}` : ""}`),
   );
-  // Logo-overlay products (FootJoy / Travis Mathew): the card shows the SAME live
-  // chest-logo overlay as the PDP's front view, so the placement is visible on the
-  // card too (the baked TM fronts are logo-free). Follows the shown colour.
-  const logoCfg = getLogoConfig(sku);
-  const cardLogoColor = useComputed$(() => {
-    if (!logoCfg) return null;
-    const key = (shownColor.value || sortColorsWhiteLast(item.colors || [])[0] || "").toLowerCase();
-    return logoCfg.colors[key] ?? null;
-  });
   // Warm the browser cache and fully decode a colour's photo BEFORE it's shown,
   // so the first swap doesn't flash a half-painted image (after that the HTTP
   // cache makes every swap instant). The <picture> serves the .webp sibling, so
@@ -349,7 +305,7 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
   // Colour name shown while hovering a swatch (multi-colour cards) — mirrors the
   // single-colour name that shows permanently on one-swatch cards.
   const hoverColorName = useSignal("");
-  // Gift portal: the clicked swatch's colour name stays shown (not only on hover).
+  // The clicked swatch's colour name stays shown (not only on hover).
   const pickedColorName = useSignal("");
   // When the hover colour name (an absolute overlay) is long enough to overflow
   // onto the gender prefix ("Men's"/"Women's") to its right, hide that prefix so
@@ -378,14 +334,14 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
       el.style.letterSpacing = "";
       el.style.whiteSpace = "nowrap";
       el.style.overflow = "hidden";
-      // Gift portal: a title that doesn't fit at the normal width gets a slightly
-      // wider row (into the card's side padding, evenly) before shrinking.
+      // A title that doesn't fit at the normal width gets a slightly wider row
+      // (into the card's side padding, evenly) before shrinking.
       const row = el.parentElement;
       row?.classList.remove("product-card__name-row--wide");
-      if (loginType.value === "gift" && el.scrollWidth > el.clientWidth + 0.5) row?.classList.add("product-card__name-row--wide");
-      // Gift portal: tighten the letter spacing a little first (up to ~0.025em), and
-      // only shrink the text if the title still doesn't fit.
-      if (loginType.value === "gift" && el.scrollWidth > el.clientWidth + 0.5) {
+      if (el.scrollWidth > el.clientWidth + 0.5) row?.classList.add("product-card__name-row--wide");
+      // Tighten the letter spacing a little first (up to ~0.025em), and only
+      // shrink the text if the title still doesn't fit.
+      if (el.scrollWidth > el.clientWidth + 0.5) {
         const ls0 = parseFloat(getComputedStyle(el).letterSpacing) || 0;
         const floor = ls0 - parseFloat(getComputedStyle(el).fontSize) * 0.025;
         let ls = ls0;
@@ -398,12 +354,12 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
       let px = base;
       const min = base * 0.62;
       let guard = 0;
-      const step = loginType.value === "gift" ? 0.1 : 0.5; // gift: fine steps, so the title ends right at the price
+      const step = 0.1; // fine steps, so the title ends right at the price
       while (el.scrollWidth > el.clientWidth + 0.5 && px > min && guard++ < 200) {
         px -= step;
         el.style.fontSize = `${px}px`;
       }
-      // Gift portal: a title that needed fitting gets a touch smaller still, so
+      // A title that needed fitting gets a touch smaller still, so
       // it doesn't run right up to the price.
       if (row?.classList.contains("product-card__name-row--wide")) {
         px = Math.max(min, parseFloat(getComputedStyle(el).fontSize) * 0.985);
@@ -426,12 +382,8 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
     cleanup(() => window.removeEventListener("resize", run));
   });
 
-  // Effective hidden-colour set for THIS product — empty when the SKU is exempt
-  // (so all its colours render), otherwise the global declutter set.
-  const hiddenColors = CARD_SHOW_ALL_COLORS.has(sku) ? EMPTY_COLOR_SET : CARD_HIDDEN_COLORS;
-
   const allColors = item.colors || [];
-  const shownColors = allColors.filter((c) => !hiddenColors.has(c));
+  const shownColors = allColors.filter((c) => !CARD_HIDDEN_COLORS.has(c));
   const visibleColors = sortColorsWhiteLast(shownColors.length ? shownColors : allColors);
   const singleColorName =
     visibleColors.length === 1
@@ -451,10 +403,10 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
     displayName = displayName.replace(new RegExp(`\\s*[-–]\\s*${singleColorEn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i"), "");
   }
   displayName = displayName.trim();
-  // Gift portal: shorter catalog-card titles for a few long names (the product
+  // Shorter catalog-card titles for a few long names (the product
   // page keeps the full name).
   if (CARD_TITLE[item.sku]) displayName = CARD_TITLE[item.sku];
-  const cardBrand = loginType.value === "gift" ? brandOf(item) : null;
+  const cardBrand = brandOf(item);
   if (cardBrand) displayName = stripBrand(displayName, cardBrand);
 
   return (
@@ -462,50 +414,28 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
       role="link"
       tabIndex={0}
       style={{ cursor: "pointer" }}
-      class={`product-card product-card-link ${sku === "CAR-21" ? "product-card--cover" : ""}`}
+      class="product-card product-card-link"
       onClick$={goToPdp}
       onKeyDown$={(e) => { if (e.key === "Enter") goToPdp(); }}
     >
       <div class="product-card__image">
         {cardBrand && <span class="product-card__brand">{cardBrand}</span>}
-        {cardLogoColor.value ? (() => {
-          // Logo product: show the STATIC pre-baked card image (front with the
-          // default chest logo already composited — scripts/bake-card-logos.ts),
-          // not a live overlay. The logo is always on the garment and never pops
-          // in after a colour switch. Keyed by src so a colour swap repaints the
-          // already-decoded image in place (the swatch handler decodes first).
-          const cardSrc = cardLogoColor.value.views.front.src.replace(/\.webp$/i, "-logo.webp");
-          return (
-            <picture key={cardSrc}>
-              <img
-                src={cardSrc}
-                alt={item.name}
-                width={440}
-                height={440}
-                loading={eager ? "eager" : "lazy"}
-                fetchPriority={index < 4 ? "high" : "auto"}
-                decoding="async"
-              />
-            </picture>
-          );
-        })() : (
-          /* Bound to the activeImg signal so a swatch click swaps the src in
-             place (a nested component wouldn't react to the signal change). */
-          <picture>
-            {activeImg.value.replace(/\.(jpe?g|png)$/i, ".webp") !== activeImg.value && (
-              <source srcset={activeImg.value.replace(/\.(jpe?g|png)$/i, ".webp")} type="image/webp" />
-            )}
-            <img
-              src={activeImg.value}
-              alt={item.name}
-              width={440}
-              height={440}
-              loading={eager ? "eager" : "lazy"}
-              fetchPriority={index < 4 ? "high" : "auto"}
-              decoding="async"
-            />
-          </picture>
-        )}
+        {/* Bound to the activeImg signal so a swatch click swaps the src in
+            place (a nested component wouldn't react to the signal change). */}
+        <picture>
+          {activeImg.value.replace(/\.(jpe?g|png)$/i, ".webp") !== activeImg.value && (
+            <source srcset={activeImg.value.replace(/\.(jpe?g|png)$/i, ".webp")} type="image/webp" />
+          )}
+          <img
+            src={activeImg.value}
+            alt={item.name}
+            width={440}
+            height={440}
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={index < 4 ? "high" : "auto"}
+            decoding="async"
+          />
+        </picture>
       </div>
       <div class="product-card__info">
         <div class="product-card__name-row">
@@ -523,7 +453,7 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
             <span class="product-card__name-code">{(item.name.match(/#\S+/) || [''])[0]}</span>
           </div>
           <div class="product-card__price-group">
-            {!isTech && (() => {
+            {(() => {
               const p = Number(item.price) || 0;
               const dollars = Math.floor(p);
               const cents = Math.round((p - dollars) * 100).toString().padStart(2, "0");
@@ -538,135 +468,114 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
             })()}
           </div>
         </div>
-        {item.name === "New Hire Kit" ? (
-          // The bundle: no colour/size, so use that gray text area to list the
-          // kit's contents (same size/colour as the sizes text).
-          <div class="product-card__color-size-row">
-            <span class="product-card__sizes product-card__kit-items">
-              {item.details.split(",").map((it, i) => (
-                <span key={i}>{it.trim()}</span>
-              ))}
-            </span>
-          </div>
-        ) : (
-          <div class="product-card__color-size-row">
-            {(() => {
-              const all = item.colors || [];
-              // Show the SKU's actual colours as swatches (no declutter filter) so
-              // a 7-colour SKU like the UA polo shows a full row, in the canonical
-              // swatch order (neutrals first, white last) regardless of default.
-              const visible = swatchOrder(all);
-              // Cap the swatches at 5; beyond that a "+N" chip stands in for the
-              // rest, so a product with many colours doesn't spill a long row of
-              // dots across the card (e.g. UA polo → 5 dots + "+2").
-              const MAX_DOTS = 5;
-              let dots = visible.slice(0, MAX_DOTS);
-              // Keep white visible: if the cap cut it off, show it as the last dot
-              // (replacing the 5th other colour) instead of hiding it in the "+N".
-              const white = visible.find((c) => c.toLowerCase() === "#ffffff");
-              if (white && !dots.includes(white)) dots = [...visible.slice(0, MAX_DOTS - 1), white];
-              const extra = all.length - dots.length;
-              // Service login on phones: only 3 dots (CSS hides the 4th + 5th), so
-              // the "+" chip also shows when there are 4-5 colours there.
-              const svc = loginType.value === "service";
-              return visible.length > 0 ? (
-                <div class={`product-card__colors${svc ? " product-card__colors--svc" : ""}`}>
-                  {dots.map((c) => (
-                    <span
-                      key={c}
-                      class={`product-card__color-dot${c.toLowerCase() === "#ffffff" ? " product-card__color-dot--white" : ""}${activeColor.value === c ? " active" : ""}`}
-                      style={{ background: c }}
-                      role="button"
-                      aria-label={c.startsWith("#") ? colorName(c, locale.value) : c}
-                      // Declarative stop: Qwik runs onClick$ lazily/async, so an
-                      // imperative e.stopPropagation() fires AFTER the native click
-                      // has already bubbled to the card's goToPdp (navigates in the
-                      // prod build). This attribute stops propagation synchronously
-                      // during the native event, so the swatch only swaps the image.
-                      stoppropagation:click
-                      onMouseEnter$={() => {
-                        hoverColorName.value = c.startsWith("#") ? colorName(c, locale.value) : c;
-                        // Warm the image the card actually shows: the pre-baked logo
-                        // card image for logo products, else the colour's catalog photo.
-                        const cc = logoCfg?.colors[c.toLowerCase()];
-                        preload(cc ? cc.views.front.src.replace(/\.webp$/i, "-logo.webp") : imageForColor(item, c));
-                      }}
-                      onMouseLeave$={() => { hoverColorName.value = ""; }}
-                      onClick$={async (e) => {
-                        e.stopPropagation();
-                        const cc = logoCfg?.colors[c.toLowerCase()];
-                        // The flat image shown for this colour: baked logo card image
-                        // (logo products) or the plain colour photo.
-                        const src = cc ? cc.views.front.src.replace(/\.webp$/i, "-logo.webp") : imageForColor(item, c);
-                        activeColor.value = c; // immediate: swatch highlight
-                        if (loginType.value === "gift") pickedColorName.value = c.startsWith("#") ? colorName(c, locale.value) : c;
-                        // Decode before swapping so the (logo-baked) image paints at
-                        // once. Capped so a slow/uncached decode can't block the swap.
-                        await Promise.race([preload(src), new Promise((r) => setTimeout(r, 400))]);
-                        shownColor.value = c; // drives the logo card image
-                        activeImg.value = src;
-                      }}
-                    />
-                  ))}
-                  {(extra > 0 || (svc && all.length > 3)) && (
-                    <span class={`product-card__color-more${extra > 0 ? "" : " product-card__color-more--phone"}`} aria-label="More colours">+</span>
-                  )}
-                  {(hoverColorName.value || singleColorName || pickedColorName.value) && (
-                    <span ref={colorNameRef} class={`product-card__color-name${singleColorName ? "" : " product-card__color-name--overlay"}`}>{hoverColorName.value || singleColorName || pickedColorName.value}</span>
-                  )}
-                </div>
-              ) : <span />;
-            })()}
-            {(() => {
-              const g = genderOf(item);
-              return g === "Men" || g === "Women" ? <span ref={genderRef} class={`product-card__gender${genderHidden.value ? " product-card__gender--hidden" : ""}`}>{t(g === "Men" ? "gender.mens" : "gender.womens", locale.value)}</span> : null;
-            })()}
-            {/* Fits shown beside each other on one line — regular plus any extra
-                variant (Tall/Short) the SKU carries. The " / " separator between
-                lines comes from CSS (.product-card__sizes-line + …::before). */}
-            <span class="product-card__sizes">
-              {(item.sizes === "One Size" ? [t("modal.onesize", locale.value)] : sizeGroups(item.sizes)).map((g) => (
-                <span key={g} class="product-card__sizes-line">{g}</span>
-              ))}
-            </span>
-            {/* Colour names as text. Hidden in every mode but desktop Catalog,
-                where the wide horizontal card leaves the bottom-right corner
-                empty and swatches would be lost against the small thumbnail. */}
-            {(() => {
-              const all = item.colors || [];
-              const shown = all.filter((c) => !hiddenColors.has(c));
-              const visible = sortColorsWhiteLast(shown.length ? shown : all);
-              if (!visible.length) return null;
-              // List up to 4 colour names; if there are more, a ", +N" indicator
-              // stands in for the rest rather than a truncated run-on list.
-              const MAX_NAMES = 4;
-              const names = visible
-                .slice(0, MAX_NAMES)
-                .map((c) => (c.startsWith("#") ? colorName(c, locale.value) : c));
-              const extra = visible.length - MAX_NAMES;
-              return (
-                <span class="product-card__colors-text">
-                  {names.join(", ")}{extra > 0 ? `, +${extra}` : ""}
+        <div class="product-card__color-size-row">
+          {(() => {
+            const all = item.colors || [];
+            // Show the SKU's actual colours as swatches (no declutter filter) so
+            // a 7-colour SKU like the UA polo shows a full row, in the canonical
+            // swatch order (neutrals first, white last) regardless of default.
+            const visible = swatchOrder(all);
+            // Cap the swatches at 5; beyond that a "+N" chip stands in for the
+            // rest, so a product with many colours doesn't spill a long row of
+            // dots across the card (e.g. UA polo → 5 dots + "+2").
+            const MAX_DOTS = 5;
+            let dots = visible.slice(0, MAX_DOTS);
+            // Keep white visible: if the cap cut it off, show it as the last dot
+            // (replacing the 5th other colour) instead of hiding it in the "+N".
+            const white = visible.find((c) => c.toLowerCase() === "#ffffff");
+            if (white && !dots.includes(white)) dots = [...visible.slice(0, MAX_DOTS - 1), white];
+            const extra = all.length - dots.length;
+            return visible.length > 0 ? (
+              <div class="product-card__colors">
+                {dots.map((c) => (
+                  <span
+                    key={c}
+                    class={`product-card__color-dot${c.toLowerCase() === "#ffffff" ? " product-card__color-dot--white" : ""}${activeColor.value === c ? " active" : ""}`}
+                    style={{ background: c }}
+                    role="button"
+                    aria-label={c.startsWith("#") ? colorName(c, locale.value) : c}
+                    // Declarative stop: Qwik runs onClick$ lazily/async, so an
+                    // imperative e.stopPropagation() fires AFTER the native click
+                    // has already bubbled to the card's goToPdp (navigates in the
+                    // prod build). This attribute stops propagation synchronously
+                    // during the native event, so the swatch only swaps the image.
+                    stoppropagation:click
+                    onMouseEnter$={() => {
+                      hoverColorName.value = c.startsWith("#") ? colorName(c, locale.value) : c;
+                      // Warm the colour's catalog photo the card will show.
+                      preload(imageForColor(item, c));
+                    }}
+                    onMouseLeave$={() => { hoverColorName.value = ""; }}
+                    onClick$={async (e) => {
+                      e.stopPropagation();
+                      const src = imageForColor(item, c);
+                      activeColor.value = c; // immediate: swatch highlight
+                      pickedColorName.value = c.startsWith("#") ? colorName(c, locale.value) : c;
+                      // Decode before swapping so the image paints at once. Capped
+                      // so a slow/uncached decode can't block the swap.
+                      await Promise.race([preload(src), new Promise((r) => setTimeout(r, 400))]);
+                      activeImg.value = src;
+                    }}
+                  />
+                ))}
+                {extra > 0 && (
+                  <span class="product-card__color-more" aria-label="More colours">+</span>
+                )}
+                {(hoverColorName.value || singleColorName || pickedColorName.value) && (
+                  <span ref={colorNameRef} class={`product-card__color-name${singleColorName ? "" : " product-card__color-name--overlay"}`}>{hoverColorName.value || singleColorName || pickedColorName.value}</span>
+                )}
+              </div>
+            ) : <span />;
+          })()}
+          {(() => {
+            const g = genderOf(item);
+            return g === "Men" || g === "Women" ? <span ref={genderRef} class={`product-card__gender${genderHidden.value ? " product-card__gender--hidden" : ""}`}>{t(g === "Men" ? "gender.mens" : "gender.womens", locale.value)}</span> : null;
+          })()}
+          {/* Fits shown beside each other on one line — regular plus any extra
+              variant (Tall/Short) the SKU carries. The " / " separator between
+              lines comes from CSS (.product-card__sizes-line + …::before). */}
+          <span class="product-card__sizes">
+            {(item.sizes === "One Size" ? [t("modal.onesize", locale.value)] : sizeGroups(item.sizes)).map((g) => (
+              <span key={g} class="product-card__sizes-line">{g}</span>
+            ))}
+          </span>
+          {/* Colour names as text. Hidden in every mode but desktop Catalog,
+              where the wide horizontal card leaves the bottom-right corner
+              empty and swatches would be lost against the small thumbnail. */}
+          {(() => {
+            const all = item.colors || [];
+            const shown = all.filter((c) => !CARD_HIDDEN_COLORS.has(c));
+            const visible = sortColorsWhiteLast(shown.length ? shown : all);
+            if (!visible.length) return null;
+            // List up to 4 colour names; if there are more, a ", +N" indicator
+            // stands in for the rest rather than a truncated run-on list.
+            const MAX_NAMES = 4;
+            const names = visible
+              .slice(0, MAX_NAMES)
+              .map((c) => (c.startsWith("#") ? colorName(c, locale.value) : c));
+            const extra = visible.length - MAX_NAMES;
+            return (
+              <span class="product-card__colors-text">
+                {names.join(", ")}{extra > 0 ? `, +${extra}` : ""}
+              </span>
+            );
+          })()}
+          {/* Desktop: the price sits in this row's bottom-right
+              corner (CSS hides the title-row price there and shows this one). */}
+          {(() => {
+            const p = Number(item.price) || 0;
+            const dollars = Math.floor(p);
+            const cents = Math.round((p - dollars) * 100).toString().padStart(2, "0");
+            return (
+              <span class="product-card__price-bottom">
+                <span class="product-card__price">
+                  ${dollars}
+                  {cents !== "00" && <span class="product-card__price-cents">.{cents}</span>}
                 </span>
-              );
-            })()}
-            {/* Gift portal, desktop: the price sits in this row's bottom-right
-                corner (CSS hides the title-row price there and shows this one). */}
-            {loginType.value === "gift" && !isTech && (() => {
-              const p = Number(item.price) || 0;
-              const dollars = Math.floor(p);
-              const cents = Math.round((p - dollars) * 100).toString().padStart(2, "0");
-              return (
-                <span class="product-card__price-bottom">
-                  <span class="product-card__price">
-                    ${dollars}
-                    {cents !== "00" && <span class="product-card__price-cents">.{cents}</span>}
-                  </span>
-                </span>
-              );
-            })()}
-          </div>
-        )}
+              </span>
+            );
+          })()}
+        </div>
       </div>
     </div>
   );
@@ -695,11 +604,6 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       if (bg.some((c) => tg.classList.contains(c))) nav("/");
     }),
   );
-  const loginType = useContext(LoginTypeContext);
-  const isTech = useComputed$(() => loginType.value === "tech");
-  const isSafety = useComputed$(() => loginType.value === "hvac"); // HVAC login uses the Safety (FR) lineup
-  const isElectrical = useComputed$(() => loginType.value === "electrical");
-  const isSingleCat = useComputed$(() => isTech.value);
   // Tab/search state is owned by the shell (SecondaryBarContext) so the unified
   // secondary bar and this catalog stay in lockstep. These are the same signals,
   // just provided one level up — every read/write below is unchanged.
@@ -715,111 +619,23 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
         ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
     }));
   });
-  // searchOpen now comes from SecondaryBarContext (declared above).
-  const tabletCols = useSignal<number | "list">(3);
-  // Desktop grid density: false = default (5 per row), true = Catalog view (8 per
-  // row). Toggled from the sidebar; ignored on mobile/tablet.
-  const denseGrid = useSignal(false);
-  // Persist the density choice (shared with the PDP sidebar's toggle) so it
-  // survives navigation between the catalog and the product pages.
-  const densityLoaded = useSignal(false);
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(({ track }) => {
-    const v = track(() => denseGrid.value);
-    if (!densityLoaded.value) {
-      densityLoaded.value = true;
-      try { const s = localStorage.getItem("ce_grid_density"); if (s) denseGrid.value = s === "catalog"; } catch { /* ignore */ }
-      return;
-    }
-    try { localStorage.setItem("ce_grid_density", v ? "catalog" : "standard"); } catch { /* ignore */ }
-  });
-
-  const HASH_TO_CAT: Record<string, string> = isSingleCat.value
-    ? {}
-    : isSafety.value
-      ? { "shirts": "Shirts", "hats": "Hats", "fr": "Flame Resistant" }
-      // Derive from the tab list so EVERY clothing category (Polos, Sweaters, …)
-      // is reachable by hash — the old hardcoded map omitted Polos/Sweaters, so
-      // the breadcrumb crumb (#polos) found no match and fell back to All. Keyed
-      // exactly the way the crumb builds its hash: lower-case, spaces → hyphens.
-      : Object.fromEntries(
-          [...CLOTHING_CATEGORIES, ...GIFT_CATEGORIES.filter((c) => !CLOTHING_CATEGORIES.includes(c))]
-            .filter((c) => c !== "All")
-            .map((c) => [c.toLowerCase().replace(/\s+/g, "-"), c])
-        );
 
   const baseProducts = useComputed$(() => {
-    if (isElectrical.value) {
-      // Electrical membership is DB-driven (products.portals includes
-      // "electrical"), falling back to the legacy hardcoded ELECTRICAL_SKUS so
-      // nothing breaks until every row is backfilled. Order: legacy SKUs keep
-      // their curated ELECTRICAL_SKUS order first; DB-only additions follow in
-      // sort_order (their order in allProducts).
-      const inElectrical = (p: (typeof allProducts)[number]) =>
-        (p as { portals?: string[] }).portals?.includes("electrical") ||
-        ELECTRICAL_SKU_SET.has(p.sku);
-      const rank = (sku: string) => {
-        const i = ELECTRICAL_SKUS.indexOf(sku);
-        return i === -1 ? ELECTRICAL_SKUS.length : i;
-      };
-      return allProducts
-        .filter(inElectrical)
-        .slice()
-        .sort((a, b) => rank(a.sku) - rank(b.sku));
-    }
-    if (loginType.value === "gift") {
-      // Milestone Awards: only the DB products flagged portals ∋ "gift", grouped
-      // by the gift tab order (Fleece, Jackets, Polos, Bags); within a category
-      // the DB sort_order (the order the lineup was supplied in) is kept.
-      const gift = allProducts.filter((p) => (p as { portals?: string[] }).portals?.includes("gift")).map((p) => giftNamed(p, "gift"));
-      const rank = (c: string) => {
-        const i = GIFT_CATEGORIES.indexOf(c);
-        return i === -1 ? GIFT_CATEGORIES.length : i;
-      };
-      const ordered = gift.slice().sort((a, b) => rank(a.category) - rank(b.category));
-      // For now: swap the green Club Fleece pullover hoodie (MN-49) with the
-      // women's North Face AIM jacket (MN-55) in the "All" grid.
-      const i = ordered.findIndex((p) => p.sku === "MN-49");
-      const j = ordered.findIndex((p) => p.sku === "MN-55");
-      if (i !== -1 && j !== -1) [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
-      return ordered;
-    }
-    if (isTech.value) return allProducts.filter((p) => p.category === "Work Wear");
-    if (isSafety.value) {
-      const rank = (sku: string) => {
-        const i = SAFETY_SKU_ORDER.indexOf(sku);
-        return i === -1 ? SAFETY_SKU_ORDER.length : i;
-      };
-      return allProducts
-        .filter((p) => isSafetyProduct(p.sku))
-        .slice()
-        .sort((a, b) => rank(a.sku) - rank(b.sku));
-    }
-    // Clothing catalog: group the footwear products (safety boots + shoes) under
-    // the "Footwear" tab so they show when it's selected.
-    const isFootwear = (c: string) => c === "Safety Boots" || c === "Safety Shoes" || c === "Footwear";
-    const clothing = allProducts
-      // Exclude FR items and the Electrical-only SKUs from the full (Service) catalog.
-      .filter((p) => p.category !== "Flame Resistant" && !ELECTRICAL_SKU_SET.has(p.sku) && !isGiftOnly(p as { portals?: string[] }))
-      .map((p) => (isFootwear(p.category) ? { ...p, category: "Footwear" } : p));
-    // Order the "All" grid to follow the sidebar/tab category order, so the
-    // display matches the sidebar. Stable sort keeps each category's products in
-    // their existing (products.ts) order; unknown categories fall to the end.
-    const catRank = (c: string) => {
-      const i = CLOTHING_CATEGORIES.indexOf(c);
-      return i === -1 ? CLOTHING_CATEGORIES.length : i;
+    // Only the DB products in the store (portals ∋ "gift"), grouped by the tab
+    // order (Fleece, Jackets, Polos, Bags); within a category the DB sort_order
+    // (the order the lineup was supplied in) is kept.
+    const rank = (c: string) => {
+      const i = GIFT_CATEGORIES.indexOf(c);
+      return i === -1 ? GIFT_CATEGORIES.length : i;
     };
-    const ordered = [...clothing].sort((a, b) => catRank(a.category) - catRank(b.category));
-    // Single-SKU display exception: the Travis Mathew Tour Ready 1/4 zip (MN-35)
-    // is categorised as a Jacket (so it filters under Jackets), but in the "All"
-    // grid it's shown among the polos, immediately AFTER the Final Drive polo
-    // (MN-34). This deliberately breaks the category-grouping order for MN-35.
-    const i35 = ordered.findIndex((p) => p.sku === "MN-35");
-    if (i35 !== -1) {
-      const [m35] = ordered.splice(i35, 1);
-      const at = ordered.findIndex((p) => p.sku === "MN-34");
-      ordered.splice(at === -1 ? ordered.length : at + 1, 0, m35);
-    }
+    const ordered = allProducts
+      .filter((p) => inStore(p as { portals?: string[] }))
+      .sort((a, b) => rank(a.category) - rank(b.category));
+    // For now: swap the green Club Fleece pullover hoodie (MN-49) with the
+    // women's North Face AIM jacket (MN-55) in the "All" grid.
+    const i = ordered.findIndex((p) => p.sku === "MN-49");
+    const j = ordered.findIndex((p) => p.sku === "MN-55");
+    if (i !== -1 && j !== -1) [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
     return ordered;
   });
 
@@ -943,38 +759,11 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
     }
   });
 
-  // "New Hire Kit" is always shown even before any products are tagged into it.
-  const ALWAYS_SHOW = new Set(["All", "New Hire Kit"]);
-
-  const visibleCategories = useComputed$(() => {
-    if (isTech.value) return ["Work Wear"];
-    // Electrical: show every category its products actually span (not limited to
-    // the standard clothing tabs).
-    if (isElectrical.value) {
-      const order = ["Shirts", "Sweaters", "Pants", "Headwear", "Work Wear", "Jackets", "Polos", "Hats", "SWAG", "Flame Resistant"];
-      const present = new Set(baseProducts.value.map((p) => p.category));
-      const cats = order.filter((c) => present.has(c));
-      for (const c of present) if (!cats.includes(c)) cats.push(c);
-      return ["All", ...cats];
-    }
-    // Safety still hides empty categories; the clothing catalog shows its full
-    // curated tab list regardless of current stock.
-    if (isSafety.value) {
-      const present = new Set(baseProducts.value.map((p) => p.category));
-      return SAFETY_CATEGORIES.filter((c) => ALWAYS_SHOW.has(c) || present.has(c));
-    }
-    // Milestone Awards: no Office Welcome Kit tab.
-    // Milestone Awards: no Office Welcome Kit tab; Sweaters (quarter-zips/hoodies)
-    // gets its own tab right after Jackets.
-    if (loginType.value === "gift") return GIFT_CATEGORIES;
-    return CLOTHING_CATEGORIES;
-  });
-
-  // Publish the login-aware category list to the shell (SecondaryBarContext) so
+  // Publish the store's category list to the shell (SecondaryBarContext) so
   // the menu drawer's links stay in lockstep with the tab bar, with no second
   // hand-maintained list to fall out of sync.
-  useTask$(({ track }) => {
-    publishedCats.value = track(() => visibleCategories.value);
+  useTask$(() => {
+    publishedCats.value = GIFT_CATEGORIES;
   });
 
   // SKU count per category (from the unfiltered base set) for the sidebar
@@ -988,7 +777,6 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
   // Select a category from the desktop sidebar nav (no tab-strip centering — the
   // vertical list is always fully visible). Mirrors the horizontal tab onClick.
   const selectCat = $(async (cat: string) => {
-    if (isSingleCat.value) return;
     window.dispatchEvent(new CustomEvent("apparel-search-clear"));
     searchOpen.value = false;
     searchQuery.value = "";
@@ -1004,7 +792,6 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
     activeCat.value = cat;
     scrollProductsBelowBar();
   });
-
 
   // Sidebar filters, tagged with the category they were set for — switching
   // category makes them stale (ignored) without needing a reset hook.
@@ -1029,17 +816,12 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
     const shoeSizes = [...sizes]
       .filter((s) => !SIZE_ORDER.includes(s))
       .sort((x, y) => Number(x) - Number(y));
-    // Headwear (Hats) and the Office/New Hire Kit have no gendered fit, so the
-    // Fit facet is suppressed for those categories.
-    const NO_FIT_CATS = new Set(["Hats", "New Hire Kit"]);
     return {
-      // Gift portal: no "Unisex" option under Fit (Men / Women only).
-      genders: NO_FIT_CATS.has(activeCat.value) ? [] : GENDER_ORDER.filter((g) => genders.has(g) && !(g === "Unisex" && loginType.value === "gift")),
+      // No "Unisex" option under Fit (Men / Women only).
+      genders: GENDER_ORDER.filter((g) => g !== "Unisex" && genders.has(g)),
       sizes: [...SIZE_ORDER.filter((s) => sizes.has(s)), ...shoeSizes],
-      // Gift portal: brands listed alphabetically (others keep BRAND_LIST order).
-      brands: loginType.value === "gift"
-        ? BRAND_LIST.filter((b) => brands.has(b)).sort((a, b) => a.localeCompare(b))
-        : BRAND_LIST.filter((b) => brands.has(b)),
+      // Brands listed alphabetically.
+      brands: BRAND_LIST.filter((b) => brands.has(b)).sort((a, b) => a.localeCompare(b)),
     };
   });
 
@@ -1066,12 +848,10 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
     return applyFacets(products);
   });
 
-  // Gift portal: right after a fresh login, a silver light travels once around
-  // the MILESTONE AWARDS banner's frame (same sheen as the Add to Cart button).
-  // Login sets the pending flag; it plays when the login overlay has gone (the
-  // "gift-sheen" event), or on mount if the page loaded fresh after login.
+  // A silver light travels once around the sidebar banner's frame (same sheen
+  // as the Add to Cart button) when the "gift-sheen-pending" session flag is set:
+  // 350ms after mount, or on a "gift-sheen" window event.
   useVisibleTask$(({ cleanup }) => {
-    if (loginType.value !== "gift") return;
     let tid: ReturnType<typeof setTimeout> | undefined;
     const play = () => {
       try {
@@ -1085,18 +865,17 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       head.classList.add("gift-sheen");
       tid = setTimeout(() => head.classList.remove("gift-sheen"), 2600);
     };
-    if (!document.querySelector(".login-modal__form")) tid = setTimeout(play, 350);
+    tid = setTimeout(play, 350);
     window.addEventListener("gift-sheen", play);
     cleanup(() => { window.removeEventListener("gift-sheen", play); if (tid) clearTimeout(tid); });
   });
 
-  // Gift portal, desktop: the sidebar sticks under the header at one screen
+  // Desktop: the sidebar sticks under the header at one screen
   // tall, but a sticky box can't run past the bottom of its grid row — so as the
   // footer came up (or on a short category) the whole sidebar, heading and all,
   // scrolled away. Instead, shrink it to end where the catalog ends: the
   // MILESTONE AWARDS heading stays pinned and only Check Balance rides up.
   useVisibleTask$(({ cleanup }) => {
-    if (loginType.value !== "gift") return;
     // The sidebar's vertical spacing scales by --gk (1 = normal, down to K_MIN)
     // so its contents always fit the height available — on a short monitor, or
     // as the sidebar shortens when the footer comes in — with no scrollbar.
@@ -1160,22 +939,10 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
   });
 
   return (
-    <section class={`home-catalog ${isElectrical.value ? "home-catalog--electrical" : ""} ${cls || ""}`}>
-      <div
-        class="home-catalog__inner"
-        onClick$={(e) => {
-          // Electrical product page: a click anywhere away from the product
-          // itself (photo column or details panel) — the branding panel, the
-          // grey space around/under the product — goes back to the kit. Links,
-          // buttons and form controls keep their own behaviour.
-          if (loginType.value !== "electrical" || !isPdp.value) return;
-          const t = e.target as HTMLElement;
-          if (t.closest("a, button, select, input, textarea, label, .product-image-row, .product-modal__details")) return;
-          nav("/");
-        }}
-      >
+    <section class={`home-catalog ${cls || ""}`}>
+      <div class="home-catalog__inner">
         <div class={`home-catalog__header ${tabsAtEnd.value ? "home-catalog__header--tabs-end" : ""}`}>
-          <h2 class="home-catalog__title">{t(loginType.value === "gift" ? "nav.milestone" : "nav.apparel", locale.value)}</h2>
+          <h2 class="home-catalog__title">{t("nav.milestone", locale.value)}</h2>
           {/* Catalog/list view mode removed — the gallery grid only. */}
           <div class="home-catalog__sidebar-search">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -1196,12 +963,11 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               tabsAtEnd.value = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
             }}
           >
-            {visibleCategories.value.map((cat) => (
+            {GIFT_CATEGORIES.map((cat) => (
               <button
                 key={cat}
-                class={`apparel-titlebar__tab ${isSingleCat.value || activeCat.value === cat ? "active" : ""}`}
+                class={`apparel-titlebar__tab ${activeCat.value === cat ? "active" : ""}`}
                 onClick$={(_, el) => {
-                  if (isSingleCat.value) return;
                   // Center the tapped tab in the scrollable strip so an
                   // edge tap reveals the neighboring categories (no-op when
                   // the strip doesn't overflow, e.g. desktop).
@@ -1218,11 +984,10 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
                 <span class="apparel-titlebar__tab-icon" dangerouslySetInnerHTML={CATEGORY_ICONS[cat]} />
                 {cat === "All" ? t("apparel.all", locale.value) : (
                   <>
-                    <span class="apparel-titlebar__tab-short">{portalCatKey(loginType.value, cat) ? t(portalCatKey(loginType.value, cat) as any, locale.value) : categoryLabel(cat, locale.value)}</span>
-                    {/* Tablet-only label: shorter for "New Hire Kit" (Office Kit)
-                        so it fits the tablet tab row; same as short elsewhere. */}
-                    <span class="apparel-titlebar__tab-tablet">{portalCatKey(loginType.value, cat) ? t(portalCatKey(loginType.value, cat) as any, locale.value) : categoryLabel(cat, locale.value)}</span>
-                    <span class="apparel-titlebar__tab-full">{portalCatKey(loginType.value, cat) ? t(portalCatKey(loginType.value, cat) as any, locale.value) : FULL_CAT_KEYS[cat] ? t(FULL_CAT_KEYS[cat] as any, locale.value) : categoryLabel(cat, locale.value)}</span>
+                    {/* Short (mobile), tablet and full (desktop) labels; CSS shows one. */}
+                    <span class="apparel-titlebar__tab-short">{categoryLabel(cat, locale.value)}</span>
+                    <span class="apparel-titlebar__tab-tablet">{categoryLabel(cat, locale.value)}</span>
+                    <span class="apparel-titlebar__tab-full">{categoryLabel(cat, locale.value)}</span>
                   </>
                 )}
               </button>
@@ -1275,8 +1040,6 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               needs its own node. */}
           <span class="home-catalog__seam" aria-hidden="true" />
         </div>
-        {/* Electrical (desktop + wide tablets): branding panel instead of the filter sidebar, on the gallery and product pages. */}
-        {loginType.value === "electrical" && <ElectricalBrandPanel />}
         <aside
           class={`home-catalog__filters${isPdp.value ? " home-catalog__filters--pdp-back" : ""}`}
           aria-label="Filter products"
@@ -1289,29 +1052,27 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
           {/* Desktop category nav — the collection titles moved out of the
               horizontal tab strip into a vertical sidebar list (sm-style), each
               with a SKU count pill. The tab strip stays for mobile/tablet. */}
-          {!isSingleCat.value && (
-            <nav class="home-catalog__catnav" aria-label="Collections">
-              <div class="home-catalog__catnav-head">
-                <div class="home-catalog__catnav-title">{isElectrical.value ? t("login.portal.electrical", locale.value) : loginType.value === "gift" ? (locale.value === "fr" ? "Boutique" : "Shop the store") : isSafety.value ? `${t("filter.collections", locale.value)} - HVAC` : t("filter.collections", locale.value)}</div>
-              </div>
-              {visibleCategories.value.map((cat) => (
-                <button
-                  key={cat}
-                  class={`home-catalog__catnav-item ${activeCat.value === cat ? "active" : ""}`}
-                  onClick$={() => selectCat(cat)}
-                >
-                  <span class="home-catalog__catnav-icon" dangerouslySetInnerHTML={CATEGORY_ICONS[cat]} />
-                  <span class="home-catalog__catnav-label">
-                    {cat === "All"
-                      ? t("apparel.all", locale.value)
-                      : (portalCatKey(loginType.value, cat) ? t(portalCatKey(loginType.value, cat) as any, locale.value) : FULL_CAT_KEYS[cat] ? t(FULL_CAT_KEYS[cat] as any, locale.value) : categoryLabel(cat, locale.value))}
-                  </span>
-                  <span class="home-catalog__catnav-count">{categoryCounts.value[cat] ?? 0}</span>
-                </button>
-              ))}
-            </nav>
-          )}
-          {SHOW_FIT_FACET && !isPdp.value && !isElectrical.value && facetOptions.value.genders.length >= 1 && (
+          <nav class="home-catalog__catnav" aria-label="Collections">
+            <div class="home-catalog__catnav-head">
+              <div class="home-catalog__catnav-title">{(locale.value === "fr" ? "Boutique" : "Shop the store")}</div>
+            </div>
+            {GIFT_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                class={`home-catalog__catnav-item ${activeCat.value === cat ? "active" : ""}`}
+                onClick$={() => selectCat(cat)}
+              >
+                <span class="home-catalog__catnav-icon" dangerouslySetInnerHTML={CATEGORY_ICONS[cat]} />
+                <span class="home-catalog__catnav-label">
+                  {cat === "All"
+                    ? t("apparel.all", locale.value)
+                    : categoryLabel(cat, locale.value)}
+                </span>
+                <span class="home-catalog__catnav-count">{categoryCounts.value[cat] ?? 0}</span>
+              </button>
+            ))}
+          </nav>
+          {!isPdp.value && facetOptions.value.genders.length >= 1 && (
             <div class="home-catalog__filter-group">
               <div class="home-catalog__filter-title">{t("filter.fit", locale.value)}</div>
               {facetOptions.value.genders.map((g) => (
@@ -1366,7 +1127,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               {t("filter.clear", locale.value)}
             </button>
           )}
-          {loginType.value === "gift" && <GiftBalanceCheck />}
+          <GiftBalanceCheck />
         </aside>
         {isPdp.value ? (
           <div
@@ -1383,17 +1144,11 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
             <Slot />
           </div>
         ) : (
-          loginType.value === "electrical" ? (
-            /* Electrical: the gallery is the kit order form (sizes on each card,
-               inline details, one sticky Add Kit button). */
-            <KitBuilder />
-          ) : (
-          <div class={`apparel-grid ${denseGrid.value ? "apparel-grid--dense" : ""} ${tabletCols.value === "list" ? "apparel-grid--list" : `apparel-grid--cols-${tabletCols.value}`}`}>
+          <div class="apparel-grid apparel-grid--cols-3">
             {filtered.value.map((item, i) => (
               <ProductCard key={item.sku} item={item} sku={item.sku} index={i} />
             ))}
           </div>
-          )
         )}
       </div>
     </section>

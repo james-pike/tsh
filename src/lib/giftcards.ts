@@ -4,9 +4,7 @@
  * Each employee is allotted a gift card (~$250). An order can be paid by:
  *   - gift card alone (if the balance covers the total), or
  *   - gift card + credit card (gift covers up to its balance, card covers the
- *     rest), or
- *   - credit card alone, or
- *   - PO / invoice (no payment captured — the existing flow).
+ *     rest).
  *
  * Deductions use a guarded UPDATE (`balance >= ?`) so two concurrent orders
  * can't overspend the same card.

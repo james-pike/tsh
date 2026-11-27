@@ -4,13 +4,9 @@ import { Link, useLocation, useNavigate } from "@builder.io/qwik-city";
 import { LocaleContext, t } from "../../i18n";
 import { allProducts, colorName, categoryLabel } from "../../routes/apparel/products";
 import { expandSizes, sizeGroups, sortColorsWhiteLast } from "../../routes/apparel/utils";
-import { LoginTypeContext } from "../../routes/layout";
-import { hidesPrices, fixedQtyFor, isGiftOnly, giftNamed } from "../../lib/lineup";
-import { readKitSel, writeKitSel } from "../../lib/kit-selection";
-import { ELECTRICAL_SKUS, imageForColor, imgMatchesColor, genderOf, swatchOrder, isSafetyProduct, CARD_TITLE, brandOf, stripBrand } from "../product-catalog/product-catalog";
+import { inStore } from "../../lib/lineup";
+import { imageForColor, imgMatchesColor, genderOf, swatchOrder, CARD_TITLE, brandOf, stripBrand } from "../product-catalog/product-catalog";
 import { ProductImage } from "../product-image/product-image";
-import { LogoSlide } from "../logo-overlay/logo-slide";
-import { getLogoConfig, logoAsset, type LogoPosition, type LogoStyle, type LogoBox } from "../../data/logo-placements";
 
 // Colours whose per-colour IMAGE FILES use a slug that differs from the (renamed)
 // display name. The gallery matches images by colour NAME → filename, so a rename
@@ -118,59 +114,6 @@ function getVariantMap(
   return variantSizesBySku[p.sku] ?? variantMapFromSizes(p.sizes);
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
-}
-
-/**
- * Composite the logo onto the blank garment view (same algorithm as the sm bake:
- * logo fit object-contain + centred inside the normalized box, then rotated) and
- * return a small data-URL thumbnail — so the cart line item shows the chosen
- * view + logo position/style/colour, not a generic product photo.
- */
-async function composeLogoThumb(
-  baseSrc: string,
-  logoSrc: string,
-  box: LogoBox,
-): Promise<string | null> {
-  try {
-    const [base, logo] = await Promise.all([loadImage(baseSrc), loadImage(logoSrc)]);
-    const maxW = 360;
-    const scale = Math.min(1, maxW / base.naturalWidth);
-    const W = Math.max(1, Math.round(base.naturalWidth * scale));
-    const H = Math.max(1, Math.round(base.naturalHeight * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(base, 0, 0, W, H);
-    const bx = box.x * W, by = box.y * H, bw = box.w * W, bh = box.h * H;
-    const ls = Math.min(bw / logo.naturalWidth, bh / logo.naturalHeight);
-    const lw = logo.naturalWidth * ls, lh = logo.naturalHeight * ls;
-    const px = bx + (bw - lw) / 2, py = by + (bh - lh) / 2;
-    if (box.rotation) {
-      ctx.save();
-      ctx.translate(px + lw / 2, py + lh / 2);
-      ctx.rotate((box.rotation * Math.PI) / 180);
-      ctx.drawImage(logo, -lw / 2, -lh / 2, lw, lh);
-      ctx.restore();
-    } else {
-      ctx.drawImage(logo, px, py, lw, lh);
-    }
-    return canvas.toDataURL("image/webp", 0.85);
-  } catch {
-    return null;
-  }
-}
-
 interface ProductDetailPanelProps {
   /** SKU to render (from the route param, or the in-frame catalog overlay). */
   sku: string;
@@ -191,21 +134,17 @@ interface ProductDetailPanelProps {
 const RelatedCard = component$<{
   item: (typeof allProducts)[number];
   inFrame: boolean;
-  hidePrice: boolean;
   loading: "eager" | "lazy";
   onSelectSku$?: QRL<(sku: string) => void>;
-}>(({ item, inFrame, hidePrice, loading, onSelectSku$ }) => {
+}>(({ item, inFrame, loading, onSelectSku$ }) => {
   const locale = useContext(LocaleContext);
   const nav = useNavigate();
+  // The card photo; swapped only after the new colour's image has decoded.
+  // activeColor flips immediately (swatch highlight).
   const activeImg = useSignal(item.img);
   const activeColor = useSignal("");
-  // Colour actually shown (base image + logo overlay), flipped only after decode
-  // so the logo product's base and CSS logo repaint together — see the gallery
-  // ProductCard for the full rationale. activeColor flips immediately (highlight).
-  const shownColor = useSignal("");
   const hoverColorName = useSignal("");
-  // Gift portal: the clicked swatch's colour name stays shown (not only on hover).
-  const loginTypeCard = useContext(LoginTypeContext);
+  // The clicked swatch's colour name stays shown (not only on hover).
   const pickedColorName = useSignal("");
   // Hide the gender prefix when the hover colour-name overlay overflows onto it.
   const colorNameRef = useSignal<HTMLElement>();
@@ -247,7 +186,7 @@ const RelatedCard = component$<{
   }
   displayName = displayName.trim();
   if (CARD_TITLE[item.sku]) displayName = CARD_TITLE[item.sku]; // shorter card-only title
-  const cardBrand = loginTypeCard.value === "gift" ? brandOf(item) : null;
+  const cardBrand = brandOf(item);
   if (cardBrand) displayName = stripBrand(displayName, cardBrand);
   const g = genderOf(item);
   const MAX_DOTS = 5;
@@ -256,35 +195,16 @@ const RelatedCard = component$<{
   if (white && !dots.includes(white)) dots = [...visible.slice(0, MAX_DOTS - 1), white];
   const extra = all.length - dots.length;
 
-  // Logo products: show the chest-logo overlay on the related card too (matching
-  // the gallery cards), so e.g. the 1/4 zip's logo appears in the "More …" strip.
-  const rcLogoCfg = getLogoConfig(item.sku);
-  const rcLogoColor = rcLogoCfg
-    ? (rcLogoCfg.colors[(shownColor.value || sortColorsWhiteLast(item.colors || [])[0] || "").toLowerCase()] ?? null)
-    : null;
-
   const body = (
     <>
       <div class="product-card__image">
         {cardBrand && <span class="product-card__brand">{cardBrand}</span>}
-        {rcLogoColor ? (() => {
-          // Static pre-baked card image (front + default chest logo already
-          // composited — scripts/bake-card-logos.ts), same as the gallery card:
-          // the logo is always present and never pops in on a colour switch.
-          const cardSrc = rcLogoColor.views.front.src.replace(/\.webp$/i, "-logo.webp");
-          return (
-            <picture key={cardSrc}>
-              <img src={cardSrc} alt={item.name} width={440} height={440} loading={loading} decoding="async" />
-            </picture>
-          );
-        })() : (
-          <picture>
-            {activeImg.value.replace(/\.(jpe?g|png)$/i, ".webp") !== activeImg.value && (
-              <source srcset={activeImg.value.replace(/\.(jpe?g|png)$/i, ".webp")} type="image/webp" />
-            )}
-            <img src={activeImg.value} alt={item.name} width={440} height={440} loading={loading} decoding="async" />
-          </picture>
-        )}
+        <picture>
+          {activeImg.value.replace(/\.(jpe?g|png)$/i, ".webp") !== activeImg.value && (
+            <source srcset={activeImg.value.replace(/\.(jpe?g|png)$/i, ".webp")} type="image/webp" />
+          )}
+          <img src={activeImg.value} alt={item.name} width={440} height={440} loading={loading} decoding="async" />
+        </picture>
       </div>
       <div class="product-card__info">
         <div class="product-card__name-row">
@@ -293,7 +213,7 @@ const RelatedCard = component$<{
             <span class="product-card__name-code">{(item.name.match(/#\S+/) || [""])[0]}</span>
           </div>
           <div class="product-card__price-group">
-            {!hidePrice && (() => {
+            {(() => {
               const pr = Number(item.price) || 0;
               const dollars = Math.floor(pr);
               const cents = Math.round((pr - dollars) * 100).toString().padStart(2, "0");
@@ -332,25 +252,22 @@ const RelatedCard = component$<{
                     stoppropagation:click
                     onMouseEnter$={() => {
                       hoverColorName.value = c.startsWith("#") ? colorName(c, locale.value) : c;
-                      const cc = rcLogoCfg?.colors[c.toLowerCase()];
-                      preload(cc ? cc.views.front.src.replace(/\.webp$/i, "-logo.webp") : imageForColor(item, c));
+                      preload(imageForColor(item, c));
                     }}
                     onMouseLeave$={() => { hoverColorName.value = ""; }}
                     onClick$={async (e) => {
                       e.stopPropagation();
-                      const cc = rcLogoCfg?.colors[c.toLowerCase()];
-                      const src = cc ? cc.views.front.src.replace(/\.webp$/i, "-logo.webp") : imageForColor(item, c);
+                      const src = imageForColor(item, c);
                       activeColor.value = c; // immediate: swatch highlight
-                      if (loginTypeCard.value === "gift") pickedColorName.value = c.startsWith("#") ? colorName(c, locale.value) : c;
-                      // Decode before swapping so the (logo-baked) image paints at once.
+                      pickedColorName.value = c.startsWith("#") ? colorName(c, locale.value) : c;
+                      // Decode before swapping so the new image paints at once.
                       await Promise.race([preload(src), new Promise((r) => setTimeout(r, 400))]);
-                      shownColor.value = c;
                       activeImg.value = src;
                     }}
                   />
                 ))}
                 {extra > 0 && (
-                  <span class="product-card__color-more" aria-label={`+${extra} more colours`}>{loginTypeCard.value === "gift" ? "+" : `+${extra}`}</span>
+                  <span class="product-card__color-more" aria-label={`+${extra} more colours`}>+</span>
                 )}
                 {(hoverColorName.value || singleName || pickedColorName.value) && (
                   <span ref={colorNameRef} class={`product-card__color-name${singleName ? "" : " product-card__color-name--overlay"}`}>{hoverColorName.value || singleName || pickedColorName.value}</span>
@@ -365,9 +282,9 @@ const RelatedCard = component$<{
                 <span key={grp} class="product-card__sizes-line">{grp}</span>
               ))}
             </span>
-            {/* Gift portal, desktop: price in the bottom-right corner (see the
-                catalog card / .product-card__price-bottom in global.css). */}
-            {loginTypeCard.value === "gift" && !hidePrice && (() => {
+            {/* Desktop: price in the bottom-right corner (see the catalog card /
+                .product-card__price-bottom in global.css). */}
+            {(() => {
               const pr = Number(item.price) || 0;
               const dollars = Math.floor(pr);
               const cents = Math.round((pr - dollars) * 100).toString().padStart(2, "0");
@@ -413,14 +330,12 @@ const RelatedCard = component$<{
  */
 export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) => {
   const locale = useContext(LocaleContext);
-  const loginType = useContext(LoginTypeContext);
-  const hidePrice = hidesPrices(loginType.value);
   const inFrame = !!props.onClose$;
 
   // Reference props.sku directly inside computed/tasks so they re-track when the
   // panel is pointed at a different product (route [sku]→[sku] nav, or the
   // in-frame overlay switching products via a related item).
-  const product = useComputed$(() => { const f = allProducts.find((p) => p.sku === props.sku); return f ? giftNamed(f, loginType.value) : null; });
+  const product = useComputed$(() => allProducts.find((p) => p.sku === props.sku) ?? null);
   // The catalog card can hand off a pre-selected colour via ?c=<hex> so the PDP
   // opens on the colour the shopper previewed in the gallery.
   const loc = useLocation();
@@ -433,13 +348,6 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
   const selectedWaist = useSignal("");
   const selectedLength = useSignal("");
   const selectedVariant = useSignal("");
-  // Live logo overlay (products in LOGO_PRODUCTS): the chosen logo
-  // position + style drive a CSS overlay instead of loading a new image.
-  // Electrical kit: did the person pick a size on this page? (Only then is it
-  // saved back to the kit card — the page's own default "L" never is.)
-  const kitTouched = useSignal(false);
-  const selectedLogoPos = useSignal<LogoPosition | "">("");
-  const selectedLogoStyle = useSignal<LogoStyle>("tone");
   const added = useSignal(false);
   const addedInfo = useSignal("");
   const imgFullscreen = useSignal(false);
@@ -484,31 +392,10 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
   });
   // Keep the same view position (front/side/back/…) when switching colour instead
   // of snapping back to the first image — clamp it to the new colour's slide set.
-  // For logo products the slide set is the logo views (front/side) PLUS any plain
-  // extra photos (the back shot), so the clamp must count those too — otherwise
-  // being on the back slide (index past the views) gets knocked off on a colour
-  // change instead of staying on the back.
   useTask$(({ track }) => {
     track(() => selectedColor.value);
-    const p0 = product.value;
-    const cfg = p0 ? getLogoConfig(p0.sku) : null;
-    const logoColour = !!(cfg && selectedColor.value && cfg.colors[selectedColor.value.toLowerCase()]);
-    const n = logoColour
-      ? cfg!.views.length + visibleImgs.value.filter((s) => /(back|chest)/i.test(s)).length
-      : visibleImgs.value.length;
+    const n = visibleImgs.value.length;
     if (imgIndex.value >= n) imgIndex.value = Math.max(0, n - 1);
-  });
-  // For logo-overlay products: picking a logo position also switches the primary
-  // view (chest → front slide, sleeve → side slide). Within one view, changing
-  // position only moves the overlay (no view change).
-  useTask$(({ track }) => {
-    const pos = track(() => selectedLogoPos.value);
-    const p = product.value;
-    if (!p || !pos) return;
-    const cfg = getLogoConfig(p.sku);
-    if (!cfg) return;
-    const opt = cfg.positions.find((o) => o.id === pos);
-    if (opt) imgIndex.value = Math.max(0, cfg.views.indexOf(opt.view));
   });
 
   const relatedPerView = useSignal(2);
@@ -532,19 +419,6 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
     const urls = new Set<string>();
     const imgs = (p.imgs && p.imgs.length ? p.imgs : [p.img]) as string[];
     for (const src of imgs) if (src) urls.add(src.replace(/\.(jpe?g|png)$/i, ".webp"));
-    // Logo products render the blank front/side bases and the tone/full logo as
-    // CSS background-images (LogoSlide), which are NOT in `imgs`. Preload every
-    // colour's bases + logos too, or the first few colour switches flash while
-    // the new colour's base/logo load. These paths are already final (webp/png).
-    const cfg = getLogoConfig(p.sku);
-    if (cfg) {
-      for (const c of Object.values(cfg.colors)) {
-        urls.add(c.views.front.src);
-        urls.add(c.views.side.src);
-        urls.add(c.toneLogo);
-        urls.add(c.defaultLogo);
-      }
-    }
     for (const src of urls) {
       if (!src) continue;
       const img = new Image();
@@ -600,7 +474,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
     }
   });
 
-  const addToCart = $(async () => {
+  const addToCart = $(() => {
     const p = product.value;
     if (!p || !selectedSize.value) return;
     if (p.colors.length > 0 && !selectedColor.value) return;
@@ -611,40 +485,11 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
       : getVariantMap(p)
         ? `${selectedSize.value} ${selectedVariant.value}`
         : selectedSize.value;
-    // For logo-overlay products, bake a thumbnail that reflects the chosen view
-    // (sleeve → side image, chest → front) with the logo composited at the
-    // selected position/style, so the cart shows exactly what was configured.
-    let logoThumb: string | null = null;
-    const lcfgThumb = getLogoConfig(p.sku);
-    if (lcfgThumb && selectedLogoPos.value && selectedColor.value) {
-      const cc = lcfgThumb.colors[selectedColor.value.toLowerCase()];
-      const opt = lcfgThumb.positions.find((o) => o.id === selectedLogoPos.value);
-      if (cc && opt) {
-        logoThumb = await composeLogoThumb(
-          cc.views[opt.view].src,
-          logoAsset(cc, selectedLogoStyle.value),
-          cc.boxes[selectedLogoPos.value as LogoPosition],
-        );
-      }
-    }
     try {
-      const saved = localStorage.getItem(`ce_cart_mn_${loginType.value || "clothing"}`);
+      const saved = localStorage.getItem("ce_cart_mn_gift");
       const items = saved ? JSON.parse(saved) : [];
-      const lcfg = getLogoConfig(p.sku);
-      const logoActiveCart = !!(lcfg && selectedLogoPos.value);
-      const logoPosLabel = logoActiveCart
-        ? lcfg!.positions.find((o) => o.id === selectedLogoPos.value)?.label ?? ""
-        : "";
-      const logoStyleLabel = selectedLogoStyle.value === "tone" ? "Tone on tone" : "Standard";
-      // Fixed-quantity kit item (Electrical): one line per product at its set
-      // quantity — adding it again replaces the earlier size/colour choice.
-      const fixedQty = fixedQtyFor(loginType.value, p.sku);
-      if (fixedQty) {
-        for (let k = items.length - 1; k >= 0; k--) if (items[k].sku === p.sku) items.splice(k, 1);
-      }
       const existing = items.find(
         (i: any) => i.name === p.name && i.size === sizeVal && i.color === selectedColor.value
-          && (!logoActiveCart || (i.logoPosition === logoPosLabel && i.logoStyle === logoStyleLabel))
       );
       if (existing) {
         existing.quantity += selectedQty.value;
@@ -665,15 +510,13 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
           const match = norm ? all.find((s) => imgMatchesColor(s, norm, allNorms)) : null;
           if (match) colorImg = match;
         }
-        // Prefer the composited logo thumbnail when we have one.
-        if (logoThumb) colorImg = logoThumb;
         const item: any = {
           name: p.name,
           sku: p.sku,
           category: p.category,
           size: sizeVal,
           color: colorVal,
-          quantity: fixedQty ?? selectedQty.value,
+          quantity: selectedQty.value,
           price: p.price,
           img: colorImg,
         };
@@ -685,13 +528,9 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
         if (getVariantMap(p)) {
           item.variant = selectedVariant.value;
         }
-        if (logoActiveCart) {
-          item.logoPosition = logoPosLabel;
-          item.logoStyle = logoStyleLabel;
-        }
         items.push(item);
       }
-      localStorage.setItem(`ce_cart_mn_${loginType.value || "clothing"}`, JSON.stringify(items));
+      localStorage.setItem("ce_cart_mn_gift", JSON.stringify(items));
       window.dispatchEvent(new CustomEvent("cart-updated"));
     } catch (err) { console.error("addToCart error:", err); }
     addedInfo.value = selectedColor.value ? `${p.name} — ${colorName(selectedColor.value, "en")} / ${sizeVal}` : `${p.name} — ${sizeVal}`;
@@ -721,30 +560,6 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
       const match = p0.colors.find((c) => c.toLowerCase() === dec);
       if (match) selectedColor.value = match;
     }
-    // Open on the colour the gallery card was showing (its default image colour,
-    // or whatever swatch the user switched to before clicking through). The card
-    // stashes it in sessionStorage right before navigating; consume it once.
-    try {
-      const raw = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("pdp-initial-color") : null;
-      if (raw) {
-        const saved = JSON.parse(raw) as { sku?: string; color?: string };
-        if (saved && saved.sku === p0.sku && saved.color && p0.colors.includes(saved.color)) {
-          selectedColor.value = saved.color;
-        }
-        sessionStorage.removeItem("pdp-initial-color");
-      }
-    } catch { /* sessionStorage unavailable (SSR / private mode) — keep default */ }
-    const lcfg0 = getLogoConfig(p0.sku);
-    if (lcfg0) {
-      selectedLogoPos.value = lcfg0.defaultPosition;
-      selectedLogoStyle.value = lcfg0.defaultStyle;
-      // Start on the default position's view (e.g. sleeve → side slide).
-      const opt = lcfg0.positions.find((o) => o.id === lcfg0.defaultPosition);
-      if (opt) imgIndex.value = Math.max(0, lcfg0.views.indexOf(opt.view));
-    } else {
-      selectedLogoPos.value = "";
-      selectedLogoStyle.value = "tone";
-    }
     if (waistLengthSkus.has(p0.sku)) {
       selectedSize.value = "W/L";
     } else if (getVariantMap(p0)) {
@@ -762,47 +577,6 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
     }
   });
 
-  // Electrical kit items: open on the size already chosen for this item (on its
-  // kit card or an earlier visit), and save any size picked here back to it.
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(({ track, cleanup }) => {
-    const sku = track(() => product.value?.sku);
-    kitTouched.value = false;
-    if (loginType.value !== "electrical" || !sku || !ELECTRICAL_SKUS.includes(sku)) return;
-    const p = product.value!;
-    const sv = readKitSel()[sku];
-    if (sv) {
-      if (waistLengthSkus.has(sku)) {
-        if (sv.waist) selectedWaist.value = sv.waist;
-        if (sv.length) selectedLength.value = sv.length;
-      } else {
-        const vm = getVariantMap(p);
-        if (vm && sv.fit && vm[sv.fit]) {
-          selectedVariant.value = sv.fit;
-          if (sv.size && vm[sv.fit].includes(sv.size)) selectedSize.value = sv.size;
-        } else if (!vm && sv.size && expandSizes(p.sizes).includes(sv.size)) {
-          selectedSize.value = sv.size;
-        }
-      }
-    }
-    const mark = (e: Event) => { if ((e.target as HTMLElement)?.closest?.(".product-modal__details")) kitTouched.value = true; };
-    document.addEventListener("click", mark, true);
-    document.addEventListener("change", mark, true);
-    cleanup(() => { document.removeEventListener("click", mark, true); document.removeEventListener("change", mark, true); });
-  });
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(({ track }) => {
-    const size = track(() => selectedSize.value);
-    const fit = track(() => selectedVariant.value);
-    const waist = track(() => selectedWaist.value);
-    const length = track(() => selectedLength.value);
-    const touched = track(() => kitTouched.value);
-    const sku = product.value?.sku;
-    if (!touched || loginType.value !== "electrical" || !sku || !ELECTRICAL_SKUS.includes(sku)) return;
-    if (waistLengthSkus.has(sku)) writeKitSel(sku, { waist, length });
-    else writeKitSel(sku, { fit: fit || undefined, size: size && size !== "W/L" ? size : undefined });
-  });
-
   if (!product.value) {
     return (
       <div class="apparel-catalog" id="products">
@@ -816,41 +590,11 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
   const p = product.value;
   const pdf = (p as any).pdf as string | undefined;
   const hasMultipleImgs = visibleImgs.value.length > 1;
-  // Live logo overlay: resolve the config + the selected colour's blank bases /
-  // placement boxes. `logoActive` gates the whole feature to configured SKUs.
-  const logoDef = getLogoConfig(p.sku);
-  const logoColor = logoDef && selectedColor.value
-    ? logoDef.colors[selectedColor.value.toLowerCase()] ?? null
-    : null;
-  const logoActive = !!(logoDef && logoColor);
-  const logoPosOpt = logoDef && selectedLogoPos.value
-    ? logoDef.positions.find((o) => o.id === selectedLogoPos.value) ?? null
-    : null;
-  // A view shows the logo ONLY when the customer's SELECTED position lives on it
-  // (chest → front, sleeve → side). Picking "Right chest" leaves the side view
-  // bare; picking "Sleeve" leaves the front views bare. The un-logo'd view just
-  // renders the pre-logo blank base (exported from the sm and preloaded), so the
-  // garment shown always matches the order and switching stays instant. Returning
-  // the selected option (not merely the first one on the view) also means the box
-  // is the selected placement — e.g. right-chest vs left-chest, not always left.
-  const posForView = (vk: string) =>
-    logoPosOpt && logoPosOpt.view === vk ? logoPosOpt : null;
-  // For logo products the carousel shows the live logo VIEWS (front/side) first,
-  // then any plain alternate photos for the colour that aren't part of the
-  // overlay system — e.g. the FootJoy back shot — as extra slides after them.
-  // Plain extra photos for logo products (shown as slides after the live logo
-  // views): the FootJoy back shot and the Heater Jersey chest close-up. NOT the
-  // side view (that's already a logo view), so match only back/chest, not side.
-  const logoExtraImgs = logoActive ? visibleImgs.value.filter((s) => /(back|chest)/i.test(s)) : [];
-  const logoThumbs = logoActive
-    ? [...logoDef!.views.map((vk) => logoColor!.views[vk].src), ...logoExtraImgs]
-    : [];
-  // Effective carousel slide count (logo views + extra photos, or plain images).
-  const slideCount = logoActive ? logoThumbs.length : visibleImgs.value.length;
+  const slideCount = visibleImgs.value.length;
   const isFootwear = (c: string) => c === "Safety Boots" || c === "Safety Shoes" || c === "Footwear";
   const tabCategory = isFootwear(p.category) ? "Footwear" : p.category;
   const catHash = tabCategory.toLowerCase().replace(/\s+/g, "-");
-  const backLabel = loginType.value === "electrical" ? (locale.value === "fr" ? "Retour à l’ensemble" : "Back to kit") : loginType.value === "tech" ? t("cat.Work Wear", locale.value) : t("nav.apparel", locale.value);
+  const backLabel = t("nav.apparel", locale.value);
   const catLabel = categoryLabel(tabCategory, locale.value);
 
   return (
@@ -865,8 +609,6 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             <svg class="pdp-breadcrumb__arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             <span>{backLabel}</span>
           </Link>
-          {/* Electrical: just "Back to kit" (no category / SKU — there are no categories). */}
-          {loginType.value !== "electrical" && <>
           <Link href={`/#${catHash}`} class="pdp-breadcrumb__link pdp-breadcrumb__cat">
             {tabCategory === "New Hire Kit" ? (
               <>
@@ -876,7 +618,6 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             ) : catLabel}
           </Link>
           <span class="pdp-breadcrumb__sku">{p.sku}</span>
-          </>}
           {hasMultipleImgs && (
             <button
               class="pdp-breadcrumb__view"
@@ -917,56 +658,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                 }
               }}
             >
-              {logoActive
-                ? (() => {
-                    const views = logoDef!.views;
-                    // The first slides are the live logo VIEWS (front/side); any
-                    // extra colour photos (the back shot) follow as plain images.
-                    if (imgIndex.value >= views.length) {
-                      const src = logoExtraImgs[imgIndex.value - views.length];
-                      // Stable key (by slot, NOT src) so a colour change swaps this
-                      // <img>'s src in place instead of remounting a blank element —
-                      // the new colour's photo is preloaded+decoded, so it repaints
-                      // with no flash. (Remounting on key={src} caused the flicker.)
-                      return (
-                        <picture key={`logo-extra-${imgIndex.value - views.length}`}>
-                          <source srcset={src.replace(/\.(jpe?g|png)$/i, ".webp")} type="image/webp" />
-                          <img
-                            src={src}
-                            alt={p.name}
-                            width="600"
-                            height="400"
-                            loading="eager"
-                            decoding="async"
-                            class="product-carousel__slide active"
-                          />
-                        </picture>
-                      );
-                    }
-                    // Render only the CURRENT view (front or side). Selecting a
-                    // position switches the view; clicking a thumbnail does too.
-                    // The logo shows only on the view the selected position lives
-                    // on (chest → front, sleeve → side).
-                    const vk = views[imgIndex.value] ?? views[0];
-                    const viewPos = posForView(vk);
-                    const showLogo = !!viewPos;
-                    return (
-                      <LogoSlide
-                        // Key by the base image so a colour/view swap remounts a
-                        // fresh <img> (it repaints); position/style changes keep
-                        // the same base, so only the overlay moves.
-                        key={logoColor!.views[vk].src}
-                        base={logoColor!.views[vk].src}
-                        ar={logoColor!.views[vk].ar}
-                        logo={showLogo ? logoAsset(logoColor!, selectedLogoStyle.value) : null}
-                        box={showLogo ? logoColor!.boxes[viewPos!.id] : null}
-                        active={true}
-                        alt={p.name}
-                        eager={true}
-                      />
-                    );
-                  })()
-                : (visibleImgs.value).map((src, i) => (
+              {visibleImgs.value.map((src, i) => (
                 <picture key={i}>
                   <source srcset={src.replace(/\.(jpe?g|png)$/i, ".webp")} type="image/webp" />
                   <img
@@ -1002,7 +694,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             </div>
             {slideCount > 1 && (
               <div class="product-thumbs product-thumbs--column">
-                {(logoActive ? logoThumbs : visibleImgs.value).map((src, i) => (
+                {visibleImgs.value.map((src, i) => (
                   <button
                     key={i}
                     class={`product-thumbs__item ${imgIndex.value === i ? "active" : ""}`}
@@ -1013,18 +705,10 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                 ))}
               </div>
             )}
-            {/* Electrical (desktop): "Back to kit" sits right under the photo column
-                (the bottom breadcrumb bar is hidden there). */}
-            {loginType.value === "electrical" && (
-              <Link href="/" class="pdp-back-under-image">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-                <span>{backLabel}</span>
-              </Link>
-            )}
           </div>
           <div class="product-modal__details">
             <h2 class="product-modal__name">{p.name}</h2>
-            {!hidePrice && (() => {
+            {(() => {
               // Tall fit costs more on some SKUs. The fit is either a Regular/Tall
               // variant toggle (getVariantMap) or a tall-suffixed size token.
               const isTall =
@@ -1049,7 +733,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
               </ul>
             )}
             {!waistLengthSkus.has(p.sku) && (
-            <div class={`product-modal__field ${logoActive ? "product-modal__field--with-logo" : ""}`}>
+            <div class="product-modal__field">
               <div class="product-modal__size-block">
                 <label class="product-modal__label">{t("modal.size", locale.value)}{getVariantMap(p) && selectedVariant.value && <span class="product-modal__color-inline"> — {t(`variant.${selectedVariant.value}` as any, locale.value)}</span>}{!getVariantMap(p) && sizeOptions.value.some((s) => TALL_SIZES.has(s)) && selectedSize.value && <span class="product-modal__color-inline"> — {t(TALL_SIZES.has(selectedSize.value) ? "variant.Tall" : "variant.Regular", locale.value)}</span>}</label>
                 <div class="product-modal__options">
@@ -1077,58 +761,6 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                   </div>
                 )}
               </div>
-              {logoActive && (
-                <div class="product-modal__logo-row">
-                  <div class="product-modal__logo-group">
-                    <label class="product-modal__label">Logo position{logoPosOpt && <span class="product-modal__color-inline"> — {logoPosOpt.label}</span>}</label>
-                    <div class="product-modal__options">
-                      {logoDef!.positions.map((opt) => (
-                        <button
-                          key={opt.id}
-                          class={`product-modal__option ${selectedLogoPos.value === opt.id ? "active" : ""}`}
-                          onClick$={() => (selectedLogoPos.value = opt.id)}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div class="product-modal__logo-group">
-                    <label class="product-modal__label">Style<span class="product-modal__color-inline"> — {selectedLogoStyle.value === "tone" ? "Tone on tone" : "Standard"}</span></label>
-                    <div class="product-modal__options">
-                      <button
-                        class={`product-modal__option ${selectedLogoStyle.value === "default" ? "active" : ""}`}
-                        onClick$={() => (selectedLogoStyle.value = "default")}
-                      >
-                        Standard
-                      </button>
-                      <button
-                        class={`product-modal__option ${selectedLogoStyle.value === "tone" ? "active" : ""}`}
-                        onClick$={() => (selectedLogoStyle.value = "tone")}
-                      >
-                        Tone on tone
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-              {logoActive && p.colors.length > 0 && (
-                <div class="product-modal__color-block">
-                  <label class="product-modal__label">{t("modal.color", locale.value)}{selectedColor.value && <span class="product-modal__color-inline"> — {colorName(selectedColor.value, locale.value)}</span>}</label>
-                  <div class="product-modal__options">
-                    {swatchOrder(p.colors).map((color) => (
-                      <button
-                        key={color}
-                        class={`product-modal__color ${selectedColor.value === color ? "active" : ""}`}
-                        style={{ background: color }}
-                        onClick$={() => { selectedColor.value = color; }}
-                        aria-label={colorName(color, locale.value)}
-                        title={colorName(color, locale.value)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
             )}
             {getVariantMap(p) && (
@@ -1178,7 +810,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
               </div>
             )}
             <div class="product-modal__color-qty-row">
-            {p.colors.length > 0 && !logoActive && (
+            {p.colors.length > 0 && (
               <div class="product-modal__field">
                 <label class="product-modal__label">{t("modal.color", locale.value)}{selectedColor.value && <span class="product-modal__color-inline"> — {colorName(selectedColor.value, locale.value)}</span>}</label>
                 <div class="product-modal__options">
@@ -1202,22 +834,13 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             )}
             <div class="product-modal__field product-modal__qty-group">
               <label class="product-modal__label">{t("modal.quantity", locale.value)}</label>
-              {fixedQtyFor(loginType.value, p.sku) ? (
-                <div class="product-modal__qty product-modal__qty--fixed">
-                  <span class="product-modal__qty-val">{fixedQtyFor(loginType.value, p.sku)}</span>
-                </div>
-              ) : (
               <div class="product-modal__qty">
                 <button class="product-modal__qty-btn" aria-label="Decrease quantity" onClick$={() => { if (selectedQty.value > 1) selectedQty.value--; }}>-</button>
                 <span class="product-modal__qty-val">{selectedQty.value}</span>
                 <button class="product-modal__qty-btn" aria-label="Increase quantity" onClick$={() => (selectedQty.value++)}>+</button>
               </div>
-              )}
             </div>
             </div>
-            {/* Electrical: no Add to Cart / kit note here — the kit is ordered from the
-                gallery, and "Back to kit" in the breadcrumb bar returns to it. */}
-            {!fixedQtyFor(loginType.value, p.sku) && (
             <div class="product-modal__actions">
               <button
                 class={`btn btn--primary product-modal__add product-modal__add--branded ${added.value ? "product-modal__add--added" : ""}`}
@@ -1244,49 +867,20 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                 </span>
               </button>
             </div>
-            )}
           </div>
         </div>
       </div>
       {(() => {
-        const visibleByLogin: Record<string, string[]> = {
-          clothing: ["Jackets", "Sweaters", "Shirts", "Polos", "Hats", "SWAG", "New Hire Kit"],
-          tech: ["Work Wear"],
-          hvac: ["Flame Resistant", "Shirts", "Hats"],
-          // Milestone Awards: its own tabs (see GIFT_CATEGORIES in product-catalog).
-          gift: ["Fleece", "Jackets", "Polos", "Bags"],
-        };
-        const isElectrical = loginType.value === "electrical";
-        const isHvac = loginType.value === "hvac";
-        const visible = visibleByLogin[loginType.value] || visibleByLogin.clothing;
-        const inVisible = visible.includes(p.category);
-        // The "more products" carousel may ONLY contain items in the current
-        // site's lineup — same rule the main catalog uses. Electrical shows just
-        // its ELECTRICAL_SKUS; Service shows everything that isn't an
-        // Electrical-only SKU or a Flame-Resistant item. Without this, an
-        // Electrical-only SKU that happens to share a category (e.g. the Atlas
-        // Guardian FR/AR hoodies, category "Sweaters") leaked into the Service
-        // carousel even though it's off-lineup.
-        const inLineup = (r: (typeof allProducts)[number]) =>
-          loginType.value === "gift" ? !!(r as { portals?: string[] }).portals?.includes("gift")
-          : isHvac ? isSafetyProduct(r.sku) : isElectrical
-            ? ELECTRICAL_SKUS.includes(r.sku)
-            : !ELECTRICAL_SKUS.includes(r.sku) && r.category !== "Flame Resistant" && !isGiftOnly(r as { portals?: string[] });
-        const sameCat = allProducts.filter((r) => r.sku !== p.sku && r.sku !== "CAR-12" && inLineup(r) && r.category === p.category).map((r) => giftNamed(r, loginType.value));
-        const allApparel = allProducts.filter((r) => r.sku !== p.sku && r.sku !== "CAR-12" && inLineup(r) && visible.includes(r.category)).map((r) => giftNamed(r, loginType.value));
-        // Use the SKU's own category only when it has enough siblings to fill a
-        // carousel; otherwise (e.g. Sweaters, with a single item) fall back to the
-        // whole "Apparel" lineup so the row isn't empty/near-empty.
-        // Gift portal: always the product's own category ("More Fleeces", "More
-        // Polos", …), even when it only has one sibling.
-        const useCat = inVisible && sameCat.length >= (loginType.value === "gift" ? 1 : 2);
-        const related = isElectrical
-          ? allProducts.filter((r) => r.sku !== p.sku && inLineup(r)).slice(0, 8)
-          : (useCat ? sameCat : allApparel).slice(0, 8);
-        const headingSuffix = isElectrical ? t("login.portal.electrical", locale.value) : useCat ? catLabel : t(loginType.value === "gift" ? "nav.milestone" : "nav.apparel", locale.value);
-        // Electrical is a fixed 4-item kit ordered from the gallery — no
-        // "More Electrical" row under its product pages.
-        if (isElectrical) return null;
+        // The "more products" row only ever contains store products. It shows the
+        // product's own category ("More Fleeces", "More Polos", …) whenever that
+        // category is one of the store tabs and has at least one sibling;
+        // otherwise it falls back to every store product in those tabs.
+        const storeCats = ["Fleece", "Jackets", "Polos", "Bags"];
+        const sameCat = allProducts.filter((r) => r.sku !== p.sku && inStore(r) && r.category === p.category);
+        const allStore = allProducts.filter((r) => r.sku !== p.sku && inStore(r) && storeCats.includes(r.category));
+        const useCat = storeCats.includes(p.category) && sameCat.length >= 1;
+        const related = (useCat ? sameCat : allStore).slice(0, 8);
+        const headingSuffix = useCat ? catLabel : t("nav.milestone", locale.value);
         return (
           <div class="related-items">
             <h3 class="related-items__title">{t("product.more", locale.value)} {headingSuffix}</h3>
@@ -1294,7 +888,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                 Route: they navigate (Link). */}
             <div class="related-items__grid">
               {related.slice(0, 4).map((item) => (
-                <RelatedCard key={item.sku} item={item} inFrame={inFrame} hidePrice={hidePrice} loading="eager" onSelectSku$={props.onSelectSku$} />
+                <RelatedCard key={item.sku} item={item} inFrame={inFrame} loading="eager" onSelectSku$={props.onSelectSku$} />
               ))}
             </div>
             <Carousel.Root class="related-carousel" slidesPerView={relatedPerView.value} gap={0.4} align="start" sensitivity={{ touch: 1.5, mouse: 1.5 }} rewind>
@@ -1307,7 +901,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                 <Carousel.Scroller class="related-carousel__scroller">
                   {related.map((item) => (
                     <Carousel.Slide key={item.sku} class="related-carousel__slide">
-                      <RelatedCard item={item} inFrame={inFrame} hidePrice={hidePrice} loading="lazy" onSelectSku$={props.onSelectSku$} />
+                      <RelatedCard item={item} inFrame={inFrame} loading="lazy" onSelectSku$={props.onSelectSku$} />
                     </Carousel.Slide>
                   ))}
                 </Carousel.Scroller>
@@ -1327,32 +921,12 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
       {imgFullscreen.value && (
         <div class="product-fullscreen" onClick$={() => (imgFullscreen.value = false)}>
           <button class="product-fullscreen__close" aria-label="Close fullscreen" onClick$={(e) => { e.stopPropagation(); imgFullscreen.value = false; }}>&times;</button>
-          {logoActive && imgIndex.value < logoDef!.views.length ? (() => {
-            const vk = logoDef!.views[imgIndex.value] ?? logoDef!.views[0];
-            const viewPos = posForView(vk);
-            const showLogo = !!viewPos;
-            return (
-              <div class="product-fullscreen__logo" onClick$={(e) => e.stopPropagation()}>
-                <LogoSlide
-                  key={logoColor!.views[vk].src}
-                  base={logoColor!.views[vk].src}
-                  ar={logoColor!.views[vk].ar}
-                  logo={showLogo ? logoAsset(logoColor!, selectedLogoStyle.value) : null}
-                  box={showLogo ? logoColor!.boxes[viewPos!.id] : null}
-                  active={true}
-                  alt={p.name}
-                  eager={true}
-                />
-              </div>
-            );
-          })() : (
           <img
-            src={logoActive ? logoExtraImgs[imgIndex.value - logoDef!.views.length] : (visibleImgs.value)[imgIndex.value]}
+            src={visibleImgs.value[imgIndex.value]}
             alt={p.name}
             class="product-fullscreen__img"
             onClick$={(e) => e.stopPropagation()}
           />
-          )}
         </div>
       )}
     </div>

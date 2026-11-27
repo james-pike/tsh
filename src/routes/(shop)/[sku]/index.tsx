@@ -3,20 +3,15 @@ import { useLocation, routeLoader$ } from "@builder.io/qwik-city";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { allProducts } from "../../apparel/products";
 import { ProductDetailPanel } from "../../../components/product-detail/product-detail";
-import { isSkuInLineup } from "../../../components/product-catalog/product-catalog";
-import { getLoginType, useAuthCheck } from "../../layout";
-import { giftNamed } from "../../../lib/lineup";
+import { inStore } from "../../../lib/lineup";
 
 // Guards the /<sku>/ route. Unknown slugs (including the retired "/apparel"
-// path) redirect to the catalog. Every login is scoped to its own lineup: a
-// session may only open a SKU that its catalogue actually lists (e.g. Service
-// can't open an FR / Electrical-only SKU like MN-38, and Electrical can't open a
-// Service SKU). Enforced server-side so it can't be bypassed by editing the URL.
+// path) redirect to the catalog, and a SKU that isn't in the store's lineup is a
+// 404. Enforced server-side so it can't be bypassed by editing the URL.
 export const useProductGuard = routeLoader$((ev) => {
   const product = allProducts.find((p) => p.sku === ev.params.sku);
   if (!product) throw ev.redirect(302, "/");
-  const lt = getLoginType(ev.cookie);
-  const allowed = isSkuInLineup(lt, product as { sku: string; category: string; portals?: string[] });
+  const allowed = inStore(product as { portals?: string[] });
   if (!allowed) ev.status(404);
   return { allowed };
 });
@@ -41,10 +36,8 @@ export default component$(() => {
 
 export const head: DocumentHead = ({ params, resolveValue }) => {
   const guard = resolveValue(useProductGuard);
-  const lt = resolveValue(useAuthCheck).loginType;
-  const found = allProducts.find((p) => p.sku === params.sku);
-  const product = found ? giftNamed(found, lt) : undefined;
-  // Gift portal: short "<product> - Milestone Awards" tab titles.
+  const product = allProducts.find((p) => p.sku === params.sku);
+  // Short "<product> - The Safety House" tab titles.
   const suffix = "The Safety House";
   return {
     title: guard.allowed && product ? `${product.name} - ${suffix}` : `Product - ${suffix}`,
