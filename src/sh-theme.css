@@ -740,3 +740,21 @@ html[data-theme="dark"] :is(.product-modal__price, .product-card__price, .produc
   html:has(.site-header--gift) .home-catalog__tabs .apparel-titlebar__tab.active::before { background: transparent !important; }
   html:has(.site-header--gift) .home-catalog__tabs .apparel-titlebar__tab.active::after { display: block !important; }
 }
+
+/* ── Product page ─────────────────────────────────────────────────────────── */
+html:has(.site-header--gift) .product-modal__option {
+  border-color: var(--sh-line) !important;
+  color: var(--sh-ink) !important;
+  background: var(--sh-paper) !important;
+}
+html:has(.site-header--gift) .product-modal__option.active {
+  background: var(--sh-denim) !important;
+  border-color: var(--sh-denim) !important;
+  color: #fff !important;
+  box-shadow: inset 0 -2px 0 var(--sh-gold) !important;
+}
+@media (hover: hover) {
+  html:has(.site-header--gift) .product-modal__option:not(.active):hover { border-color: var(--sh-denim) !important; }
+}
+html:has(.site-header--gift) .product-modal__color.active { box-shadow: 0 0 0 2px var(--sh-paper), 0 0 0 4px var(--sh-gold) !important; }
+html:has(.site-header--gift) .product-modal__price { color: var(--sh-ink) !important; font-weight: 700 !important; }
