@@ -1725,3 +1725,6 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   html:has(.site-header--gift) .home-catalog__catnav-item::after,
   html:has(.site-header--gift) .sh-catgroup__head::after { margin-left: 6px !important; }
 }
+/* Hero: tighter vertical rhythm (headline -> subtitle -> button). */
+.sh-xhero__sub { margin-top: 26px; }
+.sh-xhero__content { gap: 44px; }
