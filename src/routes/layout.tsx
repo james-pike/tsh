@@ -59,7 +59,7 @@ const PROVINCE_NAMES: Record<string, string> = {
 // Store pages, in header / menu / footer order.
 const SITE_PAGES = [
   { href: "/", en: "Home", fr: "Accueil" },
-  { href: "/#catalog", en: "Shop", fr: "Boutique" },
+  { href: "/shop/", en: "Shop", fr: "Boutique" },
   { href: "/about/", en: "About", fr: "À propos" },
   { href: "/faq/", en: "FAQ", fr: "FAQ" },
   { href: "/contact/", en: "Contact", fr: "Nous joindre" },
@@ -549,9 +549,8 @@ export default component$(() => {
       const catalog = document.querySelector(".home-catalog");
       if (catalog) fastScrollTo(catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2);
     }));
-    if (href === "/#catalog") {
+    if (href === "/shop/" && loc.url.pathname === "/shop/") {
       e.preventDefault();
-      if (loc.url.pathname !== "/") await nav("/");
       toCatalog();
     } else if (href === "/" && loc.url.pathname === "/") {
       e.preventDefault();
@@ -859,7 +858,7 @@ export default component$(() => {
           <nav class="sh-nav" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>
             {SITE_PAGES.map((pg) => (
               <Link key={pg.href} href={pg.href}
-                class={(pg.href === "/" ? loc.url.pathname === "/" : pg.href === "/#catalog" ? /^\/[A-Z]{2}-\d+\/?$/.test(loc.url.pathname) : loc.url.pathname.startsWith(pg.href)) ? "active" : ""}
+                class={(pg.href === "/" ? loc.url.pathname === "/" : pg.href === "/shop/" ? (loc.url.pathname === "/shop/" || /^\/[A-Z]{2}-\d+\/?$/.test(loc.url.pathname)) : loc.url.pathname.startsWith(pg.href)) ? "active" : ""}
                 onClick$={(e) => goPage(e, pg.href)}>{locale.value === "fr" ? pg.fr : pg.en}</Link>
             ))}
           </nav>
@@ -892,7 +891,7 @@ export default component$(() => {
                 // header settle via the scroll listener), THEN open the search once
                 // it's pinned. In every other state nothing repositions, so we open
                 // synchronously (keeps the mobile keyboard opening on the first tap).
-                const needsReposition = !!catalog && loc.url.pathname === "/" && window.scrollY < stickyPos - 1;
+                const needsReposition = !!catalog && (loc.url.pathname === "/" || loc.url.pathname === "/shop/") && window.scrollY < stickyPos - 1;
                 const open = () => {
                   searchOpen.value = true;
                   header?.classList.add("site-header--search-open");
@@ -933,7 +932,7 @@ export default component$(() => {
                   // the visual viewport (iOS reports the keyboard offset via the
                   // viewport "scroll" event).
                   const vvp = window.visualViewport;
-                  if (vvp && header && loc.url.pathname === "/") {
+                  if (vvp && header && (loc.url.pathname === "/" || loc.url.pathname === "/shop/")) {
                     header.__pin?.();
                     // Self-tears down once the search closes (via any path), so we
                     // don't leak the pin and move the header when typing elsewhere.
@@ -1027,7 +1026,7 @@ export default component$(() => {
                         // category and needing a second Enter.
                         window.dispatchEvent(new CustomEvent("apparel-search", { detail: el.value }));
                         window.dispatchEvent(new CustomEvent("apparel-search-commit"));
-                        nav("/");
+                        nav("/shop/");
                       }
                     }
                     if (e.key === "Escape") { searchValue.value = ""; window.dispatchEvent(new CustomEvent("apparel-search", { detail: "" })); searchOpen.value = false; }
@@ -1119,7 +1118,7 @@ export default component$(() => {
                                     e.stopPropagation();
                                     menuOpen.value = false;
                                     window.dispatchEvent(new CustomEvent("select-category", { detail: c.cat }));
-                                    await nav(`/#${catSlug(c.cat)}`);
+                                    await nav(`/shop/#${catSlug(c.cat)}`);
                                   }
                                 }}
                               >
@@ -1133,10 +1132,10 @@ export default component$(() => {
                             {[c.cat, ...(c.cats.length > 1 ? c.cats : [])].map((x) => (
                               <a
                                 key={x}
-                                href={`/#${catSlug(x)}`}
+                                href={`/shop/#${catSlug(x)}`}
                                 class="nav-drawer__cat-item sh-drawer-sub"
                                 onClick$={(e) => {
-                                  if (loc.url.pathname === "/") e.preventDefault();
+                                  if (loc.url.pathname === "/shop/") e.preventDefault();
                                   menuOpen.value = false;
                                   window.dispatchEvent(new CustomEvent("select-category", { detail: x }));
                                   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1190,7 +1189,7 @@ export default component$(() => {
           <nav class="sh-footer__col" aria-label={locale.value === "fr" ? "Boutique" : "Shop"}>
             <h2 class="sh-footer__title">{locale.value === "fr" ? "Boutique" : "Shop"}</h2>
             {CATEGORY_GROUPS.map((g) => g.key).map((cat) => (
-              <Link key={cat} href={`/#${catSlug(cat)}`} onClick$={(e) => { if (loc.url.pathname === "/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: cat })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{categoryLabel(cat, locale.value)}</Link>
+              <Link key={cat} href={`/shop/#${catSlug(cat)}`} onClick$={(e) => { if (loc.url.pathname === "/shop/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: cat })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{categoryLabel(cat, locale.value)}</Link>
             ))}
           </nav>
           <nav class="sh-footer__col" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>

@@ -539,7 +539,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
   // detail (<Slot/>) in the main column instead of the grid. The catalog is "/";
   // any deeper path under this (shop) layout is a product page. The sidebar +
   // header stay mounted, so there is no shift between the catalog and PDP.
-  const isPdp = useComputed$(() => loc.url.pathname.replace(/\/+$/, "") !== "");
+  const isPdp = useComputed$(() => !["", "/shop"].includes(loc.url.pathname.replace(/\/+$/, "")));
   // On a product page, clicking the empty page margins / gutters around the detail
   // panel (any of the structural background layers, never the header/panel/links)
   // returns to the catalog. A document listener is used because a per-element
@@ -551,7 +551,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       const tg = ev.target as HTMLElement | null;
       if (!tg || !tg.classList) return;
       const bg = ["home-catalog", "home-catalog__inner", "home-catalog__pdp-main", "apparel-catalog", "apparel-page", "dot-pattern"];
-      if (bg.some((c) => tg.classList.contains(c))) nav("/");
+      if (bg.some((c) => tg.classList.contains(c))) nav("/shop/");
     }),
   );
   // Tab/search state is owned by the shell (SecondaryBarContext) so the unified
@@ -698,7 +698,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       // On a product page the grid isn't shown, so a committed search must go
       // back to the catalog to display results (otherwise it appears to hang).
       if (isPdp.value) {
-        await nav("/");
+        await nav("/shop/");
         return;
       }
       scrollProductsBelowBar();
@@ -736,7 +736,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       // this category — ProductCatalog stays mounted (shared shell), so setting
       // activeCat here carries the selection over to the grid.
       activeCat.value = cat;
-      await nav("/");
+      await nav("/shop/");
       // The home page opens with the store-front hero; a category pick should
       // land on the products, so jump past it once the grid has rendered.
       requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -940,7 +940,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
           onClick$={() => {
             // On a product page the sidebar has no grid to filter, so any click
             // in it returns to the catalog (SPA nav keeps the shell mounted).
-            if (isPdp.value) nav("/");
+            if (isPdp.value) nav("/shop/");
           }}
         >
           {/* Desktop category nav — the collection titles moved out of the
@@ -1057,7 +1057,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               // (this column's gutter, or the .apparel-catalog padding/backdrop),
               // never the panel content, breadcrumb, or related-item links inside.
               const t = e.target as HTMLElement;
-              if (t === el || t.classList.contains("apparel-catalog")) nav("/");
+              if (t === el || t.classList.contains("apparel-catalog")) nav("/shop/");
             }}
           >
             <Slot />

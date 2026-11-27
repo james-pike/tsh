@@ -8,7 +8,7 @@ export default component$(() => {
   const fr = locale.value === "fr";
   return (
     <InfoPage
-      title={fr ? "Nous joindre" : "Contact us"}
+      title={fr ? "Nous joindre" : "Contact Us"}
       lede={fr ? "Passez au magasin, appelez-nous ou écrivez-nous." : "Visit the store, call, or send us an email."}
     >
       <div class="sh-contact">

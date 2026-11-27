@@ -30,7 +30,7 @@ export default component$(() => {
 
   return (
     <InfoPage
-      title={fr ? "Cartes-cadeaux" : "Gift cards"}
+      title={fr ? "Cartes-cadeaux" : "Gift Cards"}
       lede={fr ? "Vérifiez votre solde, puis utilisez votre carte au paiement." : "Check your balance, then use your card at checkout."}
     >
       <div class="sh-gc">
@@ -88,6 +88,6 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = {
-  title: "Gift cards — The Safety House",
+  title: "Gift Cards — The Safety House",
   meta: [{ name: "description", content: "Check a Safety House gift card balance and use it at checkout." }],
 };

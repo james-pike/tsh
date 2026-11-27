@@ -71,7 +71,7 @@ export default component$(() => {
   const L = locale.value === "fr" ? "fr" : "en";
   return (
     <InfoPage
-      title={L === "fr" ? "À propos" : "About us"}
+      title={L === "fr" ? "À propos" : "About Us"}
       lede={L === "fr" ? "Vêtements de travail, chaussures de sécurité et broderie, à Nepean." : "Workwear, safety footwear and embroidery, in Nepean."}
     >
       <div class="sh-about">
@@ -90,6 +90,6 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = {
-  title: "About us — The Safety House",
+  title: "About Us — The Safety House",
   meta: [{ name: "description", content: "The Safety House in Nepean: quality specialised clothing, CSA safety footwear and in-house embroidery." }],
 };

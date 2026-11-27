@@ -8,7 +8,7 @@ export default component$(() => {
   const fr = locale.value === "fr";
   return (
     <InfoPage
-      title={fr ? "Politique de confidentialité" : "Privacy policy"}
+      title={fr ? "Politique de confidentialité" : "Privacy Policy"}
       lede={fr ? "Ce que nous recueillons quand vous commandez, et pourquoi." : "What we collect when you order, and why."}
     >
       <div class="sh-prose">
@@ -49,6 +49,6 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = {
-  title: "Privacy policy — The Safety House",
+  title: "Privacy Policy — The Safety House",
   meta: [{ name: "description", content: "What The Safety House collects when you order, and why." }],
 };

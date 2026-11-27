@@ -610,7 +610,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             <svg class="pdp-breadcrumb__arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             <span>{backLabel}</span>
           </Link>
-          <Link href={`/#${catHash}`} class="pdp-breadcrumb__link pdp-breadcrumb__cat">
+          <Link href={`/shop/#${catHash}`} class="pdp-breadcrumb__link pdp-breadcrumb__cat">
             {tabCategory === "New Hire Kit" ? (
               <>
                 <span class="pdp-breadcrumb__cat-full">{catLabel}</span>

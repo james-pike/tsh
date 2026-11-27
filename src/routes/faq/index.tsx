@@ -67,7 +67,7 @@ export default component$(() => {
   const L = locale.value === "fr" ? "fr" : "en";
   return (
     <InfoPage
-      title={L === "fr" ? "Questions fréquentes" : "Questions & answers"}
+      title={L === "fr" ? "Questions fréquentes" : "Questions & Answers"}
       lede={L === "fr" ? "Ce qu’on nous demande le plus souvent." : "What people ask us most."}
     >
       <div class="sh-faq">
@@ -83,6 +83,6 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = {
-  title: "Questions & answers — The Safety House",
+  title: "Questions & Answers — The Safety House",
   meta: [{ name: "description", content: "Store location and hours, the footwear, workwear and headwear brands we carry, and embroidery at The Safety House." }],
 };

@@ -9,7 +9,7 @@ export default component$(() => {
   const fr = locale.value === "fr";
   return (
     <InfoPage
-      title={fr ? "Page introuvable" : "Page not found"}
+      title={fr ? "Page introuvable" : "Page Not Found"}
       lede={fr ? "Le lien est peut-être ancien, ou la page a été déplacée." : "The link may be old, or the page has moved."}
     >
       <div class="sh-404">
@@ -21,6 +21,6 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = {
-  title: "Page not found — The Safety House",
+  title: "Page Not Found — The Safety House",
   meta: [{ name: "robots", content: "noindex" }],
 };
