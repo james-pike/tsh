@@ -26,7 +26,8 @@ type Slide = {
   eyebrow: L;
   sub: L;
   brands: string[];
-  badge: string;
+  /** Seal stamp, top right (omit for none). */
+  badge?: string;
   /** The slide's button: a collection to open, or a page to link to. */
   cta: L;
   cat?: string;
@@ -75,7 +76,6 @@ const SLIDES: Slide[] = [
       fr: "Couches ignifuges résistantes aux arcs, combinaisons et cuirs de soudage — CAT 2 et plus, des marques qui protègent les équipes de soudage et de services publics.",
     },
     brands: ["rasco", "bigbill", "carhartt", "pioneer", "toughduck", "dickies", "blaklader", "redkap", "cx2", "viking"],
-    badge: "3",
     cta: { en: "Shop FR & Hi-Vis", fr: "Ignifuge et haute visibilité" },
     cat: "Hi-Vis & FR",
   },
@@ -214,9 +214,9 @@ export const Hero = component$(() => {
       <div class="sh-xhero__grain" aria-hidden="true" />
 
       {/* Per-slide seal, top-right stamp. */}
-      <div class="sh-xhero__seal" style={{ opacity: visible.value ? 0.9 : 0, transition: visible.value ? "opacity 240ms ease 50ms" : "opacity 110ms ease" }}>
+      {s.badge && <div class="sh-xhero__seal" style={{ opacity: visible.value ? 0.9 : 0, transition: visible.value ? "opacity 240ms ease 50ms" : "opacity 110ms ease" }}>
         <img key={`seal-${active.value}`} src={`/sh/seals/${s.badge}.webp`} alt="" aria-hidden="true" width="260" height="260" />
-      </div>
+      </div>}
 
       <div class="sh-xhero__content">
         <div class="sh-xhero__copy">
