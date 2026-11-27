@@ -893,7 +893,6 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
 }
 /* Gold topstitch frame, like a sewn-on label. */
 .sh-hero__stage::after { content: ''; position: absolute; inset: 14px; border: 1.5px dashed rgba(224, 165, 38, 0.6); pointer-events: none; }
-.sh-hero__mark { position: absolute; right: 40px; top: 36px; width: 96px; height: auto; filter: invert(1); opacity: 0.55; pointer-events: none; }
 .sh-hero__content {
   position: absolute;
   left: clamp(32px, 6vw, 96px);
@@ -980,8 +979,7 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
   .sh-hero__title { font-size: clamp(2rem, 8.4vw, 2.8rem); }
   .sh-hero__lede { font-size: 1rem; }
   .sh-hero__cta { height: 46px; padding: 0 22px; }
-  .sh-hero__mark { width: 60px; right: 22px; top: 22px; }
-  .sh-hero__foot { left: 24px; right: 24px; bottom: 26px; }
+    .sh-hero__foot { left: 24px; right: 24px; bottom: 26px; }
   .sh-hero__brands { display: none; }
   .sh-hero__strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sh-tile { height: 120px; }
@@ -1001,7 +999,7 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
 .sh-hero__content, .sh-hero__foot { cursor: auto; }
 /* Phones/tablets: the category tabs are pinned under the header, so the space
    the template reserves for them moves from the catalog to the top of the hero. */
-@media (max-width: 1024px) {
+@media (max-width: 600px) {
   .apparel-page:has(.sh-hero) .home-catalog__inner { padding-top: 0 !important; }
   .sh-hero { margin-top: 44px; }
 }
@@ -1028,8 +1026,7 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
   .sh-hero__brands li { height: 56px; }
   .sh-hero__brands img { height: 44px; max-width: 160px; }
   .sh-hero__dot { width: 44px; height: 5px; }
-  .sh-hero__mark { width: 120px; }
-  .sh-tile { height: 150px; }
+    .sh-tile { height: 150px; }
   .sh-tile__text { padding: 0 26px 22px; }
   .sh-tile__text strong { font-size: 1.45rem; }
   .sh-tile__text span { font-size: 1.05rem; }
@@ -1156,4 +1153,44 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
       linear-gradient(90deg, rgba(17, 24, 34, 0.9) 0%, rgba(17, 24, 34, 0.7) 36%, rgba(17, 24, 34, 0.12) 64%, rgba(17, 24, 34, 0.45) 100%),
       linear-gradient(0deg, rgba(17, 24, 34, 0.75) 0%, rgba(17, 24, 34, 0) 32%);
   }
+}
+
+/* ── Hero content layout after the original: a padded, vertically centred
+   column with deliberate gaps (headline → 40px → lede → ~56px → action), and
+   the original's warm-to-cool grade + vignette over the photo. ───────────── */
+@media (min-width: 901px) {
+  .sh-hero__stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 72px clamp(40px, 4.5vw, 72px) 128px;
+  }
+  .sh-hero__content {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    max-width: min(820px, 62%);
+    gap: 0;
+    animation: sh-fade 0.7s ease both;
+  }
+  .sh-hero__place { margin-bottom: 14px; font-size: 1.15rem; letter-spacing: 0.04em; }
+  .sh-hero__title { font-size: clamp(3.4rem, 5.6vw, 5.4rem); line-height: 0.98; letter-spacing: 0; }
+  .sh-hero__lede { margin-top: 36px; font-size: clamp(1.3rem, 1.7vw, 1.6rem); line-height: 1.6; max-width: 36ch; color: rgba(255, 255, 255, 0.82); }
+  .sh-hero__actions { margin-top: 52px; }
+  .sh-hero__foot { left: clamp(40px, 4.5vw, 72px); right: clamp(40px, 4.5vw, 72px); bottom: 34px; }
+}
+.sh-hero__grade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255, 176, 92, 0.45) 0%, rgba(255, 176, 92, 0) 46%, rgba(22, 58, 80, 0.5) 100%);
+  mix-blend-mode: soft-light;
+}
+.sh-hero__shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(125% 95% at 50% 42%, transparent 50%, rgba(0, 0, 0, 0.45) 100%);
 }

@@ -148,8 +148,8 @@ export const Hero = component$(() => {
             />
           </picture>
         ))}
+        <div class="sh-hero__grade" aria-hidden="true" />
         <div class="sh-hero__shade" aria-hidden="true" />
-        <img class="sh-hero__mark" src="/sh/stubbornly-different.png" alt="" width="2400" height="3000" aria-hidden="true" />
 
         <div class="sh-hero__content" key={active.value}>
           <p class="sh-hero__place">{s.eyebrow[lang]}</p>
