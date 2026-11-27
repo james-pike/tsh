@@ -1709,3 +1709,19 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
 .sh-xhero__bg { transition-duration: 380ms; }
 .sh-xlogo { transition-duration: 300ms, 300ms, 300ms; }
 .sh-xhero__seal img { animation-duration: 0.3s; }
+/* Sidebar: slightly larger text (full desktop widths). */
+@media (min-width: 1181px) {
+  html:has(.site-header--gift) .home-catalog__catnav-title { font-size: 1.4rem !important; }
+  html:has(.site-header--gift) .home-catalog__catnav-item { font-size: 1.16rem !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+  html:has(.site-header--gift) .sh-catgroup__item { font-size: 1.06rem !important; }
+  html:has(.site-header--gift) .home-catalog__catnav-count { font-size: 0.98rem !important; }
+  html:has(.site-header--gift) .home-catalog__filter-title { font-size: 1.02rem !important; }
+  html:has(.site-header--gift) .home-catalog__filter-opt { font-size: 1.05rem !important; }
+}
+/* Sidebar: icons scaled with the text; counts closer to the right edge. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .home-catalog__catnav-icon svg { width: 18px !important; height: 18px !important; }
+  html:has(.site-header--gift) .home-catalog__catnav-item { padding-right: 8px !important; }
+  html:has(.site-header--gift) .home-catalog__catnav-item::after,
+  html:has(.site-header--gift) .sh-catgroup__head::after { margin-left: 6px !important; }
+}

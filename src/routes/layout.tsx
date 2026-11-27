@@ -1194,7 +1194,7 @@ export default component$(() => {
             ))}
           </nav>
           <nav class="sh-footer__col" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>
-            <h2 class="sh-footer__title">{locale.value === "fr" ? "Le magasin" : "The store"}</h2>
+            <h2 class="sh-footer__title">{locale.value === "fr" ? "À propos" : "About"}</h2>
             <Link href="/about/">{locale.value === "fr" ? "À propos" : "About us"}</Link>
             <Link href="/faq/">{locale.value === "fr" ? "Questions fréquentes" : "Questions & answers"}</Link>
             <Link href="/gift-cards/">{locale.value === "fr" ? "Cartes-cadeaux" : "Gift cards"}</Link>
