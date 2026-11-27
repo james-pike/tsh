@@ -1043,3 +1043,20 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
   .sh-results__count strong { font-size: 1.3rem; }
   .sh-results__count span { font-size: 1.05rem; }
 }
+/* Product page: larger title, price, details and controls. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .product-modal__name { font-size: 2rem !important; line-height: 1.15 !important; letter-spacing: -0.01em; }
+  html:has(.site-header--gift) .product-modal__price { font-size: 1.55rem !important; margin-top: 4px; }
+  html:has(.site-header--gift) .product-modal__material,
+  html:has(.site-header--gift) .product-modal__details li { font-size: 1.05rem !important; line-height: 1.55 !important; }
+  html:has(.site-header--gift) .product-modal__label { font-size: 0.9rem !important; }
+  html:has(.site-header--gift) .product-modal__option { min-width: 44px; height: 40px !important; font-size: 1rem !important; }
+  html:has(.site-header--gift) .product-modal__color { width: 30px !important; height: 30px !important; }
+  html:has(.site-header--gift) .product-modal__qty-btn { width: 36px !important; height: 36px !important; }
+  html:has(.site-header--gift) .product-modal__qty-val { font-size: 1.1rem !important; }
+  html:has(.site-header--gift) .product-modal__add { height: 52px !important; padding: 0 30px !important; font-size: 1.12rem !important; }
+  html:has(.site-header--gift) .related-items__title { font-size: 1.5rem !important; }
+}
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .product-modal__layout { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr) !important; }
+}
