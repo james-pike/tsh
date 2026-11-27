@@ -16,7 +16,6 @@ export const RouterHead = component$(() => {
       <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
       {/* The favicon.svg icon and the Google Fonts preconnects are in root.tsx. */}
       <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
-      <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
       {head.meta.map((m) => (
         <meta key={m.key} {...m} />

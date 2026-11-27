@@ -393,7 +393,7 @@ export default component$(() => {
             <div class={`cart-drawer__details-step${giftBalance.value == null ? " cart-drawer__details-step--gift-locked" : ""}`}>
               <Link href="/" class="cart-drawer__back-btn">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
-                {locale.value === "fr" ? "Retour aux récompenses" : "Back to Awards"}
+                {locale.value === "fr" ? "Retour à la boutique" : "Back to shop"}
               </Link>
               <Collapsible.Root class="cart-drawer__summary" bind:open={summaryOpen}>
                 <Collapsible.Trigger class="cart-drawer__checkout-title">

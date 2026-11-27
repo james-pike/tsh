@@ -790,25 +790,6 @@ export default component$(() => {
     prevPath.value = p;
   }, { strategy: 'document-ready' });
 
-  // Footer separator dots dangle at the end of a wrapped line (mobile). Flag each
-  // link whose next visible sibling drops to a new line so CSS drops its trailing dot.
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(({ track, cleanup }) => {
-    track(() => locale.value);
-    const update = () => requestAnimationFrame(() => {
-      document.querySelectorAll(".site-footer__links").forEach((nav) => {
-        const links = (Array.from(nav.querySelectorAll("a")) as HTMLElement[])
-          .filter((a) => a.offsetParent !== null);
-        links.forEach((a, i) => {
-          const next = links[i + 1];
-          a.classList.toggle("is-line-end", !next || next.offsetTop > a.offsetTop);
-        });
-      });
-    });
-    update();
-    window.addEventListener("resize", update);
-    cleanup(() => window.removeEventListener("resize", update));
-  }, { strategy: 'document-ready' });
 
   return (
     <>
@@ -1147,35 +1128,40 @@ export default component$(() => {
         <Slot />
       </main>
 
-      <footer class="site-footer">
-        <div class="site-footer__inner">
-          <div class="site-footer__brand brand-cluster site-footer__brand--gift">
-            <img class="brand-cluster__logo site-footer__logo" src="/sh/logo.png" alt="The Safety House" width="2471" height="300" />
-            <p class="site-footer__blurb">Quality workwear, CSA safety footwear and in-house embroidery. Ottawa, Ontario.</p>
-            <img class="site-footer__mule" src="/sh/stubbornly-different.png" alt="Stubbornly Different" width="2400" height="3000" loading="lazy" />
+      <footer class="sh-footer">
+        <div class="sh-footer__inner">
+          <div class="sh-footer__brand">
+            <img class="sh-footer__logo" src="/sh/logo.png" alt="The Safety House" width="2471" height="300" loading="lazy" />
+            <p class="sh-footer__blurb">{locale.value === "fr"
+              ? "Vêtements de travail, chaussures de sécurité CSA et broderie sur place, à Ottawa."
+              : "Workwear, CSA safety footwear and in-house embroidery, in Ottawa."}</p>
+            <div class="sh-footer__social">
+              <a href="https://www.instagram.com/thesafetyhouse/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" /></svg>
+              </a>
+              <a href="https://www.facebook.com/thesafetyhouse/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>
+              </a>
+            </div>
           </div>
-          <div class="site-footer__col">
-          <nav class="site-footer__links">
-            <Link href="/#shirts" onClick$={(e) => { if (loc.url.pathname === "/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: "Shirts" })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{t("cat.Shirts", locale.value)}</Link>
-            <Link href="/#jackets" onClick$={(e) => { if (loc.url.pathname === "/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: "Jackets" })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{t("cat.Jackets", locale.value)}</Link>
-            <Link href="/#hats" onClick$={(e) => { if (loc.url.pathname === "/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: "Hats" })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{t("cat.Hats", locale.value)}</Link>
-            <Link href="/#swag" onClick$={(e) => { if (loc.url.pathname === "/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: "SWAG" })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{t("cat.SWAG", locale.value)}</Link>
-            <Link class="site-footer__links-privacy" href="/privacy/">{t("footer.privacypolicy", locale.value)}</Link>
+          <nav class="sh-footer__col" aria-label={locale.value === "fr" ? "Boutique" : "Shop"}>
+            <h2 class="sh-footer__title">{locale.value === "fr" ? "Boutique" : "Shop"}</h2>
+            {["Fleece", "Jackets", "Polos", "Bags"].map((cat) => (
+              <Link key={cat} href={`/#${cat.toLowerCase()}`} onClick$={(e) => { if (loc.url.pathname === "/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: cat })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{categoryLabel(cat, locale.value)}</Link>
+            ))}
           </nav>
-          <div class="site-footer__contact-block">
-            <div class="site-footer__contact site-footer__contact--inline">
-              <svg class="site-footer__contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              <a href="mailto:info@safetyhouse.ca">info@safetyhouse.ca</a>
-            </div>
-            <div class="site-footer__legal-row">
-              <Link class="site-footer__privacy-link" href="/privacy/">{t("footer.privacypolicy", locale.value)}</Link>
-              <button type="button" class="site-footer__locale locale-btn locale-btn--footer" onClick$={toggleLocale} aria-label="Toggle language">
-                <svg class="locale-btn__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
-                <span>{locale.value === "en" ? "Français" : "English"}</span>
-              </button>
-            </div>
+          <div class="sh-footer__col">
+            <h2 class="sh-footer__title">{locale.value === "fr" ? "Nous joindre" : "Contact"}</h2>
+            <a href="tel:+16132246804">613-224-6804</a>
+            <a href="mailto:info@safetyhouse.ca">info@safetyhouse.ca</a>
+            <Link href="/privacy/">{t("footer.privacypolicy", locale.value)}</Link>
+            <button type="button" class="sh-footer__locale" onClick$={toggleLocale} aria-label="Toggle language">{locale.value === "en" ? "Français" : "English"}</button>
           </div>
-          </div>
+          <img class="sh-footer__mule" src="/sh/stubbornly-different.png" alt="Stubbornly Different" width="2400" height="3000" loading="lazy" />
+        </div>
+        <div class="sh-footer__base">
+          <span>© {new Date().getFullYear()} The Safety House</span>
+          <span>Ottawa, Ontario</span>
         </div>
       </footer>
 

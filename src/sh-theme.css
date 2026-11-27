@@ -1,69 +1,284 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   The Safety House — light theme layered over the MN2 storefront template.
-   global.css keeps every size, gap and breakpoint (the pixel grid); this file
-   only re-skins it: palette, type, denim + topstitch.
+   The Safety House — brand layer over the storefront template.
+   global.css owns geometry (sizes, gaps, breakpoints, behaviour states);
+   this file owns identity: palette, type, the frame, denim + topstitch.
 
    Palette
-     --sh-ink      #22262b  text
-     --sh-denim    #2d3b4f  primary fills (active tab, buttons, prices)
-     --sh-gold     #e6a817  brand gold — accents, contrast topstitch thread
-     --sh-chambray #eef0f3  quiet panels
-     --sh-paper    #ffffff  card ground
+     ink      #1d2229   text
+     denim    #263447   primary fills — active tab, buttons, cart
+     denim-2  #3a4a60   hover / secondary fills
+     gold     #e0a526   brand gold — hi-vis rule, active notch, topstitch
+     canvas   #eef0f3   chambray panels (sidebar, card info)
+     line     #d9dee5   hairlines + the site frame
+     paper    #ffffff   product imagery ground
    Type
-     Black Ops One — the stencil brand voice (logo echo, section titles)
-     Barlow        — body / UI, a workwear-signage grotesk
+     Black Ops One — stencil voice of the logo; section titles only
+     Barlow        — everything else (workwear-signage grotesk)
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
-  --sh-ink: #22262b;
-  --sh-denim: #2d3b4f;
-  --sh-denim-deep: #1f2a38;
-  --sh-gold: #e6a817;
-  --sh-gold-deep: #b98308;
-  --sh-chambray: #eef0f3;
+  --sh-ink: #1d2229;
+  --sh-ink-2: #4a525d;
+  --sh-denim: #263447;
+  --sh-denim-2: #3a4a60;
+  --sh-denim-deep: #1a2433;
+  --sh-gold: #e0a526;
+  --sh-gold-soft: #f6e7c1;
+  --sh-canvas: #eef0f3;
+  --sh-canvas-2: #e3e7ec;
+  --sh-line: #d9dee5;
   --sh-paper: #ffffff;
-  --sh-thread: #e6a817;
   --sh-stencil: 'Black Ops One', 'Barlow', system-ui, sans-serif;
 
   --font-sans: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ce-green: var(--sh-denim);
-  --ce-green-dark: #3d4a5c;
+  --ce-green-dark: var(--sh-denim-2);
   --ce-gold: var(--sh-denim);
   --ce-orange: var(--sh-gold);
-  --ce-orange-light: #f0bd3f;
-  --mn-panel: #eceef1;
-  --mn-bar-bg: #e4e7eb;
-  --mn-bar-hi: #d3d8de;
+  --ce-orange-light: #ecbb4a;
+  --ce-greige: var(--sh-canvas);
+  --mn-panel: var(--sh-canvas);
+  --mn-bar-bg: var(--sh-canvas-2);
+  --mn-bar-hi: #d5dbe2;
 }
 
-body { color: var(--sh-ink); }
+/* A slightly narrower store than the template (1720 → 1600). */
+html:has(.site-header--gift) { --site-max: min(100vw, 1600px) !important; }
 
-/* ── Denim + topstitch primitives (ported from the Safety House site) ── */
-.sh-denim {
+body { color: var(--sh-ink); background: #e6e9ed; }
+
+/* ── The frame ─────────────────────────────────────────────────────────────
+   One 1px line on each side of the site column, drawn once and fixed, so it is
+   identical on every page, at every scroll position, above every section.
+   The per-section edge shadows the template stacked up are switched off. */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: var(--site-max);
+    transform: translateX(-50%);
+    border-left: 1px solid var(--sh-line);
+    border-right: 1px solid var(--sh-line);
+    pointer-events: none;
+    z-index: 10000;
+  }
+  html:has(.site-header--gift) .site-header__inner,
+  html:has(.site-header--gift) .home-catalog__inner,
+  html:has(.site-header--gift) .apparel-catalog:has(.product-detail),
+  html:has(.site-header--gift) .drawer.cart-drawer,
+  html:has(.site-header--gift) .checkout-result,
+  html:has(.site-header--gift) .site-footer__inner { box-shadow: none !important; }
+  /* Header: the white band behind the bar keeps its drop shadow, loses the ring. */
+  html:has(.site-header--gift) .site-header::before { box-shadow: 0 6px 16px -10px rgba(16, 24, 36, 0.35) !important; }
+  /* Internal dividers become bottom rules (no side edges to double the frame). */
+  html:has(.site-header--gift) .pdp-breadcrumb,
+  html:has(.site-header--gift) .home-catalog__header { box-shadow: inset 0 -1px 0 var(--sh-line) !important; }
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+html:has(.site-header--gift) .site-header,
+html:has(.site-header--gift) .site-header__inner { background-color: var(--sh-paper) !important; background-image: none !important; }
+/* Hi-vis rule: a 3px gold strip across the top of the store. */
+html:has(.site-header--gift) .site-header__inner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--sh-gold);
+  pointer-events: none;
+}
+.brand-cluster__logo { display: block; height: 26px; width: auto; }
+@media (max-width: 600px) { .brand-cluster__logo { height: 20px; } }
+html:has(.site-header--gift) .site-header__logo { margin-left: 12px !important; }
+html:has(.site-header--gift) .site-header .site-header__search { background-color: var(--sh-canvas) !important; box-shadow: inset 0 0 0 1px var(--sh-line) !important; }
+html:has(.site-header--gift) .site-header .cart-btn { background-color: var(--sh-denim) !important; color: #fff !important; font-family: var(--font-sans); font-weight: 600; }
+@media (hover: hover) {
+  html:has(.site-header--gift) .site-header .cart-btn:hover { background-color: var(--sh-denim-2) !important; }
+}
+html:has(.site-header--gift) .cart-btn__dot { background: var(--sh-gold) !important; box-shadow: 0 0 0 2px var(--sh-denim) !important; }
+
+/* Mobile / tablet category tabs: chambray strip, denim active tab. */
+@media (max-width: 1024px) {
+  html:has(.site-header--gift) .home-catalog__header { background-color: var(--sh-canvas) !important; }
+  html:has(.site-header--gift) .site-header__inner::after { height: 2px; }
+}
+
+/* ── Catalog surfaces ─────────────────────────────────────────────────────── */
+/* Outside the store column: one quiet grey. Inside: white, with 2px white
+   gutters between the chambray product cards. */
+html:has(.site-header--gift),
+html:has(.site-header--gift) body,
+html:has(.site-header--gift) .apparel-page { background: #dfe3e8 !important; }
+html:has(.site-header--gift) .home-catalog__inner { background-color: var(--sh-paper) !important; }
+html:has(.site-header--gift) .home-catalog__filters { background-color: var(--sh-canvas) !important; }
+
+/* Sidebar title: a denim patch with gold topstitch — the store's signature. */
+html:has(.site-header--gift) .home-catalog__catnav-head {
+  background-color: var(--sh-denim-deep) !important;
+  background-image:
+    linear-gradient(rgba(26, 36, 51, 0.62), rgba(26, 36, 51, 0.62)),
+    url('/sh/denim.jpg') !important;
+  background-size: auto, 420px !important;
+  background-position: center !important;
+  position: relative;
+}
+html:has(.site-header--gift) .home-catalog__catnav-head::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 5px;
+  bottom: 5px;
+  pointer-events: none;
+  border: 1.5px dashed rgba(224, 165, 38, 0.85);
+  border-radius: 2px;
+}
+html:has(.site-header--gift) .home-catalog__catnav-title {
+  color: #fff !important;
+  font-family: var(--sh-stencil) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+}
+
+html:has(.site-header--gift) .home-catalog__catnav-item { color: var(--sh-ink) !important; }
+html:has(.site-header--gift) .home-catalog__catnav-item.active {
+  background-color: var(--sh-denim) !important;
+  color: #fff !important;
+  box-shadow: inset 4px 0 0 var(--sh-gold) !important;
+}
+@media (hover: hover) {
+  html:has(.site-header--gift) .home-catalog__catnav-item:not(.active):hover { background-color: var(--sh-canvas-2) !important; }
+}
+html:has(.site-header--gift) .home-catalog__catnav-item.active .home-catalog__catnav-count { background: var(--sh-gold) !important; color: var(--sh-denim-deep) !important; }
+html:has(.site-header--gift) .home-catalog__filter-title { color: var(--sh-ink-2) !important; font-weight: 700; }
+html:has(.site-header--gift) .home-catalog__filter-opt { color: var(--sh-ink) !important; }
+html:has(.site-header--gift) .gift-balance { border-top-color: var(--sh-line) !important; }
+html:has(.site-header--gift) .gift-balance__btn { background-color: var(--sh-denim) !important; }
+
+/* ── Product cards ───────────────────────────────────────────────────────── */
+html:has(.site-header--gift) .product-card,
+html:has(.site-header--gift) .product-card__info { background-color: var(--sh-canvas) !important; }
+html:has(.site-header--gift) .product-card__brand {
+  background-color: var(--sh-canvas) !important;
+  color: var(--sh-denim) !important;
+  font-weight: 700 !important;
+}
+html:has(.site-header--gift) .product-card__name { color: var(--sh-ink) !important; }
+html:has(.site-header--gift) .product-card__price,
+html:has(.site-header--gift) .product-card__price-bottom { color: var(--sh-ink) !important; }
+
+/* ── Buttons (add to cart, apply, order) ─────────────────────────────────── */
+html:has(.site-header--gift) .btn--primary,
+html:has(.site-header--gift) .checkout-modal__gift-apply {
+  background-color: var(--sh-denim) !important;
+  border-color: var(--sh-denim) !important;
+  color: #fff !important;
+}
+@media (hover: hover) {
+  html:has(.site-header--gift) .btn--primary:hover,
+  html:has(.site-header--gift) .checkout-modal__gift-apply:hover { background-color: var(--sh-denim-2) !important; }
+}
+html:has(.site-header--gift) .related-items__title,
+html:has(.site-header--gift) .related-items h2 {
+  font-family: var(--sh-stencil) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em;
+}
+
+/* Keyboard focus, everywhere: a gold ring. */
+html:has(.site-header--gift) :focus-visible { outline: 2px solid var(--sh-gold) !important; outline-offset: 2px; }
+
+/* ── Footer: a denim band, gold-stitched along the top edge ──────────────── */
+.sh-footer {
+  position: relative;
+  max-width: var(--site-max, 100%);
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.78);
   background-color: var(--sh-denim-deep);
   background-image:
-    linear-gradient(rgba(31, 42, 56, 0.55), rgba(31, 42, 56, 0.55)),
+    linear-gradient(rgba(26, 36, 51, 0.58), rgba(26, 36, 51, 0.58)),
     url('/sh/denim.jpg');
   background-size: auto, 520px;
   background-position: center;
 }
-
-/* Contrast topstitch: a dashed gold seam inset on chosen edges — the way
-   jeans are sewn. --seam-inset positions it; edges via the modifier. */
-.sh-seam { position: relative; }
-.sh-seam::after {
+.sh-footer::before {
   content: '';
   position: absolute;
-  inset: var(--seam-inset, 6px);
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 0;
+  border-top: 1.5px dashed rgba(224, 165, 38, 0.8);
   pointer-events: none;
-  border-radius: inherit;
-  --d: 5px; --g: 4px; --w: 1.5px; --step: calc(var(--d) + var(--g));
-  background-image:
-    repeating-linear-gradient(90deg, var(--sh-thread) 0 var(--d), transparent var(--d) var(--step)),
-    repeating-linear-gradient(90deg, var(--sh-thread) 0 var(--d), transparent var(--d) var(--step));
-  background-size: 100% var(--w), 100% var(--w);
-  background-position: 0 0, 0 100%;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
 }
-.brand-cluster__logo { display: block; height: 26px; width: auto; }
+.sh-footer__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 32px 40px;
+  align-items: start;
+  padding: 44px 40px 28px;
+}
+.sh-footer__logo { display: block; height: 30px; width: auto; filter: invert(1); }
+.sh-footer__blurb { margin: 16px 0 0; max-width: 34ch; font-size: 0.95rem; line-height: 1.55; }
+.sh-footer__social { display: flex; gap: 10px; margin-top: 18px; }
+.sh-footer__social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  color: #fff;
+}
+.sh-footer__col { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.sh-footer__title {
+  margin: 0 0 6px;
+  font-family: var(--sh-stencil);
+  font-weight: 400;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--sh-gold);
+}
+.sh-footer__col a,
+.sh-footer__locale {
+  color: rgba(255, 255, 255, 0.86);
+  text-decoration: none;
+  font: inherit;
+  font-size: 0.98rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .sh-footer__col a:hover,
+  .sh-footer__locale:hover,
+  .sh-footer__social a:hover { color: var(--sh-gold); border-color: var(--sh-gold); }
+}
+.sh-footer__mule { display: block; width: 120px; height: auto; filter: invert(1) contrast(1.1); opacity: 0.9; justify-self: end; }
+.sh-footer__base {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 40px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+@media (max-width: 900px) {
+  .sh-footer__inner { grid-template-columns: 1fr 1fr; padding: 36px 20px 24px; }
+  .sh-footer__brand { grid-column: 1 / -1; }
+  .sh-footer__mule { grid-column: 2; grid-row: 1; width: 84px; }
+  .sh-footer__base { padding: 12px 20px 16px; }
+}
+@media (max-width: 480px) {
+  .sh-footer__inner { grid-template-columns: 1fr 1fr; gap: 26px 20px; }
+  .sh-footer__base { flex-direction: column; gap: 4px; }
+}
