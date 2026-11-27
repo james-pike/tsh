@@ -59,8 +59,8 @@ const PROVINCE_NAMES: Record<string, string> = {
 const SITE_PAGES = [
   { href: "/", en: "Shop", fr: "Boutique" },
   { href: "/about/", en: "About", fr: "À propos" },
-  { href: "/contact/", en: "Contact", fr: "Nous joindre" },
   { href: "/faq/", en: "FAQ", fr: "FAQ" },
+  { href: "/contact/", en: "Contact", fr: "Nous joindre" },
 ];
 
 export function stickyTop(): number {
