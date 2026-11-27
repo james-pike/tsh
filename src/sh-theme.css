@@ -1742,3 +1742,5 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
 /* Checkout: optional gift card sits under the payment method. */
 html:has(.site-header--gift) .checkout-modal__gift--entry { margin-top: 18px; }
 html:has(.site-header--gift) .checkout-modal__gift--entry .checkout-modal__gift-row { max-width: 460px; }
+/* "Collections" title: smaller. */
+@media (min-width: 1025px) { html:has(.site-header--gift) .home-catalog__catnav-title { font-size: 1.15rem !important; } }
