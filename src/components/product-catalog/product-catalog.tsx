@@ -811,99 +811,16 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       case "price-asc": return list.sort((a, b) => a.price - b.price);
       case "price-desc": return list.sort((a, b) => b.price - a.price);
       case "name": return list.sort((a, b) => stripBrand(a.name, brandOf(a)).localeCompare(stripBrand(b.name, brandOf(b))));
-      default: return list;
+      default:
+        // Featured, "All": products with real photography first, placeholders after.
+        if (activeCat.value === "All" && !searchQuery.value) {
+          const ph = (p: Product) => (p.img.startsWith("/sh/ph/") ? 1 : 0);
+          return list.sort((a, b) => ph(a) - ph(b));
+        }
+        return list;
     }
   });
 
-  // A silver light travels once around the sidebar banner's frame (same sheen
-  // as the Add to Cart button) when the "gift-sheen-pending" session flag is set:
-  // 350ms after mount, or on a "gift-sheen" window event.
-  useVisibleTask$(({ cleanup }) => {
-    let tid: ReturnType<typeof setTimeout> | undefined;
-    const play = () => {
-      try {
-        if (sessionStorage.getItem("gift-sheen-pending") !== "1") return;
-        sessionStorage.removeItem("gift-sheen-pending");
-      } catch { return; }
-      const head = document.querySelector<HTMLElement>(".home-catalog__filters .home-catalog__catnav-head");
-      if (!head) return;
-      head.classList.remove("gift-sheen");
-      void head.offsetWidth; // restart the animation
-      head.classList.add("gift-sheen");
-      tid = setTimeout(() => head.classList.remove("gift-sheen"), 2600);
-    };
-    tid = setTimeout(play, 350);
-    window.addEventListener("gift-sheen", play);
-    cleanup(() => { window.removeEventListener("gift-sheen", play); if (tid) clearTimeout(tid); });
-  });
-
-  // Desktop: the sidebar sticks under the header at one screen
-  // tall, but a sticky box can't run past the bottom of its grid row — so as the
-  // footer came up (or on a short category) the whole sidebar, heading and all,
-  // scrolled away. Instead, shrink it to end where the catalog ends: the
-  // MILESTONE AWARDS heading stays pinned and only Check Balance rides up.
-  useVisibleTask$(({ cleanup }) => {
-    // The sidebar's vertical spacing scales by --gk (1 = normal, down to K_MIN)
-    // so its contents always fit the height available — on a short monitor, or
-    // as the sidebar shortens when the footer comes in — with no scrollbar.
-    // Content height is linear in --gk, so it's measured at k=0 and k=1 (only
-    // when the contents or width change) and each fit is then just arithmetic.
-    // Past the tightest spacing (short laptop screens), the sidebar's text and
-    // icons scale down too, by --gf (1 down to F_MIN).
-    const K_MIN = 0.25, F_MIN = 0.82;
-    let h0 = 0, h1 = 0, hK = 0, hF = 0, measured = false;
-    const measure = (aside: HTMLElement) => {
-      aside.classList.add("gift-side--measure"); // natural height: no fixed height, no auto gap
-      aside.style.setProperty("--gf", "1");
-      aside.style.setProperty("--gk", "0"); h0 = aside.offsetHeight;
-      aside.style.setProperty("--gk", "1"); h1 = aside.offsetHeight;
-      aside.style.setProperty("--gk", String(K_MIN)); hK = aside.offsetHeight;
-      aside.style.setProperty("--gf", String(F_MIN)); hF = aside.offsetHeight;
-      aside.classList.remove("gift-side--measure");
-      measured = true;
-    };
-    const fit = () => {
-      const aside = document.querySelector<HTMLElement>(".home-catalog__filters");
-      const inner = aside?.parentElement;
-      if (!aside || !inner) return;
-      if (window.innerWidth < 1000) {
-        aside.style.removeProperty("--gift-side-h"); aside.style.removeProperty("--gk"); aside.style.removeProperty("--gf");
-        aside.classList.remove("gift-side--overflow"); return;
-      }
-      if (!measured) measure(aside);
-      const top = parseFloat(getComputedStyle(aside).top) || 72;
-      const full = window.innerHeight - top;
-      const room = inner.getBoundingClientRect().bottom - top;
-      const h = Math.max(240, Math.min(full, room));
-      aside.style.setProperty("--gift-side-h", `${h}px`);
-      const k = h1 > h0 ? Math.min(1, (h - h0) / (h1 - h0)) : 1;
-      aside.style.setProperty("--gk", `${Math.max(K_MIN, k).toFixed(3)}`);
-      let f = 1;
-      // (-4px: text height isn't perfectly linear in font size, so keep a small margin)
-      if (k < K_MIN && hK > hF) f = Math.max(F_MIN, 1 - ((hK - (h - 4)) / (hK - hF)) * (1 - F_MIN));
-      aside.style.setProperty("--gf", f.toFixed(3));
-      // Only if even the smallest spacing and text can't fit, allow scrolling.
-      aside.classList.toggle("gift-side--overflow", k < K_MIN && h < hF - 0.5);
-    };
-    const remeasure = () => { measured = false; fit(); };
-    fit();
-    window.addEventListener("scroll", fit, { passive: true });
-    window.addEventListener("resize", remeasure);
-    // Switching category/filters changes the grid's height without a scroll.
-    const ro = new ResizeObserver(fit);
-    const grid = document.querySelector(".home-catalog__inner");
-    if (grid) ro.observe(grid);
-    // ...and the sidebar's own contents (brand list, balance result, Clear).
-    const aside0 = document.querySelector(".home-catalog__filters");
-    const mo = new MutationObserver(remeasure);
-    if (aside0) mo.observe(aside0, { childList: true, subtree: true });
-    if (document.fonts) document.fonts.ready.then(remeasure).catch(() => {});
-    cleanup(() => {
-      ro.disconnect(); mo.disconnect();
-      window.removeEventListener("scroll", fit);
-      window.removeEventListener("resize", remeasure);
-    });
-  });
 
   return (
     <section class={`home-catalog ${cls || ""}`}>

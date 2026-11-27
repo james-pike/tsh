@@ -888,3 +888,18 @@ html:has(.site-header--gift) body .site-header.site-header--gift .site-header__i
   }
 }
 @media (min-width: 1000px) and (max-width: 1100px) { .sh-results { top: 64px; } }
+
+/* Sidebar: full-size type always; when the lists are longer than the screen,
+   the sidebar scrolls on its own instead of shrinking. */
+@media (min-width: 1000px) {
+  html:has(.site-header--gift) .home-catalog__filters {
+    --gk: 1 !important;
+    --gf: 1 !important;
+    height: auto !important;
+    max-height: calc(100vh - var(--sh-header-h, 72px)) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-bottom: 20px !important;
+  }
+}
