@@ -45,7 +45,7 @@ const SLIDES: Slide[] = [
     },
     brands: ["carhartt", "dickies", "blaklader", "bigbill", "toughduck", "rasco", "redkap", "pioneer", "cx2", "viking"],
     badge: "8",
-    cta: { en: "Shop workwear", fr: "Vêtements de travail" },
+    cta: { en: "Shop Workwear", fr: "Vêtements de travail" },
     cat: "Workwear",
   },
   {
@@ -60,14 +60,14 @@ const SLIDES: Slide[] = [
     },
     brands: ["timberland", "terra", "keen", "redwing", "blundstone", "baffin", "royer", "jbgoodhue", "canadawest", "irishsetter"],
     badge: "2",
-    cta: { en: "Shop footwear", fr: "Chaussures" },
+    cta: { en: "Shop Footwear", fr: "Chaussures" },
     cat: "Footwear",
   },
   {
     img: "fr",
     alt: { en: "Arc-rated flame-resistant workwear and welding leathers", fr: "Vêtements ignifuges résistants aux arcs et cuirs de soudage" },
     accent: "#d8f31c",
-    eyebrow: { en: "CAT 2 arc-rated FR", fr: "Ignifuge CAT 2 résistant aux arcs" },
+    eyebrow: { en: "CAT 2 arc-rated", fr: "CAT 2 résistant aux arcs" },
     head: [{ en: "Flame Resistant", fr: "Vêtements ignifuges" }, { en: "Built to Endure", fr: "Faits pour durer" }],
     sub: {
       en: "Arc-rated FR layers, coveralls and welding leathers — CAT 2 and up, from the brands that keep welding and utility crews protected.",
@@ -75,7 +75,7 @@ const SLIDES: Slide[] = [
     },
     brands: ["rasco", "bigbill", "carhartt", "pioneer", "toughduck", "dickies", "blaklader", "redkap", "cx2", "viking"],
     badge: "3",
-    cta: { en: "Shop hi-vis & FR", fr: "Haute visibilité et ignifuge" },
+    cta: { en: "Shop Hi-Vis & FR", fr: "Haute visibilité et ignifuge" },
     cat: "Hi-Vis & FR",
   },
   {
@@ -90,7 +90,7 @@ const SLIDES: Slide[] = [
     },
     brands: ["carhartt", "dickies", "stormtech", "cx2", "pioneer", "bigbill", "blaklader", "redkap", "toughduck", "orangeriver"],
     badge: "9e",
-    cta: { en: "About our embroidery", fr: "Notre broderie" },
+    cta: { en: "About Our Embroidery", fr: "Notre broderie" },
     href: "/about/",
   },
 ];
