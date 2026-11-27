@@ -65,6 +65,7 @@ const SLIDES: Slide[] = [
   {
     img: "fr",
     alt: { en: "Arc-rated flame-resistant workwear and welding leathers", fr: "Vêtements ignifuges résistants aux arcs et cuirs de soudage" },
+    accent: "#d8f31c",
     eyebrow: { en: "CAT 2 arc-rated FR", fr: "Ignifuge CAT 2 résistant aux arcs" },
     head: [{ en: "Flame Resistant", fr: "Vêtements ignifuges" }, { en: "Built to Endure", fr: "Faits pour durer" }],
     sub: {
