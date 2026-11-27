@@ -86,8 +86,8 @@ const SLIDES: Slide[] = [
     eyebrow: { en: "Done in-house", fr: "Faite sur place" },
     head: [{ en: "Custom Embroidery", fr: "Broderie sur mesure" }, { en: "Built for Crews", fr: "Pour les équipes" }],
     sub: {
-      en: "Custom embroidery and screen print on any garment — left chest to full back. Most crew orders ship in five business days.",
-      fr: "Broderie et sérigraphie sur mesure sur tout vêtement — de la poitrine au dos complet. La plupart des commandes d’équipe sont expédiées en cinq jours ouvrables.",
+      en: "Custom embroidery and printing on any garment — left chest to full back. Most crew orders ship in five business days.",
+      fr: "Broderie et impression sur mesure sur tout vêtement — de la poitrine au dos complet. La plupart des commandes d’équipe sont expédiées en cinq jours ouvrables.",
     },
     brands: ["carhartt", "dickies", "stormtech", "cx2", "pioneer", "bigbill", "blaklader", "redkap", "toughduck", "orangeriver"],
     badge: "9e",
