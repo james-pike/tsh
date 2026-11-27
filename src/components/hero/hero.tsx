@@ -51,6 +51,7 @@ const SLIDES: Slide[] = [
   {
     img: "footwear",
     alt: { en: "A shelf of CSA-certified safety work boots", fr: "Une étagère de bottes de sécurité certifiées CSA" },
+    accent: "#ff8a2b",
     eyebrow: { en: "CSA-certified safety footwear", fr: "Chaussures de sécurité certifiées CSA" },
     head: [{ en: "Safety Footwear", fr: "Chaussures de sécurité" }, { en: "Built to Protect", fr: "Faites pour protéger" }],
     sub: {
