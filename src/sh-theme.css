@@ -1571,3 +1571,21 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   .sh-xhero__sub { max-width: min(62rem, calc(100% - 300px)); font-size: clamp(1.25rem, 1.55vw, 1.7rem); }
 }
 @media (min-width: 1024px) and (max-width: 1099px) { .sh-xhero__sub { max-width: calc(100% - 150px); font-size: 1.12rem; } }
+/* Header nav: the active underline sits just under the word. */
+@media (min-width: 1025px) {
+  .sh-nav a { position: relative; box-shadow: none !important; }
+  .sh-nav a::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: calc(50% + 0.78em);
+    height: 2px;
+    border-radius: 1px;
+    background: transparent;
+    transition: background-color 0.15s ease;
+  }
+  .sh-nav a.active::after { background: var(--sh-gold); }
+}
+@media (min-width: 1025px) and (hover: hover) { .sh-nav a:not(.active):hover::after { background: rgba(255, 255, 255, 0.35); } }
+@media (min-width: 1025px) and (max-width: 1240px) { .sh-nav a::after { left: 9px; right: 9px; } }
