@@ -1350,3 +1350,4 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   html:has(.site-header--gift) body .site-header .site-header__inner .site-header__logo { transform: none !important; }
   html:has(.site-header--gift) .site-header .brand-cluster__logo { height: 32px; }
 }
+.sh-filter-more { margin: 4px 0 6px 16px; padding: 4px 0; border: 0; background: none; color: var(--sh-denim); font: inherit; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

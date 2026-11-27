@@ -222,6 +222,7 @@ function scrollProductsBelowBar() {
 // lazy-loads on scroll — the "All" tab is 80+ products, and eager-loading all of
 // them would mean 80+ requests / megabytes of photos on first paint.
 const EAGER_CARDS = 8;
+const BRANDS_SHOWN = 6;
 
 const ProductCard = component$<{ item: Product; sku: string; index: number }>(({ item, sku, index }) => {
   const locale = useContext(LocaleContext);
@@ -811,6 +812,8 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
   });
 
   // Sort control in the results bar. "featured" keeps the store's own order.
+  // Brand facet: first few brands, the rest behind "Show all".
+  const showAllBrands = useSignal(false);
   const sortKey = useSignal<"featured" | "price-asc" | "price-desc" | "name">("featured");
   const sorted = useComputed$(() => {
     const list = filtered.value.slice();
@@ -1007,7 +1010,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
           {!isPdp.value && facetOptions.value.brands.length >= 1 && (
             <div class="home-catalog__filter-group">
               <div class="home-catalog__filter-title">{t("filter.brand", locale.value)}</div>
-              {facetOptions.value.brands.map((b) => (
+              {facetOptions.value.brands.filter((b, i) => showAllBrands.value || i < BRANDS_SHOWN || effFilters.value.brands.includes(b)).map((b) => (
                 <button
                   key={b}
                   class={`home-catalog__filter-opt ${effFilters.value.brands.includes(b) ? "active" : ""}`}
@@ -1024,6 +1027,13 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
                   {b}
                 </button>
               ))}
+              {facetOptions.value.brands.length > BRANDS_SHOWN && (
+                <button type="button" class="sh-filter-more" onClick$={() => (showAllBrands.value = !showAllBrands.value)}>
+                  {showAllBrands.value
+                    ? (locale.value === "fr" ? "Afficher moins" : "Show fewer")
+                    : (locale.value === "fr" ? `Afficher les ${facetOptions.value.brands.length}` : `Show all ${facetOptions.value.brands.length}`)}
+                </button>
+              )}
             </div>
           )}
           {!isPdp.value && (effFilters.value.genders.length > 0 || effFilters.value.sizes.length > 0 || effFilters.value.brands.length > 0) && (
