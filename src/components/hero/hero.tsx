@@ -1,4 +1,5 @@
 import { $, component$, useContext, useSignal, useStore, useTask$, useVisibleTask$ } from "@builder.io/qwik";
+import { fastScrollTo } from "../../lib/scroll";
 import { Link } from "@builder.io/qwik-city";
 import { LocaleContext } from "../../i18n";
 import { stickyTop } from "../../routes/layout";
@@ -240,7 +241,7 @@ export const Hero = component$(() => {
               e.preventDefault();
               window.dispatchEvent(new CustomEvent("select-category", { detail: s.cat }));
               const catalog = document.querySelector(".home-catalog");
-              if (catalog) window.scrollTo({ top: catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2, behavior: "smooth" });
+              if (catalog) fastScrollTo(catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2);
             }}>{s.cta[lang]}</a>
           ) : (
             <Link class="sh-xhero__cta" style={s.accent ? { background: s.accent } : undefined} href={s.href!}>{s.cta[lang]}</Link>

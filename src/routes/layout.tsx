@@ -1,4 +1,5 @@
 import { component$, Slot, useSignal, useTask$, useVisibleTask$, $, sync$, useContextProvider, useStore, useComputed$, isBrowser } from "@builder.io/qwik";
+import { fastScrollTo } from "../lib/scroll";
 import { Modal, Accordion } from '@qwik-ui/headless';
 import {
   Link,
@@ -546,7 +547,7 @@ export default component$(() => {
   const goPage = $(async (e: Event, href: string) => {
     const toCatalog = () => requestAnimationFrame(() => requestAnimationFrame(() => {
       const catalog = document.querySelector(".home-catalog");
-      if (catalog) window.scrollTo({ top: catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2, behavior: "smooth" });
+      if (catalog) fastScrollTo(catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2);
     }));
     if (href === "/#catalog") {
       e.preventDefault();
@@ -554,7 +555,7 @@ export default component$(() => {
       toCatalog();
     } else if (href === "/" && loc.url.pathname === "/") {
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      fastScrollTo(0);
     }
   });
 

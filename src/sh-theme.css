@@ -1648,3 +1648,13 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
 @media (min-width: 1025px) and (max-width: 1100px) { html:has(.site-header--gift) .home-catalog__catnav-item { font-size: 0.9rem !important; } }
 @media (min-width: 1025px) and (max-width: 1100px) { html:has(.site-header--gift) .home-catalog__catnav-item { font-size: 0.86rem !important; padding-right: 8px !important; } }
 @media (min-width: 1025px) and (max-width: 1060px) { html:has(.site-header--gift) .home-catalog__catnav-item { font-size: 0.82rem !important; } }
+@media (min-width: 1025px) and (max-width: 1100px) { html:has(.site-header--gift) .sh-catgroup__head::after, html:has(.site-header--gift) .home-catalog__catnav-item::after { margin-left: 4px !important; } }
+/* Sidebar left padding: half the earlier increase (16px -> 19px). */
+@media (min-width: 1181px) {
+  html:has(.site-header--gift) .home-catalog__catnav-head,
+  html:has(.site-header--gift) .home-catalog__catnav-item,
+  html:has(.site-header--gift) .home-catalog__filter-title,
+  html:has(.site-header--gift) .home-catalog__filter-opt { padding-left: 19px !important; }
+  html:has(.site-header--gift) .sh-catgroup__item { padding-left: 47px !important; }
+  html:has(.site-header--gift) .sh-filter-more { margin-left: 19px; }
+}
