@@ -235,14 +235,14 @@ export const Hero = component$(() => {
         </div>
         <div class="sh-xhero__actions" style={fade(190)}>
           {s.cat ? (
-            <a class="sh-xhero__cta" href={`/#${catSlug(s.cat)}`} onClick$={(e) => {
+            <a class="sh-xhero__cta" style={s.accent ? { background: s.accent } : undefined} href={`/#${catSlug(s.cat)}`} onClick$={(e) => {
               e.preventDefault();
               window.dispatchEvent(new CustomEvent("select-category", { detail: s.cat }));
               const catalog = document.querySelector(".home-catalog");
               if (catalog) window.scrollTo({ top: catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2, behavior: "smooth" });
             }}>{s.cta[lang]}</a>
           ) : (
-            <Link class="sh-xhero__cta" href={s.href!}>{s.cta[lang]}</Link>
+            <Link class="sh-xhero__cta" style={s.accent ? { background: s.accent } : undefined} href={s.href!}>{s.cta[lang]}</Link>
           )}
         </div>
       </div>
