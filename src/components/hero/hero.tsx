@@ -53,7 +53,7 @@ const SLIDES: Slide[] = [
     img: "footwear",
     alt: { en: "A shelf of CSA-certified safety work boots", fr: "Une étagère de bottes de sécurité certifiées CSA" },
     accent: "#ff8a2b",
-    eyebrow: { en: "CSA-certified safety footwear", fr: "Chaussures de sécurité certifiées CSA" },
+    eyebrow: { en: "CSA-certified", fr: "Certifiées CSA" },
     head: [{ en: "Safety Footwear", fr: "Chaussures de sécurité" }, { en: "Built to Protect", fr: "Faites pour protéger" }],
     sub: {
       en: "CSA-certified safety footwear fit for the job — steel toe, composite and met-guard, from the brands crews rely on.",
@@ -83,7 +83,7 @@ const SLIDES: Slide[] = [
     img: "embroidery",
     alt: { en: "In-house commercial embroidery machine stitching a garment", fr: "Une machine à broder commerciale en action, sur place" },
     accent: "#5aa9e6",
-    eyebrow: { en: "In-house embroidery & screen print", fr: "Broderie et sérigraphie sur place" },
+    eyebrow: { en: "Done in-house", fr: "Faite sur place" },
     head: [{ en: "Custom Embroidery", fr: "Broderie sur mesure" }, { en: "Built for Crews", fr: "Pour les équipes" }],
     sub: {
       en: "Custom embroidery and screen print on any garment — left chest to full back. Most crew orders ship in five business days.",

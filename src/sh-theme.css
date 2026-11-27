@@ -1685,3 +1685,19 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
     border-color: rgba(255, 255, 255, 0.5) !important;
   }
 }
+/* Bigger one-line headlines. */
+@media (min-width: 1024px) { .sh-xhero__title { font-size: min(6.4rem, 6.1vw); } }
+/* Hero: slightly narrower side margins (72 -> 56px); headline sized so the
+   longest title clears the seal at every width. */
+@media (min-width: 1024px) {
+  .sh-xhero__content, .sh-xhero__brands { padding-left: 56px; padding-right: 56px; }
+  .sh-xhero__index { right: 40px; }
+  .sh-xhero__title { font-size: min(5.8rem, 5.6vw); }
+}
+@media (min-width: 1280px) { .sh-xhero__seal { right: 56px; } }
+/* Hero side margins: between the two (64px). */
+@media (min-width: 1024px) {
+  .sh-xhero__content, .sh-xhero__brands { padding-left: 64px; padding-right: 64px; }
+  .sh-xhero__index { right: 48px; }
+}
+@media (min-width: 1280px) { .sh-xhero__seal { right: 64px; } }
