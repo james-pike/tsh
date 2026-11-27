@@ -121,6 +121,11 @@ export const Hero = component$(() => {
         onMouseLeave$={() => (paused.value = false)}
         onFocusIn$={() => (paused.value = true)}
         onFocusOut$={() => (paused.value = false)}
+        onClick$={(e) => {
+          // Click the photo to advance; links, buttons and the dots keep their own job.
+          if ((e.target as HTMLElement).closest("a, button")) return;
+          active.value = (active.value + 1) % SLIDES.length;
+        }}
       >
         {SLIDES.map((sl, i) => (
           <picture key={sl.img} class={`sh-hero__slide ${i === active.value ? "is-active" : ""}`}>
@@ -151,7 +156,6 @@ export const Hero = component$(() => {
             ) : (
               <Link class="sh-hero__cta" href={s.href!}>{s.cta[lang]}</Link>
             )}
-            <a class="sh-hero__phone" href="tel:+16132246804">613-224-6804</a>
           </div>
         </div>
 
