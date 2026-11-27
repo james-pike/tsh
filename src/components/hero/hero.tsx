@@ -83,7 +83,7 @@ const SLIDES: Slide[] = [
     img: "embroidery",
     alt: { en: "In-house commercial embroidery machine stitching a garment", fr: "Une machine à broder commerciale en action, sur place" },
     accent: "#5aa9e6",
-    eyebrow: { en: "Done in-house", fr: "Faite sur place" },
+    eyebrow: { en: "For Your Team", fr: "Pour votre équipe" },
     head: [{ en: "Custom Embroidery", fr: "Broderie sur mesure" }, { en: "Built for Crews", fr: "Pour les équipes" }],
     sub: {
       en: "Custom embroidery and printing on any garment — left chest to full back. Most crew orders ship in five business days.",
