@@ -5,6 +5,7 @@ import { LocaleContext, t } from "../../i18n";
 import { allProducts, colorName, categoryLabel } from "../../routes/apparel/products";
 import { expandSizes, sizeGroups, sortColorsWhiteLast } from "../../routes/apparel/utils";
 import { inStore } from "../../lib/lineup";
+import { GIFT_CATEGORIES } from "../../lib/categories";
 import { imageForColor, imgMatchesColor, genderOf, swatchOrder, CARD_TITLE, brandOf, stripBrand } from "../product-catalog/product-catalog";
 import { ProductImage } from "../product-image/product-image";
 
@@ -875,7 +876,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
         // product's own category ("More Fleeces", "More Polos", …) whenever that
         // category is one of the store tabs and has at least one sibling;
         // otherwise it falls back to every store product in those tabs.
-        const storeCats = ["Fleece", "Jackets", "Polos", "Bags"];
+        const storeCats = GIFT_CATEGORIES.filter((c) => c !== "All");
         const sameCat = allProducts.filter((r) => r.sku !== p.sku && inStore(r) && r.category === p.category);
         const allStore = allProducts.filter((r) => r.sku !== p.sku && inStore(r) && storeCats.includes(r.category));
         const useCat = storeCats.includes(p.category) && sameCat.length >= 1;

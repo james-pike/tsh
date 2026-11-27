@@ -526,7 +526,7 @@ html[data-theme="dark"] :is(.product-modal__price, .product-card__price, .produc
   padding: 18px clamp(20px, 3vw, 40px);
 }
 .sh-hero__strip li + li { border-left: 1px solid var(--sh-line); }
-.sh-hero__strip li > div { display: flex; flex-direction: column; gap: 1px; }
+.sh-hero__strip li div { display: flex; flex-direction: column; gap: 1px; }
 .sh-hero__icon {
   flex: 0 0 auto;
   width: 44px;
@@ -758,3 +758,133 @@ html:has(.site-header--gift) .product-modal__option.active {
 }
 html:has(.site-header--gift) .product-modal__color.active { box-shadow: 0 0 0 2px var(--sh-paper), 0 0 0 4px var(--sh-gold) !important; }
 html:has(.site-header--gift) .product-modal__price { color: var(--sh-ink) !important; font-weight: 700 !important; }
+
+/* Active-filter chips in the results bar. */
+.sh-results__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 auto 0 0; padding: 0; list-style: none; }
+.sh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--sh-line);
+  border-radius: 15px;
+  background: var(--sh-canvas);
+  color: var(--sh-ink);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sh-chip span { font-size: 1.05rem; line-height: 1; color: var(--sh-ink-2); }
+.sh-chip--clear { background: transparent; border-color: transparent; color: var(--sh-denim); text-decoration: underline; text-underline-offset: 3px; padding: 0 6px; }
+@media (hover: hover) {
+  .sh-chip:not(.sh-chip--clear):hover { border-color: var(--sh-denim); }
+  .sh-chip:not(.sh-chip--clear):hover span { color: var(--sh-ink); }
+}
+.sh-results__count { margin-right: 6px; }
+@media (max-width: 1024px) {
+  html:has(.site-header--gift) .home-catalog__tabs .apparel-titlebar__tab.active::after { top: auto !important; width: auto !important; border-radius: 0 !important; }
+}
+
+/* Empty results. */
+.sh-empty { grid-column: 1 / -1; padding: 56px 24px 64px; text-align: center; background: var(--sh-paper); }
+.sh-empty__title { margin: 0 0 6px; font-size: 1.3rem; font-weight: 700; color: var(--sh-ink); }
+.sh-empty__text { margin: 0 0 18px; color: var(--sh-ink-2); }
+.sh-empty__btn { height: 42px; padding: 0 20px; border: 0; border-radius: 3px; background: var(--sh-denim); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+@media (max-width: 600px) { .sh-hero__mark { display: none; } }
+
+/* ── Dark header ─────────────────────────────────────────────────────────────
+   The header takes the hero panel's denim-ink so the top of every page reads
+   as one branded band; the gold hi-vis rule stays along its top edge. */
+html:has(.site-header--gift) .site-header,
+html:has(.site-header--gift) .site-header__inner { background-color: var(--sh-denim-deep) !important; background-image: none !important; }
+html:has(.site-header--gift) .site-header .brand-cluster__logo { filter: invert(1); }
+html:has(.site-header--gift) .site-header::before { background: var(--sh-denim-deep) !important; }
+.sh-nav a { color: rgba(255, 255, 255, 0.72) !important; }
+.sh-nav a.active { color: #fff !important; }
+@media (hover: hover) { .sh-nav a:hover { color: #fff !important; } }
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .site-header .site-header__search {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  }
+  html:has(.site-header--gift) .site-header .site-header__search,
+  html:has(.site-header--gift) .site-header .site-header__search svg { color: rgba(255, 255, 255, 0.7) !important; }
+  html:has(.site-header--gift) .site-header .site-header__search input { color: #fff !important; }
+  html:has(.site-header--gift) .site-header .site-header__search input::placeholder { color: rgba(255, 255, 255, 0.55) !important; }
+  html:has(.site-header--gift) .site-header .site-header__search:focus-within { background-color: rgba(255, 255, 255, 0.14) !important; }
+  html:has(.site-header--gift) .site-header .cart-btn { background-color: var(--sh-gold) !important; color: #1a2433 !important; font-weight: 700; }
+  html:has(.site-header--gift) .site-header .cart-btn svg { stroke: #1a2433 !important; }
+  html:has(.site-header--gift) .cart-btn__dot { background: #fff !important; box-shadow: 0 0 0 2px var(--sh-gold) !important; }
+}
+@media (min-width: 1025px) and (hover: hover) {
+  html:has(.site-header--gift) .site-header .cart-btn:hover { background-color: #ecb840 !important; }
+}
+.sh-theme-btn { background: transparent; color: rgba(255, 255, 255, 0.8); border-left-color: rgba(255, 255, 255, 0.14); }
+/* Mobile / tablet header icons on the dark band. */
+@media (max-width: 1024px) {
+  html:has(.site-header--gift) .site-header :is(.site-header__search-btn, .hamburger-btn, .cart-btn, .site-header__icon-btn) { color: #fff !important; background: transparent !important; }
+  html:has(.site-header--gift) .site-header :is(.site-header__search-btn, .hamburger-btn, .cart-btn) svg { stroke: #fff !important; }
+}
+
+/* Search lives in the results bar on desktop; the header keeps logo, nav, cart. */
+.sh-results__search { display: none; }
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .site-header .site-header__search,
+  html:has(.site-header--gift) .site-header .site-header__search-btn { display: none !important; }
+  .sh-results__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(300px, 32%);
+    height: 38px;
+    padding: 0 12px;
+    margin-left: auto;
+    border: 1px solid var(--sh-line);
+    border-radius: 3px;
+    background: var(--sh-paper);
+    color: var(--sh-ink-2);
+  }
+  .sh-results__search:focus-within { border-color: var(--sh-denim); box-shadow: 0 0 0 3px rgba(38, 52, 71, 0.12); }
+  .sh-results__search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--sh-ink); font: inherit; font-size: 0.98rem; }
+  .sh-results__search input::-webkit-search-cancel-button { cursor: pointer; }
+  .sh-results__chips { margin-right: 0; }
+}
+
+/* Dark header: win over the template's desktop header rules. */
+html:has(.site-header--gift) body .site-header.site-header--gift,
+html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner {
+  background-color: var(--sh-denim-deep) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+@media (max-width: 1024px) {
+  html:has(.site-header--gift) body .site-header.site-header--gift :is(button, a) svg { color: #fff !important; stroke: #fff !important; }
+}
+/* Tablet / phone header is dark: flip the template's dark-text tokens to white
+   inside it (its icon rules use an id selector, so remap rather than override). */
+@media (max-width: 1024px) {
+  html:has(.site-header--gift) .site-header {
+    --fg-2b2f34: #ffffff;
+    --fg-0f1d27: #ffffff;
+    --fg-1a1a18: #ffffff;
+    --ce-gray-700: #ffffff;
+    --ce-gray-800: #ffffff;
+    --fg-000000-a045: rgba(255, 255, 255, 0.6);
+    --fg-000000-a04: rgba(255, 255, 255, 0.55);
+    --bg-000000-a005: rgba(255, 255, 255, 0.08);
+    --bg-000000-a01: rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* Results bar sticks under the header on desktop, alongside the sticky sidebar. */
+@media (min-width: 1025px) {
+  .sh-results {
+    position: sticky;
+    top: var(--sh-header-h, 72px);
+    z-index: 6;
+    box-shadow: 0 1px 0 var(--sh-line), 0 8px 16px -14px rgba(16, 24, 36, 0.35);
+  }
+}
+@media (min-width: 1000px) and (max-width: 1100px) { .sh-results { top: 64px; } }

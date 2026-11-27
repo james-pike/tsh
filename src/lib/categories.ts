@@ -5,9 +5,18 @@
 // ProductCatalog publishes the list to SecondaryBarContext; the menu reads that.
 
 // Category tabs, in sidebar order.
-export const GIFT_CATEGORIES = ["All", "Fleece", "Jackets", "Polos", "Bags"];
+export const GIFT_CATEGORIES = ["All", "Hi-Vis", "FR Clothing", "Jackets", "Fleece", "Shirts", "Polos", "Pants", "Coveralls", "Rainwear", "Footwear", "Gloves", "Headwear", "Bags"];
 
 export const CATEGORY_ICONS: Record<string, string> = {
+  "Hi-Vis": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 6v15h16V6l-5-3M9 3l3 4 3-4M12 7v14"/></svg>',
+  "FR Clothing": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5-1-7z"/></svg>',
+  "Shirts": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 3 6l2 2 1-1v14h12V7l1 1 2-2-3-3-3 2a3 3 0 0 1-6 0z"/></svg>',
+  "Pants": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1 18h-4l-1-9-1 9H5z"/></svg>',
+  "Coveralls": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 6 6v15h12V6l-2-3M8 3h8M12 3v18"/></svg>',
+  "Rainwear": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a7 7 0 0 1 14 0M7 16l-1 3M12 16l-1 3M17 16l-1 3"/></svg>',
+  "Footwear": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h4v8l9 3a3 3 0 0 1 2 3v1H4zM4 17h16"/></svg>',
+  "Gloves": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V5a1.5 1.5 0 0 1 3 0v6M10 11V4a1.5 1.5 0 0 1 3 0v7M13 11V5a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6H9a4 4 0 0 1-4-4v-2"/></svg>',
+  "Headwear": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13a9 9 0 0 1 18 0M2 13h20M9 13V8a3 3 0 0 1 6 0v5"/></svg>',
   "Bags": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 13H5L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
   "Fleece": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4 6 2 9.5 5 12v9h14v-9l3-2.5L20 6l-4.5-3"/><path d="M8.5 3a3.5 3.5 0 007 0"/><path d="M12 6.5V21"/></svg>',
   "All": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',

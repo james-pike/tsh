@@ -658,6 +658,556 @@ export const allProducts = [
     "portals": [
       "gift"
     ]
+  },
+  {
+    "sku": "SH-101",
+    "name": "Pioneer Class 2 Surveyor Vest",
+    "category": "Hi-Vis",
+    "sizes": "S - 4XL",
+    "badge": "",
+    "colors": [
+      "#cfe000",
+      "#f57c00"
+    ],
+    "price": 24.99,
+    "img": "/sh/ph/vest.svg",
+    "imgs": [
+      "/sh/ph/vest.svg"
+    ],
+    "material": "100% polyester mesh, 2\" silver reflective tape",
+    "details": "ANSI/ISEA 107 Class 2, 11 pockets incl. radio + tablet, Two-way front zip, Mic tabs",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-102",
+    "name": "Ergodyne Class 2 Mesh Vest",
+    "category": "Hi-Vis",
+    "sizes": "S - 5XL",
+    "badge": "",
+    "colors": [
+      "#cfe000",
+      "#f57c00"
+    ],
+    "price": 18.99,
+    "img": "/sh/ph/vest.svg",
+    "imgs": [
+      "/sh/ph/vest.svg"
+    ],
+    "material": "100% breathable polyester mesh",
+    "details": "ANSI Class 2, Hook-and-loop front, Lightweight for summer",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-103",
+    "name": "Pioneer Class 3 Bomber Jacket",
+    "category": "Hi-Vis",
+    "sizes": "S - 4XL",
+    "badge": "New",
+    "colors": [
+      "#cfe000",
+      "#f57c00"
+    ],
+    "price": 119,
+    "img": "/sh/ph/jacket.svg",
+    "imgs": [
+      "/sh/ph/jacket.svg"
+    ],
+    "material": "300D Oxford shell, quilted lining",
+    "details": "ANSI Class 3, Waterproof & windproof, Detachable hood, Reflective tape",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-104",
+    "name": "Ergodyne Hi-Vis Long-Sleeve Tee",
+    "category": "Hi-Vis",
+    "sizes": "S - 3XL",
+    "badge": "",
+    "colors": [
+      "#cfe000",
+      "#f57c00"
+    ],
+    "price": 29.99,
+    "img": "/sh/ph/shirt.svg",
+    "imgs": [
+      "/sh/ph/shirt.svg"
+    ],
+    "material": "Birdseye moisture-wicking polyester",
+    "details": "ANSI Class 2, Snag-resistant, UPF 50+",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-201",
+    "name": "Bulwark FR Henley — Navy",
+    "category": "FR Clothing",
+    "sizes": "S - 3XL",
+    "badge": "",
+    "colors": [
+      "#2c3e50",
+      "#6e6e6e"
+    ],
+    "price": 64,
+    "img": "/sh/ph/fr.svg",
+    "imgs": [
+      "/sh/ph/fr.svg"
+    ],
+    "material": "7 oz FR cotton blend",
+    "details": "NFPA 2112 / CAT 2, Arc rating 8.7 cal/cm², Three-button placket",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-202",
+    "name": "Bulwark FR Work Shirt",
+    "category": "FR Clothing",
+    "sizes": "S - 4XL",
+    "badge": "",
+    "colors": [
+      "#2c3e50",
+      "#b0a06f",
+      "#6e6e6e"
+    ],
+    "price": 58,
+    "img": "/sh/ph/fr.svg",
+    "imgs": [
+      "/sh/ph/fr.svg"
+    ],
+    "material": "7 oz FR cotton twill",
+    "details": "NFPA 2112 / CAT 2, Two chest pockets, Banded collar",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-203",
+    "name": "Bulwark FR Insulated Coverall",
+    "category": "FR Clothing",
+    "sizes": "S - 3XL",
+    "badge": "",
+    "colors": [
+      "#2c3e50"
+    ],
+    "price": 219,
+    "img": "/sh/ph/cover.svg",
+    "imgs": [
+      "/sh/ph/cover.svg"
+    ],
+    "material": "FR cotton shell, FR insulation",
+    "details": "NFPA 2112, Arc rating 24 cal/cm², Two-way leg zips",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-301",
+    "name": "Carhartt Duck Chore Coat",
+    "category": "Jackets",
+    "sizes": "S - 4XL",
+    "badge": "",
+    "colors": [
+      "#5d4037",
+      "#1a1a18",
+      "#2c3e50"
+    ],
+    "price": 129,
+    "img": "/sh/ph/jacket.svg",
+    "imgs": [
+      "/sh/ph/jacket.svg"
+    ],
+    "material": "12 oz ringspun cotton duck, blanket lining",
+    "details": "Triple-stitched seams, Corduroy collar, Multiple pockets",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-302",
+    "name": "Terra Insulated Bomber",
+    "category": "Jackets",
+    "sizes": "S - 3XL",
+    "badge": "",
+    "colors": [
+      "#1a1a18",
+      "#2c3e50"
+    ],
+    "price": 96,
+    "img": "/sh/ph/jacket.svg",
+    "imgs": [
+      "/sh/ph/jacket.svg"
+    ],
+    "material": "Poly shell, Arctic-weight insulation",
+    "details": "Rib-knit storm cuffs, Two-way zip, Fleece-lined collar",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-303",
+    "name": "Helly Hansen Hi-Vis Softshell Jacket",
+    "category": "Jackets",
+    "sizes": "S - 4XL",
+    "badge": "New",
+    "colors": [
+      "#cfe000",
+      "#1a1a18"
+    ],
+    "price": 149,
+    "img": "/sh/ph/jacket.svg",
+    "imgs": [
+      "/sh/ph/jacket.svg"
+    ],
+    "material": "3-layer bonded softshell",
+    "details": "ANSI Class 3, Water-resistant, Stretch panels",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-401",
+    "name": "Carhartt Ripstop Cargo Pant",
+    "category": "Pants",
+    "sizes": "30 - 44",
+    "badge": "",
+    "colors": [
+      "#b0a06f",
+      "#1a1a18",
+      "#2c3e50"
+    ],
+    "price": 72,
+    "img": "/sh/ph/pants.svg",
+    "imgs": [
+      "/sh/ph/pants.svg"
+    ],
+    "material": "Ripstop cotton-poly with stretch",
+    "details": "Reinforced knees, 10 pockets, Triple-stitched",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-402",
+    "name": "Carhartt Duck Work Pant",
+    "category": "Pants",
+    "sizes": "30 - 46",
+    "badge": "",
+    "colors": [
+      "#5d4037",
+      "#1a1a18"
+    ],
+    "price": 54,
+    "img": "/sh/ph/pants.svg",
+    "imgs": [
+      "/sh/ph/pants.svg"
+    ],
+    "material": "12 oz cotton duck",
+    "details": "Relaxed fit, Tool & hammer loops, Reinforced seat",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-403",
+    "name": "Bulwark FR Cargo Pant",
+    "category": "Pants",
+    "sizes": "30 - 44",
+    "badge": "",
+    "colors": [
+      "#2c3e50",
+      "#b0a06f"
+    ],
+    "price": 89,
+    "img": "/sh/ph/pants.svg",
+    "imgs": [
+      "/sh/ph/pants.svg"
+    ],
+    "material": "7 oz FR cotton",
+    "details": "NFPA 2112 / CAT 2, Cargo pockets, Arc rating 8.7 cal/cm²",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-501",
+    "name": "Pioneer Twill Work Shirt",
+    "category": "Shirts",
+    "sizes": "S - 4XL",
+    "badge": "",
+    "colors": [
+      "#6e6e6e",
+      "#2c3e50",
+      "#b0a06f"
+    ],
+    "price": 39,
+    "img": "/sh/ph/shirt.svg",
+    "imgs": [
+      "/sh/ph/shirt.svg"
+    ],
+    "material": "6.5 oz cotton-poly twill",
+    "details": "Two flap pockets, Wrinkle-resistant, Banded collar",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-502",
+    "name": "Carhartt Heavyweight Flannel Shirt",
+    "category": "Shirts",
+    "sizes": "S - 3XL",
+    "badge": "",
+    "colors": [
+      "#b23a2e",
+      "#2c3e50",
+      "#6e6e6e"
+    ],
+    "price": 49,
+    "img": "/sh/ph/shirt.svg",
+    "imgs": [
+      "/sh/ph/shirt.svg"
+    ],
+    "material": "9 oz brushed cotton flannel",
+    "details": "Relaxed fit, Double-layer yoke, Button cuffs",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-601",
+    "name": "Carhartt Insulated Bib Overall",
+    "category": "Coveralls",
+    "sizes": "S - 3XL",
+    "badge": "New",
+    "colors": [
+      "#5d4037",
+      "#1a1a18"
+    ],
+    "price": 148,
+    "img": "/sh/ph/cover.svg",
+    "imgs": [
+      "/sh/ph/cover.svg"
+    ],
+    "material": "12 oz duck, Arctic-weight quilt lining",
+    "details": "Full leg zips, Adjustable straps, Multiple pockets",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-602",
+    "name": "Terra Lined Work Coverall",
+    "category": "Coveralls",
+    "sizes": "S - 4XL",
+    "badge": "",
+    "colors": [
+      "#2c3e50",
+      "#6e6e6e"
+    ],
+    "price": 112,
+    "img": "/sh/ph/cover.svg",
+    "imgs": [
+      "/sh/ph/cover.svg"
+    ],
+    "material": "Poly-cotton shell, quilted lining",
+    "details": "Two-way brass zip, Action back, 6 pockets",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-701",
+    "name": "Helly Hansen Waterproof Rain Suit",
+    "category": "Rainwear",
+    "sizes": "S - 3XL",
+    "badge": "",
+    "colors": [
+      "#cfe000",
+      "#2c3e50"
+    ],
+    "price": 89,
+    "img": "/sh/ph/rain.svg",
+    "imgs": [
+      "/sh/ph/rain.svg"
+    ],
+    "material": "PU-coated polyester",
+    "details": "Jacket + bib set, Taped seams, Storm flap",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-702",
+    "name": "Pioneer PVC Rain Jacket",
+    "category": "Rainwear",
+    "sizes": "S - 5XL",
+    "badge": "",
+    "colors": [
+      "#cfe000",
+      "#f57c00"
+    ],
+    "price": 44,
+    "img": "/sh/ph/rain.svg",
+    "imgs": [
+      "/sh/ph/rain.svg"
+    ],
+    "material": "0.35mm PVC on polyester",
+    "details": "ANSI Class 3, Detachable hood, Welded seams",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-801",
+    "name": "Timberland Pro Steel-Toe Work Boot",
+    "category": "Footwear",
+    "sizes": "7 - 13",
+    "badge": "",
+    "colors": [
+      "#5d4037",
+      "#1a1a18"
+    ],
+    "price": 159,
+    "img": "/sh/ph/boot.svg",
+    "imgs": [
+      "/sh/ph/boot.svg"
+    ],
+    "material": "Full-grain leather, anti-fatigue sole",
+    "details": "CSA Grade 1 steel toe, Electrical hazard rated, Slip-resistant",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-802",
+    "name": "Keen Composite-Toe Hiker",
+    "category": "Footwear",
+    "sizes": "7 - 14",
+    "badge": "New",
+    "colors": [
+      "#5d4037",
+      "#6e6e6e"
+    ],
+    "price": 179,
+    "img": "/sh/ph/boot.svg",
+    "imgs": [
+      "/sh/ph/boot.svg"
+    ],
+    "material": "Leather + mesh, EVA midsole",
+    "details": "CSA composite toe, Metal-free, Waterproof membrane",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-803",
+    "name": "Terra Met-Guard Work Boot",
+    "category": "Footwear",
+    "sizes": "8 - 13",
+    "badge": "",
+    "colors": [
+      "#1a1a18"
+    ],
+    "price": 199,
+    "img": "/sh/ph/boot.svg",
+    "imgs": [
+      "/sh/ph/boot.svg"
+    ],
+    "material": "Oiled leather, external met-guard",
+    "details": "CSA Grade 1, Metatarsal protection, Puncture-resistant plate",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-901",
+    "name": "Ansell Cut-A4 Work Glove",
+    "category": "Gloves",
+    "sizes": "S - XL",
+    "badge": "",
+    "colors": [
+      "#6e6e6e",
+      "#1a1a18"
+    ],
+    "price": 9.99,
+    "img": "/sh/ph/glove.svg",
+    "imgs": [
+      "/sh/ph/glove.svg"
+    ],
+    "material": "13-gauge HPPE, nitrile palm",
+    "details": "ANSI A4 cut, Touchscreen fingertips, Breathable back",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-902",
+    "name": "Ergodyne Insulated Winter Glove",
+    "category": "Gloves",
+    "sizes": "M - 2XL",
+    "badge": "",
+    "colors": [
+      "#1a1a18",
+      "#f57c00"
+    ],
+    "price": 27.99,
+    "img": "/sh/ph/glove.svg",
+    "imgs": [
+      "/sh/ph/glove.svg"
+    ],
+    "material": "Thinsulate lining, waterproof shell",
+    "details": "-20°C rated, Reinforced palm, Knit cuff",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-1001",
+    "name": "MSA V-Gard Hard Hat",
+    "category": "Headwear",
+    "sizes": "One Size",
+    "badge": "",
+    "colors": [
+      "#ffffff",
+      "#cfe000",
+      "#f57c00"
+    ],
+    "price": 24.99,
+    "img": "/sh/ph/helmet.svg",
+    "imgs": [
+      "/sh/ph/helmet.svg"
+    ],
+    "material": "HDPE shell, 4-point suspension",
+    "details": "CSA Type 1 Class E, Ratchet adjustment, Slotted for accessories",
+    "portals": [
+      "gift"
+    ]
+  },
+  {
+    "sku": "SH-1002",
+    "name": "Bulwark FR Balaclava",
+    "category": "Headwear",
+    "sizes": "One Size",
+    "badge": "",
+    "colors": [
+      "#2c3e50",
+      "#1a1a18"
+    ],
+    "price": 19.99,
+    "img": "/sh/ph/helmet.svg",
+    "imgs": [
+      "/sh/ph/helmet.svg"
+    ],
+    "material": "FR modacrylic knit",
+    "details": "NFPA 2112, Full-face coverage, Hard-hat compatible",
+    "portals": [
+      "gift"
+    ]
   }
 ];
 
@@ -671,6 +1221,11 @@ export function badgeClass(badge: string) {
 }
 
 const colorNames: Record<string, Record<string, string>> = {
+  "#cfe000": { en: "Hi-Vis Yellow", fr: "Jaune haute visibilité" },
+  "#f57c00": { en: "Hi-Vis Orange", fr: "Orange haute visibilité" },
+  "#5d4037": { en: "Brown", fr: "Brun" },
+  "#b0a06f": { en: "Khaki", fr: "Kaki" },
+  "#b23a2e": { en: "Red", fr: "Rouge" },
   "#00703c": { en: "Green", fr: "Vert" },
   "#1a1a18": { en: "Black", fr: "Noir" },
   "#ffffff": { en: "White", fr: "Blanc" },

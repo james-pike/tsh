@@ -121,6 +121,11 @@ const translations = {
   "order.continue": { en: "Home", fr: "Accueil" },
 
   // Categories (used in apparel chips & product cards)
+  "cat.Hi-Vis": { en: "Hi-Vis", fr: "Haute visibilité" },
+  "cat.FR Clothing": { en: "FR Clothing", fr: "Vêtements ignifuges" },
+  "cat.Coveralls": { en: "Coveralls", fr: "Combinaisons" },
+  "cat.Rainwear": { en: "Rainwear", fr: "Vêtements de pluie" },
+  "cat.Gloves": { en: "Gloves", fr: "Gants" },
   "cat.Polos": { en: "Polos", fr: "Polos" },
   "cat.T-Shirts": { en: "T-Shirts", fr: "T-Shirts" },
   "cat.Hoodies": { en: "Hoodies", fr: "Kangourous" },
@@ -132,9 +137,9 @@ const translations = {
   "cat.JacketsHoodies": { en: "Jackets & Hoodies", fr: "Manteaux et capuchons" },
   "cat.Work Wear": { en: "Workwear", fr: "Travail" },
   "cat.Flame Resistant": { en: "Flame Resistant", fr: "Vêtements ignifuges" },
-  "cat.Shirts": { en: "T-Shirts", fr: "T-shirts" },
+  "cat.Shirts": { en: "Shirts", fr: "Chemises" },
   "cat.Sweaters": { en: "Sweaters", fr: "Chandails" },
-  "cat.Fleece": { en: "Fleeces", fr: "Molletons" },
+  "cat.Fleece": { en: "Fleece", fr: "Molletons" },
   "cat.Bags": { en: "Bags", fr: "Sacs" },
   "cat.Footwear": { en: "Safety Footwear", fr: "Chaussures de sécurité" },
   "cat.Headwear": { en: "Headwear", fr: "Couvre-chefs" },

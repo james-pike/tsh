@@ -20,6 +20,13 @@ export function expandSizes(sizes: string): string[] {
   const expandRange = (range: string): string[] => {
     const m = range.trim().match(/^(\w+)\s*-\s*(\w+)$/);
     if (!m) return [range.trim()];
+    // Numeric ranges: waists (30 - 44, every 2) and boot sizes (7 - 13).
+    if (/^\d+$/.test(m[1]) && /^\d+$/.test(m[2])) {
+      const a = Number(m[1]), b = Number(m[2]), step = a >= 28 ? 2 : 1;
+      const out: string[] = [];
+      for (let n = a; n <= b; n += step) out.push(String(n));
+      return out;
+    }
     const inReg = order.indexOf(m[1]) !== -1 && order.indexOf(m[2]) !== -1;
     const inTall = tallOrder.indexOf(m[1]) !== -1 && tallOrder.indexOf(m[2]) !== -1;
     const inShort = SHORT_ORDER.indexOf(m[1]) !== -1 && SHORT_ORDER.indexOf(m[2]) !== -1;

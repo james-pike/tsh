@@ -1170,8 +1170,8 @@ export default component$(() => {
           </div>
           <nav class="sh-footer__col" aria-label={locale.value === "fr" ? "Boutique" : "Shop"}>
             <h2 class="sh-footer__title">{locale.value === "fr" ? "Boutique" : "Shop"}</h2>
-            {["Fleece", "Jackets", "Polos", "Bags"].map((cat) => (
-              <Link key={cat} href={`/#${cat.toLowerCase()}`} onClick$={(e) => { if (loc.url.pathname === "/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: cat })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{categoryLabel(cat, locale.value)}</Link>
+            {["Hi-Vis", "FR Clothing", "Jackets", "Pants", "Footwear", "Gloves"].map((cat) => (
+              <Link key={cat} href={`/#${cat.toLowerCase().replace(/\s+/g, "-")}`} onClick$={(e) => { if (loc.url.pathname === "/") { e.preventDefault(); } window.dispatchEvent(new CustomEvent("select-category", { detail: cat })); const headerH = stickyTop(); const catalog = document.querySelector('.home-catalog'); if (catalog) { const top = catalog.getBoundingClientRect().top + window.scrollY - headerH + 2; window.scrollTo({ top, behavior: 'instant' }); } }}>{categoryLabel(cat, locale.value)}</Link>
             ))}
           </nav>
           <nav class="sh-footer__col" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>

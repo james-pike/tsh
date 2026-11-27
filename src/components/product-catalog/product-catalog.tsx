@@ -159,7 +159,7 @@ const HASH_TO_CAT: Record<string, string> = Object.fromEntries(
 const BRAND_LIST = [
   // Clothing brands first...
   "Puma", "Adidas", "Atlas", "Carhartt", "Coal Harbour", "Columbia", "Core365", "Flexfit", "FootJoy", "Gildan",
-  "Herschel", "Nike", "The North Face", "Travis Mathew", "Trimark", "Under Armour",
+  "Herschel", "Nike", "The North Face", "Pioneer", "Ergodyne", "Bulwark", "Terra", "Helly Hansen", "Timberland Pro", "Keen", "Ansell", "MSA", "Travis Mathew", "Trimark", "Under Armour",
   // ...then non-clothing brands (bags, golf, towels, tech, headwear).
   "Nexgen", "Nomad", "Srixon", "Titleist", "Tranzip", "Cap America",
   // Yeti (drinkware/coolers) and 2 Buds (earbuds) pinned last per request.
@@ -1122,6 +1122,42 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
                 </strong>
                 <span>{sorted.value.length} {locale.value === "fr" ? (sorted.value.length === 1 ? "article" : "articles") : (sorted.value.length === 1 ? "item" : "items")}</span>
               </p>
+              {(effFilters.value.genders.length > 0 || effFilters.value.brands.length > 0) && (
+                <ul class="sh-results__chips" aria-label={locale.value === "fr" ? "Filtres actifs" : "Active filters"}>
+                  {effFilters.value.genders.map((g) => (
+                    <li key={`g-${g}`}>
+                      <button type="button" class="sh-chip" aria-label={(locale.value === "fr" ? "Retirer le filtre " : "Remove filter ") + t(`fit.${g.toLowerCase()}` as any, locale.value)}
+                        onClick$={() => { const f = effFilters.value; filters.value = { ...f, genders: f.genders.filter((x) => x !== g) }; }}>
+                        {t(`fit.${g.toLowerCase()}` as any, locale.value)}<span aria-hidden="true">×</span>
+                      </button>
+                    </li>
+                  ))}
+                  {effFilters.value.brands.map((b) => (
+                    <li key={`b-${b}`}>
+                      <button type="button" class="sh-chip" aria-label={(locale.value === "fr" ? "Retirer le filtre " : "Remove filter ") + b}
+                        onClick$={() => { const f = effFilters.value; filters.value = { ...f, brands: f.brands.filter((x) => x !== b) }; }}>
+                        {b}<span aria-hidden="true">×</span>
+                      </button>
+                    </li>
+                  ))}
+                  <li>
+                    <button type="button" class="sh-chip sh-chip--clear" onClick$={() => { filters.value = { cat: activeCat.value, genders: [], sizes: [], brands: [] }; }}>
+                      {locale.value === "fr" ? "Tout effacer" : "Clear all"}
+                    </button>
+                  </li>
+                </ul>
+              )}
+              <label class="sh-results__search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                <input
+                  type="search"
+                  value={searchQuery.value}
+                  placeholder={locale.value === "fr" ? "Rechercher des produits" : "Search products"}
+                  aria-label={locale.value === "fr" ? "Rechercher des produits" : "Search products"}
+                  onInput$={(_, el) => { searchQuery.value = el.value; }}
+                  onKeyDown$={(e, el) => { if (e.key === "Escape") { searchQuery.value = ""; el.blur(); } }}
+                />
+              </label>
               <label class="sh-results__sort">
                 <span>{locale.value === "fr" ? "Trier par" : "Sort by"}</span>
                 <select
@@ -1135,6 +1171,22 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
                 </select>
               </label>
             </div>
+            {sorted.value.length === 0 && (
+              <div class="sh-empty">
+                <p class="sh-empty__title">{locale.value === "fr" ? "Aucun produit ne correspond." : "No products match."}</p>
+                <p class="sh-empty__text">
+                  {searchQuery.value
+                    ? (locale.value === "fr" ? "Essayez un autre mot, ou parcourez toutes les catégories." : "Try a different word, or browse all categories.")
+                    : (locale.value === "fr" ? "Retirez un filtre pour voir plus d’articles." : "Remove a filter to see more items.")}
+                </p>
+                <button type="button" class="sh-empty__btn" onClick$={() => {
+                  filters.value = { cat: activeCat.value, genders: [], sizes: [], brands: [] };
+                  if (searchQuery.value) { window.dispatchEvent(new CustomEvent("apparel-search-clear")); searchQuery.value = ""; activeCat.value = "All"; }
+                }}>
+                  {searchQuery.value ? (locale.value === "fr" ? "Voir tous les produits" : "Show all products") : t("filter.clear", locale.value)}
+                </button>
+              </div>
+            )}
             {sorted.value.map((item, i) => (
               <ProductCard key={item.sku} item={item} sku={item.sku} index={i} />
             ))}
