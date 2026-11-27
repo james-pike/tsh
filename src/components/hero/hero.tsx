@@ -1,5 +1,8 @@
 import { $, component$, useContext, useSignal, useStore, useTask$, useVisibleTask$ } from "@builder.io/qwik";
+import { Link } from "@builder.io/qwik-city";
 import { LocaleContext } from "../../i18n";
+import { stickyTop } from "../../routes/layout";
+import { catSlug } from "../../lib/categories";
 
 /**
  * Store-front hero: a port of the original Safety House landing carousel.
@@ -19,7 +22,10 @@ type Slide = {
   sub: L;
   brands: string[];
   badge: string;
-  search: L;
+  /** The slide's button: a collection to open, or a page to link to. */
+  cta: L;
+  cat?: string;
+  href?: string;
 };
 
 // Order: workwear → footwear → FR → embroidery (embroidery last).
@@ -34,7 +40,8 @@ const SLIDES: Slide[] = [
     },
     brands: ["carhartt", "dickies", "blaklader", "bigbill", "toughduck", "rasco", "redkap", "pioneer", "cx2", "viking"],
     badge: "8",
-    search: { en: "Search workwear, hi-vis, FR…", fr: "Rechercher vêtements de travail, haute visibilité, ignifuges…" },
+    cta: { en: "Shop workwear", fr: "Vêtements de travail" },
+    cat: "Workwear",
   },
   {
     img: "footwear",
@@ -46,7 +53,8 @@ const SLIDES: Slide[] = [
     },
     brands: ["timberland", "terra", "keen", "redwing", "blundstone", "baffin", "royer", "jbgoodhue", "canadawest", "irishsetter"],
     badge: "2",
-    search: { en: "Search work boots, steel toe, CSA…", fr: "Rechercher bottes de travail, embout d’acier, CSA…" },
+    cta: { en: "Shop footwear", fr: "Chaussures" },
+    cat: "Footwear",
   },
   {
     img: "fr",
@@ -58,7 +66,8 @@ const SLIDES: Slide[] = [
     },
     brands: ["rasco", "bigbill", "carhartt", "pioneer", "toughduck", "dickies", "blaklader", "redkap", "cx2", "viking"],
     badge: "3",
-    search: { en: "Search FR, arc-rated, coveralls…", fr: "Rechercher ignifuges, résistants aux arcs, combinaisons…" },
+    cta: { en: "Shop hi-vis & FR", fr: "Haute visibilité et ignifuge" },
+    cat: "Hi-Vis & FR",
   },
   {
     img: "embroidery",
@@ -70,7 +79,8 @@ const SLIDES: Slide[] = [
     },
     brands: ["carhartt", "dickies", "stormtech", "cx2", "pioneer", "bigbill", "blaklader", "redkap", "toughduck", "orangeriver"],
     badge: "9e",
-    search: { en: "Search embroidery, screen print, crew gear…", fr: "Rechercher broderie, sérigraphie, équipement d’équipe…" },
+    cta: { en: "About our embroidery", fr: "Notre broderie" },
+    href: "/about/",
   },
 ];
 
@@ -128,7 +138,6 @@ export const Hero = component$(() => {
   const bgSlide = useSignal(0);
   const brandSlide = useSignal(0);
   const visible = useSignal(true);
-  const searchOn = useSignal(false);
   const paused = useSignal(false);
   // Only the first slide's photo loads with the page; the rest once idle.
   const restReady = useSignal(false);
@@ -205,21 +214,18 @@ export const Hero = component$(() => {
           </h1>
           <p class="sh-xhero__sub" style={fade(150)}>{s.sub[lang]}</p>
         </div>
-        <form action="/" method="get" class="sh-xhero__search">
-          <div class="sh-xhero__field">
-            <input
-              type="search"
-              name="q"
-              aria-label={lang === "fr" ? "Rechercher des produits" : "Search products"}
-              onFocus$={() => (searchOn.value = true)}
-              onBlur$={(_, el) => (searchOn.value = el.value.length > 0)}
-            />
-            <span class="sh-xhero__hint" aria-hidden="true" style={{ ...fade(190), opacity: visible.value && !searchOn.value ? 1 : 0 }}>
-              {s.search[lang]}
-            </span>
-          </div>
-          <button type="submit" class="sh-xhero__btn">{lang === "fr" ? "Rechercher" : "Search"}</button>
-        </form>
+        <div class="sh-xhero__actions" style={fade(190)}>
+          {s.cat ? (
+            <a class="sh-xhero__cta" href={`/#${catSlug(s.cat)}`} onClick$={(e) => {
+              e.preventDefault();
+              window.dispatchEvent(new CustomEvent("select-category", { detail: s.cat }));
+              const catalog = document.querySelector(".home-catalog");
+              if (catalog) window.scrollTo({ top: catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2, behavior: "smooth" });
+            }}>{s.cta[lang]}</a>
+          ) : (
+            <Link class="sh-xhero__cta" href={s.href!}>{s.cta[lang]}</Link>
+          )}
+        </div>
       </div>
 
       {/* Slide index — TITLE — ◆ along the right margin. */}
