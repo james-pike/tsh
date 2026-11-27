@@ -19,6 +19,8 @@ type Slide = {
   img: string;
   alt: L;
   head: [L, L];
+  /** Small badge above the headline. */
+  eyebrow: L;
   sub: L;
   brands: string[];
   badge: string;
@@ -33,6 +35,7 @@ const SLIDES: Slide[] = [
   {
     img: "workwear",
     alt: { en: "Inside The Safety House storefront in Nepean, Ontario", fr: "L’intérieur du magasin The Safety House à Nepean (Ontario)" },
+    eyebrow: { en: "Canada’s Safety Experts", fr: "Les experts canadiens en sécurité" },
     head: [{ en: "Rugged Workwear", fr: "Vêtements de travail" }, { en: "For All Trades", fr: "Pour tous les métiers" }],
     sub: {
       en: "Rugged workwear, hi-vis and FR from the brands job sites trust — in stock and shipped same day across the Ottawa Valley.",
@@ -46,6 +49,7 @@ const SLIDES: Slide[] = [
   {
     img: "footwear",
     alt: { en: "A shelf of CSA-certified safety work boots", fr: "Une étagère de bottes de sécurité certifiées CSA" },
+    eyebrow: { en: "CSA-certified safety footwear", fr: "Chaussures de sécurité certifiées CSA" },
     head: [{ en: "Safety Footwear", fr: "Chaussures de sécurité" }, { en: "Built to Protect", fr: "Faites pour protéger" }],
     sub: {
       en: "CSA-certified safety footwear fit for the job — steel toe, composite and met-guard, from the brands crews rely on.",
@@ -59,6 +63,7 @@ const SLIDES: Slide[] = [
   {
     img: "fr",
     alt: { en: "Arc-rated flame-resistant workwear and welding leathers", fr: "Vêtements ignifuges résistants aux arcs et cuirs de soudage" },
+    eyebrow: { en: "CAT 2 arc-rated FR", fr: "Ignifuge CAT 2 résistant aux arcs" },
     head: [{ en: "Flame Resistant", fr: "Vêtements ignifuges" }, { en: "Built to Endure", fr: "Faits pour durer" }],
     sub: {
       en: "Arc-rated FR layers, coveralls and welding leathers — CAT 2 and up, from the brands that keep welding and utility crews protected.",
@@ -72,7 +77,8 @@ const SLIDES: Slide[] = [
   {
     img: "embroidery",
     alt: { en: "In-house commercial embroidery machine stitching a garment", fr: "Une machine à broder commerciale en action, sur place" },
-    head: [{ en: "Custom Decoration", fr: "Décoration sur mesure" }, { en: "Built for Crews", fr: "Pour les équipes" }],
+    eyebrow: { en: "In-house embroidery & screen print", fr: "Broderie et sérigraphie sur place" },
+    head: [{ en: "Custom Embroidery", fr: "Broderie sur mesure" }, { en: "Built for Crews", fr: "Pour les équipes" }],
     sub: {
       en: "Custom embroidery and screen print on any garment — left chest to full back. Most crew orders ship in five business days.",
       fr: "Broderie et sérigraphie sur mesure sur tout vêtement — de la poitrine au dos complet. La plupart des commandes d’équipe sont expédiées en cinq jours ouvrables.",
@@ -208,6 +214,7 @@ export const Hero = component$(() => {
 
       <div class="sh-xhero__content">
         <div class="sh-xhero__copy">
+          <p class="sh-xhero__badge" style={fade(20)}>{s.eyebrow[lang]}</p>
           <h1 class="sh-xhero__title">
             <span style={fade(60)}>{s.head[0][lang]}</span>
           </h1>
