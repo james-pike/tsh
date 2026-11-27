@@ -98,11 +98,11 @@ export function buildOrderEmailHtml(o: OrderEmailData): string {
 
   return `
     <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
-      <div style="background:#1f2a38;padding:18px 24px;border-bottom:3px solid #e0a526;border-radius:8px 8px 0 0">
+      <div style="background:#1f2a38;padding:18px 24px;border-bottom:3px solid #ebb82a;border-radius:8px 8px 0 0">
         ${o.logoUrl
           ? `<img src="${o.logoUrl}" width="220" height="27" alt="The Safety House" style="display:block;width:220px;height:auto;border:0" />`
           : `<h1 style="color:#fff;margin:0;font-size:20px">The Safety House</h1>`}
-        ${o.orderNumber ? `<p style="color:#e0a526;margin:10px 0 0;font-size:13px;letter-spacing:0.04em">Order #${esc(o.orderNumber)}</p>` : ""}
+        ${o.orderNumber ? `<p style="color:#ebb82a;margin:10px 0 0;font-size:13px;letter-spacing:0.04em">Order #${esc(o.orderNumber)}</p>` : ""}
       </div>
       <div style="padding:24px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 8px 8px">
         <p style="margin:0 0 16px;font-size:16px">Thank you for your order!</p>
