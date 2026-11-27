@@ -1565,3 +1565,9 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16), 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 @media (hover: hover) { .sh-xhero__cta:hover { background: #eab53a; } }
+/* Hero subtitles: two lines on desktop. */
+@media (min-width: 1024px) {
+  .sh-xhero__copy { max-width: none; }
+  .sh-xhero__sub { max-width: min(62rem, calc(100% - 300px)); font-size: clamp(1.25rem, 1.55vw, 1.7rem); }
+}
+@media (min-width: 1024px) and (max-width: 1099px) { .sh-xhero__sub { max-width: calc(100% - 150px); font-size: 1.12rem; } }
