@@ -1739,3 +1739,6 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   html:has(.site-header--gift) .product-modal__layout { padding-top: 0 !important; }
 }
 @media (min-width: 1025px) { html:has(.site-header--gift) .product-modal__details { padding-top: 6px !important; } }
+/* Checkout: optional gift card sits under the payment method. */
+html:has(.site-header--gift) .checkout-modal__gift--entry { margin-top: 18px; }
+html:has(.site-header--gift) .checkout-modal__gift--entry .checkout-modal__gift-row { max-width: 460px; }

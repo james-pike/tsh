@@ -446,32 +446,6 @@ export default component$(() => {
               </Collapsible.Root>
               <div class="checkout-modal__form">
                 <h3 class="checkout-modal__form-title">{t("cart.orderdetails", locale.value)}</h3>
-                {/* The gift card # comes first — applying it fills in the
-                    employee's name from the card. */}
-                <div class="checkout-modal__gift checkout-modal__gift--top">
-                  <div class="checkout-modal__gift-row">
-                    <div class={`checkout-modal__field ${giftError.value ? "checkout-modal__field--error" : ""}`}>
-                      <label>{t("pay.gift.label", locale.value)}</label>
-                      <input
-                        type="text"
-                        value={giftCode.value}
-                        placeholder={t("pay.gift.placeholder", locale.value)}
-                        onInput$={(_, el) => { giftCode.value = el.value; giftBalance.value = null; giftError.value = ""; }}
-                      />
-                    </div>
-                    <button type="button" class="btn checkout-modal__gift-apply" onClick$={checkGiftCard} disabled={giftChecking.value}>
-                      {giftChecking.value ? t("pay.gift.checking", locale.value) : t("pay.gift.apply", locale.value)}
-                    </button>
-                  </div>
-                  {/* Balance up top, in the right half beside the code row, once applied. */}
-                  {giftBalance.value != null && (
-                    <div class="checkout-modal__gift-bal">
-                      <span class="checkout-modal__gift-bal-amt">${giftBalance.value.toFixed(2)}</span>
-                      <span class="checkout-modal__gift-bal-label">{locale.value === "fr" ? "solde de la carte" : "card balance"}</span>
-                    </div>
-                  )}
-                  {giftError.value && <div class="checkout-modal__gift-msg checkout-modal__gift-msg--err">{giftError.value}</div>}
-                </div>
                 {/* Name: typed in, or filled from an applied gift card (read-only
                     then, since the order uses the card holder's name). */}
                 <div class="checkout-modal__row">
@@ -567,8 +541,33 @@ export default component$(() => {
                   ))}
                 </div>
 
-                {/* Gift card balance (the code itself is entered at the top of
-                    Order details). */}
+                {/* Optional gift card, under the payment method (most orders
+                    don't use one). Applying it fills the name from the card. */}
+                <div class="checkout-modal__gift checkout-modal__gift--entry">
+                  <div class="checkout-modal__gift-row">
+                    <div class={`checkout-modal__field ${giftError.value ? "checkout-modal__field--error" : ""}`}>
+                      <label>{t("pay.gift.label", locale.value)}</label>
+                      <input
+                        type="text"
+                        value={giftCode.value}
+                        placeholder={t("pay.gift.placeholder", locale.value)}
+                        onInput$={(_, el) => { giftCode.value = el.value; giftBalance.value = null; giftError.value = ""; }}
+                      />
+                    </div>
+                    <button type="button" class="btn checkout-modal__gift-apply" onClick$={checkGiftCard} disabled={giftChecking.value}>
+                      {giftChecking.value ? t("pay.gift.checking", locale.value) : t("pay.gift.apply", locale.value)}
+                    </button>
+                  </div>
+                  {/* Balance up top, in the right half beside the code row, once applied. */}
+                  {giftBalance.value != null && (
+                    <div class="checkout-modal__gift-bal">
+                      <span class="checkout-modal__gift-bal-amt">${giftBalance.value.toFixed(2)}</span>
+                      <span class="checkout-modal__gift-bal-label">{locale.value === "fr" ? "solde de la carte" : "card balance"}</span>
+                    </div>
+                  )}
+                  {giftError.value && <div class="checkout-modal__gift-msg checkout-modal__gift-msg--err">{giftError.value}</div>}
+                </div>
+                {/* Gift card balance, once applied. */}
                 {giftBalance.value != null && (
                   <div class="checkout-modal__gift">
                     {!giftError.value && (

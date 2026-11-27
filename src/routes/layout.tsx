@@ -98,6 +98,8 @@ export const checkGiftCardBalance = server$(async function (code: string) {
   const env = this.env;
   const tursoUrl = env.get("TURSO_URL") || env.get("VITE_TURSO_URL");
   const tursoToken = env.get("TURSO_AUTH_TOKEN") || env.get("VITE_TURSO_AUTH_TOKEN");
+  // Dev demo card works without a database (never in production builds).
+  if (isDemoGiftCode(code || "")) return { valid: true, balance: 250, firstName: "Jordan", lastName: "Sample" };
   if (!tursoUrl || !tursoToken) return { valid: false, balance: 0, error: "not_configured" as const };
   const db = createClient({ url: tursoUrl, authToken: tursoToken });
   const card = await getGiftCard(db, (code || "").slice(0, 64));
