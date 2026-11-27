@@ -1705,3 +1705,7 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner .cart-btn,
   html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner .cart-btn.cart-btn--active { padding: 0 10px !important; gap: 6px !important; }
 }
+/* Faster slide transitions. */
+.sh-xhero__bg { transition-duration: 380ms; }
+.sh-xlogo { transition-duration: 300ms, 300ms, 300ms; }
+.sh-xhero__seal img { animation-duration: 0.3s; }

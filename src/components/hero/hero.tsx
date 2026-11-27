@@ -104,7 +104,7 @@ const BRAND_NAMES: Record<string, string> = {
 };
 
 const SLOTS = 7;
-const INTERVAL = 7500;
+const INTERVAL = 9500;
 
 /** One brand slot: two stacked layers swap so the outgoing logo fades and
     scales out while the incoming one settles in; `delay` ripples the row. */
@@ -162,7 +162,7 @@ export const Hero = component$(() => {
     setTimeout(() => {
       active.value = i;
       visible.value = true;
-    }, 200);
+    }, 120);
   });
 
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -179,7 +179,7 @@ export const Hero = component$(() => {
 
   const fade = (delay: number) => ({
     opacity: visible.value ? 1 : 0,
-    transition: visible.value ? `opacity 360ms ease ${delay}ms` : "opacity 170ms ease",
+    transition: visible.value ? `opacity 240ms ease ${Math.round(delay * 0.6)}ms` : "opacity 110ms ease",
   });
   const s = SLIDES[active.value];
 
@@ -210,11 +210,11 @@ export const Hero = component$(() => {
       <div class="sh-xhero__tint" aria-hidden="true" />
       <div class="sh-xhero__wash-b" aria-hidden="true" />
       <div class="sh-xhero__wash-l" aria-hidden="true" />
-      <div class="sh-xhero__vignette" aria-hidden="true" style={{ opacity: visible.value ? 0.35 : 0.8, transition: visible.value ? "opacity 520ms ease" : "opacity 190ms ease" }} />
+      <div class="sh-xhero__vignette" aria-hidden="true" style={{ opacity: visible.value ? 0.35 : 0.8, transition: visible.value ? "opacity 320ms ease" : "opacity 120ms ease" }} />
       <div class="sh-xhero__grain" aria-hidden="true" />
 
       {/* Per-slide seal, top-right stamp. */}
-      <div class="sh-xhero__seal" style={{ opacity: visible.value ? 0.9 : 0, transition: visible.value ? "opacity 340ms ease 80ms" : "opacity 160ms ease" }}>
+      <div class="sh-xhero__seal" style={{ opacity: visible.value ? 0.9 : 0, transition: visible.value ? "opacity 240ms ease 50ms" : "opacity 110ms ease" }}>
         <img key={`seal-${active.value}`} src={`/sh/seals/${s.badge}.webp`} alt="" aria-hidden="true" width="260" height="260" />
       </div>
 
@@ -268,7 +268,7 @@ export const Hero = component$(() => {
       {/* Brand row — seven slots cross-dissolving on every slide change. */}
       <div class="sh-xhero__brands" onMouseEnter$={() => (paused.value = true)} onMouseLeave$={() => (paused.value = false)}>
         {Array.from({ length: SLOTS }).map((_, slot) => (
-          <CrossfadeLogo key={slot} brand={SLIDES[brandSlide.value].brands[slot]} delay={slot * 32} align={slot === 0 ? "start" : slot === SLOTS - 1 ? "end" : "center"} />
+          <CrossfadeLogo key={slot} brand={SLIDES[brandSlide.value].brands[slot]} delay={slot * 20} align={slot === 0 ? "start" : slot === SLOTS - 1 ? "end" : "center"} />
         ))}
       </div>
     </section>
