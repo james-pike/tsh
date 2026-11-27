@@ -23,7 +23,7 @@ const SLIDES: Slide[] = [
     img: "workwear",
     alt: { en: "Inside The Safety House store in Nepean", fr: "L’intérieur du magasin The Safety House à Nepean" },
     eyebrow: { en: "Nepean, Ontario", fr: "Nepean (Ontario)" },
-    title: { en: "Workwear for every trade", fr: "Des vêtements de travail pour chaque métier" },
+    title: { en: "Workwear", fr: "Vêtements de travail" },
     sub: {
       en: "Rugged workwear, hi-vis and FR from the brands job sites trust, in stock at our West Hunt Club store.",
       fr: "Vêtements robustes, haute visibilité et ignifuges des marques qui ont fait leurs preuves, en stock à notre magasin du chemin West Hunt Club.",
@@ -36,7 +36,7 @@ const SLIDES: Slide[] = [
     img: "footwear",
     alt: { en: "A wall of CSA-certified work boots", fr: "Un mur de bottes de travail certifiées CSA" },
     eyebrow: { en: "CSA-certified", fr: "Certifiées CSA" },
-    title: { en: "Safety footwear built to protect", fr: "Des chaussures de sécurité qui protègent" },
+    title: { en: "Safety footwear", fr: "Chaussures de sécurité" },
     sub: {
       en: "Steel toe, composite and met-guard boots from the brands crews rely on. Come in and try them on.",
       fr: "Embout d’acier, composite et protège-métatarse, des marques auxquelles les équipes se fient. Venez les essayer.",
@@ -48,8 +48,8 @@ const SLIDES: Slide[] = [
   {
     img: "embroidery",
     alt: { en: "An embroidery machine stitching a garment", fr: "Une machine à broder en action" },
-    eyebrow: { en: "In-house embroidery", fr: "Broderie sur place" },
-    title: { en: "Your logo, done right", fr: "Votre logo, bien fait" },
+    eyebrow: { en: "Done in-house", fr: "Faite sur place" },
+    title: { en: "Embroidery", fr: "Broderie" },
     sub: {
       en: "Embroidery and transfers on the gear you buy here, for companies, schools, teams and organisations.",
       fr: "Broderie et transferts sur les vêtements achetés ici, pour les entreprises, les écoles, les équipes et les organismes.",
@@ -62,7 +62,7 @@ const SLIDES: Slide[] = [
     img: "fr",
     alt: { en: "Arc-rated flame-resistant workwear", fr: "Vêtements ignifuges résistants aux arcs électriques" },
     eyebrow: { en: "Arc-rated FR", fr: "Ignifuge, résistant aux arcs" },
-    title: { en: "Flame resistant, built to endure", fr: "Ignifuges, faits pour durer" },
+    title: { en: "Flame resistant", fr: "Vêtements ignifuges" },
     sub: {
       en: "FR layers and coveralls for welding, utility and electrical crews.",
       fr: "Couches et combinaisons ignifuges pour les soudeurs et les équipes de services publics et d’électricité.",

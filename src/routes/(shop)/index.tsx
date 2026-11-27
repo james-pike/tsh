@@ -9,6 +9,12 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = {
+  // The first hero slide is the largest paint: fetch it early, at the size the
+  // viewport will use.
+  links: [
+    { rel: "preload", as: "image", href: "/sh/slide-workwear-1920.webp", media: "(min-width: 901px)", fetchpriority: "high" } as any,
+    { rel: "preload", as: "image", href: "/sh/slide-workwear-900.webp", media: "(max-width: 900px)", fetchpriority: "high" } as any,
+  ],
   title: "The Safety House — Workwear & Safety Footwear, Ottawa",
   meta: [
     { name: "description", content: "Workwear, CSA safety footwear and in-house embroidery from The Safety House in Ottawa." },
