@@ -17,7 +17,7 @@ import type { Locale } from "../i18n";
 import { allProducts, colorName, categoryLabel } from "./apparel/products";
 import { getGiftCard, giftContribution, deductGiftCard, isDemoGiftCode } from "../lib/giftcards";
 import { sortColorsWhiteLast } from "./apparel/utils";
-import { CATEGORY_ICONS } from "../lib/categories";
+import { CATEGORY_ICONS, CATEGORY_GROUPS, catSlug, groupOf } from "../lib/categories";
 import { inStore } from "../lib/lineup";
 import { sendConfirmationEmail } from "../lib/orders";
 import type { OrderEmailData, PaymentMethod } from "../lib/orders";
@@ -1061,9 +1061,10 @@ export default component$(() => {
                 // drawer section, so it's filtered out. Icons + labels come from
                 // the same shared source the tabs use (CATEGORY_ICONS /
                 // categoryLabel), so the two can never drift apart.
-                const NAV_CATS = barVisibleCategories.value
-                  .filter((cat) => cat !== "All")
-                  .map((cat) => ({ cat, icon: CATEGORY_ICONS[cat] || "", label: categoryLabel(cat, locale.value) }));
+                // The menu browses by group, like the sidebar: each group opens to
+                // "All <group>" plus its categories.
+                const NAV_CATS = CATEGORY_GROUPS
+                  .map((g) => ({ cat: g.key, icon: CATEGORY_ICONS[g.key] || "", label: categoryLabel(g.key, locale.value), cats: g.cats }));
                 const catMatches = (pCat: string, tabCat: string) =>
                   tabCat === "Footwear"
                     ? (pCat === "Safety Boots" || pCat === "Safety Shoes")
@@ -1081,13 +1082,10 @@ export default component$(() => {
                       ? "Footwear"
                       : pdpProduct.category)
                   : undefined;
-                const openCat = pdpTabCat && NAV_CATS.some((c) => c.cat === pdpTabCat) ? pdpTabCat : undefined;
+                const openCat = pdpTabCat ? groupOf(pdpTabCat)?.key : undefined;
                 return (
                   <Accordion.Root class="nav-drawer__accordion" collapsible value={openCat}>
                     {NAV_CATS.map((c) => {
-                      // Only the store's lineup — the same rule the catalog and
-                      // the product route use (lib/lineup.ts).
-                      const items = allProducts.filter((p) => catMatches(p.category, c.cat) && inStore(p as { portals?: string[] }));
                       return (
                         <Accordion.Item key={c.cat} value={c.cat} class="nav-drawer__cat">
                           <Accordion.Header as="h3">
@@ -1105,7 +1103,7 @@ export default component$(() => {
                                     e.stopPropagation();
                                     menuOpen.value = false;
                                     window.dispatchEvent(new CustomEvent("select-category", { detail: c.cat }));
-                                    await nav(`/#${c.cat.toLowerCase().replace(/\s+/g, "-")}`);
+                                    await nav(`/#${catSlug(c.cat)}`);
                                   }
                                 }}
                               >
@@ -1116,19 +1114,24 @@ export default component$(() => {
                             </Accordion.Trigger>
                           </Accordion.Header>
                           <Accordion.Content class="nav-drawer__cat-content">
-                            {items.length === 0 ? (
-                              <span class="nav-drawer__cat-empty">—</span>
-                            ) : items.map((p) => (
-                              <a key={p.sku} href={`/${p.sku}/`} class="nav-drawer__cat-item" onClick$={() => (menuOpen.value = false)}>
-                                <img src={p.img} alt="" width="24" height="24" class="nav-drawer__cat-item-img" loading="lazy" decoding="async" />
-                                <span class="nav-drawer__cat-item-name">{menuItemName(p.name, p.colors)}</span>
-                                {p.colors && p.colors.length > 0 && (
-                                  <span class="nav-drawer__cat-item-swatches" aria-hidden="true">
-                                    {sortColorsWhiteLast(p.colors).slice(0, 5).map((c) => (
-                                      <span key={c} class="nav-drawer__cat-item-swatch" style={{ background: c }} />
-                                    ))}
-                                  </span>
-                                )}
+                            {[c.cat, ...(c.cats.length > 1 ? c.cats : [])].map((x) => (
+                              <a
+                                key={x}
+                                href={`/#${catSlug(x)}`}
+                                class="nav-drawer__cat-item sh-drawer-sub"
+                                onClick$={(e) => {
+                                  if (loc.url.pathname === "/") e.preventDefault();
+                                  menuOpen.value = false;
+                                  window.dispatchEvent(new CustomEvent("select-category", { detail: x }));
+                                  requestAnimationFrame(() => requestAnimationFrame(() => {
+                                    const catalog = document.querySelector(".home-catalog");
+                                    if (catalog) window.scrollTo({ top: catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2, behavior: "instant" });
+                                  }));
+                                }}
+                              >
+                                <span class="nav-drawer__cat-item-name">
+                                  {x === c.cat ? (locale.value === "fr" ? `Tout — ${c.label}` : `All ${c.label}`) : categoryLabel(x, locale.value)}
+                                </span>
                               </a>
                             ))}
                           </Accordion.Content>

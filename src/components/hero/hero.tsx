@@ -1,71 +1,198 @@
-import { component$, useContext } from "@builder.io/qwik";
+import { $, component$, useContext, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import { Link } from "@builder.io/qwik-city";
 import { LocaleContext } from "../../i18n";
 import { stickyTop } from "../../routes/layout";
+import { catSlug } from "../../lib/categories";
+
+type L = { en: string; fr: string };
+type Slide = {
+  img: string;
+  alt: L;
+  eyebrow: L;
+  title: L;
+  sub: L;
+  cta: L;
+  /** A category/group to open, or a page to link to. */
+  cat?: string;
+  href?: string;
+  brands: string[];
+};
+
+const SLIDES: Slide[] = [
+  {
+    img: "workwear",
+    alt: { en: "Inside The Safety House store in Nepean", fr: "L’intérieur du magasin The Safety House à Nepean" },
+    eyebrow: { en: "Nepean, Ontario", fr: "Nepean (Ontario)" },
+    title: { en: "Workwear for every trade", fr: "Des vêtements de travail pour chaque métier" },
+    sub: {
+      en: "Rugged workwear, hi-vis and FR from the brands job sites trust, in stock at our West Hunt Club store.",
+      fr: "Vêtements robustes, haute visibilité et ignifuges des marques qui ont fait leurs preuves, en stock à notre magasin du chemin West Hunt Club.",
+    },
+    cta: { en: "Shop workwear", fr: "Vêtements de travail" },
+    cat: "Workwear",
+    brands: ["carhartt", "dickies", "blaklader", "bigbill", "toughduck", "pioneer"],
+  },
+  {
+    img: "footwear",
+    alt: { en: "A wall of CSA-certified work boots", fr: "Un mur de bottes de travail certifiées CSA" },
+    eyebrow: { en: "CSA-certified", fr: "Certifiées CSA" },
+    title: { en: "Safety footwear built to protect", fr: "Des chaussures de sécurité qui protègent" },
+    sub: {
+      en: "Steel toe, composite and met-guard boots from the brands crews rely on. Come in and try them on.",
+      fr: "Embout d’acier, composite et protège-métatarse, des marques auxquelles les équipes se fient. Venez les essayer.",
+    },
+    cta: { en: "Shop footwear", fr: "Chaussures" },
+    cat: "Footwear",
+    brands: ["timberland", "terra", "keen", "redwing", "blundstone", "baffin"],
+  },
+  {
+    img: "embroidery",
+    alt: { en: "An embroidery machine stitching a garment", fr: "Une machine à broder en action" },
+    eyebrow: { en: "In-house embroidery", fr: "Broderie sur place" },
+    title: { en: "Your logo, done right", fr: "Votre logo, bien fait" },
+    sub: {
+      en: "Embroidery and transfers on the gear you buy here, for companies, schools, teams and organisations.",
+      fr: "Broderie et transferts sur les vêtements achetés ici, pour les entreprises, les écoles, les équipes et les organismes.",
+    },
+    cta: { en: "About our embroidery", fr: "Notre broderie" },
+    href: "/about/",
+    brands: ["stormtech", "cx2", "carhartt", "redkap", "dickies", "pioneer"],
+  },
+  {
+    img: "fr",
+    alt: { en: "Arc-rated flame-resistant workwear", fr: "Vêtements ignifuges résistants aux arcs électriques" },
+    eyebrow: { en: "Arc-rated FR", fr: "Ignifuge, résistant aux arcs" },
+    title: { en: "Flame resistant, built to endure", fr: "Ignifuges, faits pour durer" },
+    sub: {
+      en: "FR layers and coveralls for welding, utility and electrical crews.",
+      fr: "Couches et combinaisons ignifuges pour les soudeurs et les équipes de services publics et d’électricité.",
+    },
+    cta: { en: "Shop hi-vis & FR", fr: "Haute visibilité et ignifuge" },
+    cat: "Hi-Vis & FR",
+    brands: ["rasco", "bigbill", "oberon", "carhartt", "viking", "pioneer"],
+  },
+];
+
+const TILES: { img: string; title: L; sub: L; cat?: string; href?: string }[] = [
+  { img: "/sh/boots-1100.webp", title: { en: "CSA safety footwear", fr: "Chaussures de sécurité CSA" }, sub: { en: "Try them on in store", fr: "Essayez-les en magasin" }, cat: "Footwear" },
+  { img: "/sh/slide-fr-900.webp", title: { en: "Hi-vis & FR", fr: "Haute visibilité et ignifuge" }, sub: { en: "Be seen, stay protected", fr: "Visible et protégé" }, cat: "Hi-Vis & FR" },
+  { img: "/sh/embroidery-1100.webp", title: { en: "In-house embroidery", fr: "Broderie sur place" }, sub: { en: "Your logo, on your gear", fr: "Votre logo, sur vos vêtements" }, href: "/about/" },
+  { img: "/sh/store-3-1100.webp", title: { en: "Gift cards", fr: "Cartes-cadeaux" }, sub: { en: "Check a balance", fr: "Vérifier un solde" }, href: "/gift-cards/" },
+];
+
+const INTERVAL = 7000;
+// Logos drawn in white/light artwork sit on a dark chip instead of a paper one.
+const LIGHT_LOGOS = new Set(["carhartt", "stormtech", "cx2"]);
 
 /**
- * Store front: the first thing on the home page, above the catalog. A denim
- * panel (gold topstitch) with the store's line and two actions, beside a photo
- * of the shop floor; a short strip of what the store does underneath.
- * "Shop the store" scrolls to the catalog with the same offset logic the
- * category links use, so the sticky header never covers the first row.
+ * Store-front hero: a tall photo carousel (workwear, footwear, embroidery, FR)
+ * that cross-fades every 7s (paused on hover/focus, when the tab is hidden, and
+ * for reduced-motion users), then four photo tiles linking into the store.
  */
 export const Hero = component$(() => {
   const locale = useContext(LocaleContext);
-  const fr = locale.value === "fr";
+  const lang = locale.value === "fr" ? "fr" : "en";
+  const active = useSignal(0);
+  const paused = useSignal(false);
+
+  const openCat = $((cat: string) => {
+    window.dispatchEvent(new CustomEvent("select-category", { detail: cat }));
+    const catalog = document.querySelector(".home-catalog");
+    if (catalog) window.scrollTo({ top: catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2, behavior: "smooth" });
+  });
+
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ track, cleanup }) => {
+    track(() => paused.value);
+    track(() => active.value);
+    if (paused.value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setTimeout(() => {
+      if (!document.hidden) active.value = (active.value + 1) % SLIDES.length;
+    }, INTERVAL);
+    cleanup(() => clearTimeout(id));
+  });
+
+  const s = SLIDES[active.value];
   return (
-    <section class="sh-hero" aria-labelledby="sh-hero-title">
-      <div class="sh-hero__panel">
+    <section class="sh-hero" aria-roledescription="carousel" aria-label={lang === "fr" ? "À la une" : "Featured"}>
+      <div
+        class="sh-hero__stage"
+        onMouseEnter$={() => (paused.value = true)}
+        onMouseLeave$={() => (paused.value = false)}
+        onFocusIn$={() => (paused.value = true)}
+        onFocusOut$={() => (paused.value = false)}
+      >
+        {SLIDES.map((sl, i) => (
+          <picture key={sl.img} class={`sh-hero__slide ${i === active.value ? "is-active" : ""}`}>
+            <source media="(max-width: 900px)" srcset={`/sh/slide-${sl.img}-900.webp`} />
+            <img
+              src={`/sh/slide-${sl.img}-1920.webp`}
+              alt={i === active.value ? sl.alt[lang] : ""}
+              width="1920"
+              height="960"
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "auto"}
+              decoding="async"
+            />
+          </picture>
+        ))}
+        <div class="sh-hero__shade" aria-hidden="true" />
         <img class="sh-hero__mark" src="/sh/stubbornly-different.png" alt="" width="2400" height="3000" aria-hidden="true" />
-        <p class="sh-hero__place">Ottawa, Ontario</p>
-        <h1 id="sh-hero-title" class="sh-hero__title">
-          {fr ? "Vêtements de travail et chaussures de sécurité" : "Workwear and safety footwear"}
-        </h1>
-        <p class="sh-hero__lede">
-          {fr
-            ? "Des marques de confiance, des bottes certifiées CSA et la broderie faite sur place, sous le même toit."
-            : "Trusted brands, CSA-certified boots and embroidery done in-house, all under one roof."}
-        </p>
-        <div class="sh-hero__actions">
-          <a
-            class="sh-hero__cta"
-            href="/#catalog"
-            onClick$={(e) => {
-              e.preventDefault();
-              const catalog = document.querySelector(".home-catalog");
-              if (catalog) window.scrollTo({ top: catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2, behavior: "smooth" });
-            }}
-          >
-            {fr ? "Magasiner" : "Shop the store"}
-          </a>
-          <a class="sh-hero__phone" href="tel:+16132246804">613-224-6804</a>
+
+        <div class="sh-hero__content" key={active.value}>
+          <p class="sh-hero__place">{s.eyebrow[lang]}</p>
+          <h1 class="sh-hero__title">{s.title[lang]}</h1>
+          <p class="sh-hero__lede">{s.sub[lang]}</p>
+          <div class="sh-hero__actions">
+            {s.cat ? (
+              <a class="sh-hero__cta" href={`/#${catSlug(s.cat)}`} onClick$={(e) => { e.preventDefault(); openCat(s.cat!); }}>
+                {s.cta[lang]}
+              </a>
+            ) : (
+              <Link class="sh-hero__cta" href={s.href!}>{s.cta[lang]}</Link>
+            )}
+            <a class="sh-hero__phone" href="tel:+16132246804">613-224-6804</a>
+          </div>
+        </div>
+
+        <div class="sh-hero__foot">
+          <ul class="sh-hero__brands" aria-label={lang === "fr" ? "Marques offertes" : "Brands we carry"}>
+            {s.brands.map((b) => (
+              <li key={`${active.value}-${b}`} class={LIGHT_LOGOS.has(b) ? "is-light" : ""}><img src={`/sh/brands/${b}.webp`} alt={b} height="40" loading="lazy" decoding="async" /></li>
+            ))}
+          </ul>
+          <div class="sh-hero__dots" role="tablist" aria-label={lang === "fr" ? "Diapositives" : "Slides"}>
+            {SLIDES.map((sl, i) => (
+              <button
+                key={sl.img}
+                type="button"
+                role="tab"
+                aria-selected={i === active.value}
+                aria-label={sl.title[lang]}
+                class={`sh-hero__dot ${i === active.value ? "is-active" : ""} ${paused.value ? "is-paused" : ""}`}
+                onClick$={() => (active.value = i)}
+              />
+            ))}
+          </div>
         </div>
       </div>
-      <picture class="sh-hero__photo">
-        <source media="(max-width: 900px)" srcset="/sh/store-900.webp" />
-        <img src="/sh/store-1600.webp" alt={fr ? "L’intérieur du magasin The Safety House" : "Inside The Safety House store"} width="1600" height="800" fetchPriority="high" decoding="async" />
-      </picture>
+
       <ul class="sh-hero__strip">
-        <li>
-          <svg class="sh-hero__icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h4v8l9 3a3 3 0 0 1 2 3v1H4zM4 17h16" /></svg><div>
-          <strong>{fr ? "Chaussures de sécurité CSA" : "CSA safety footwear"}</strong>
-          <span>{fr ? "Essayez-les en magasin" : "Try them on in store"}</span>
-          </div>
-        </li>
-        <li>
-          <svg class="sh-hero__icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" /></svg><div>
-          <strong>{fr ? "Broderie sur place" : "In-house embroidery"}</strong>
-          <span>{fr ? "Votre logo, sur vos vêtements" : "Your logo, on your gear"}</span>
-          </div>
-        </li>
-        <li>
-          <Link href="/gift-cards/" class="sh-hero__strip-link">
-          <svg class="sh-hero__icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></svg><div>
-          <strong>{fr ? "Cartes-cadeaux" : "Gift cards"}</strong>
-          <span>{fr ? "Vérifier un solde" : "Check a balance"}</span>
-          </div>
-          </Link>
-        </li>
+        {TILES.map((tile) => (
+          <li key={tile.img}>
+            {tile.cat ? (
+              <a class="sh-tile" href={`/#${catSlug(tile.cat)}`} onClick$={(e) => { e.preventDefault(); openCat(tile.cat!); }}>
+                <img class="sh-tile__img" src={tile.img} alt="" width="1100" height="550" loading="lazy" decoding="async" />
+                <span class="sh-tile__text"><strong>{tile.title[lang]}</strong><span>{tile.sub[lang]}</span></span>
+              </a>
+            ) : (
+              <Link class="sh-tile" href={tile.href!}>
+                <img class="sh-tile__img" src={tile.img} alt="" width="1100" height="550" loading="lazy" decoding="async" />
+                <span class="sh-tile__text"><strong>{tile.title[lang]}</strong><span>{tile.sub[lang]}</span></span>
+              </Link>
+            )}
+          </li>
+        ))}
       </ul>
     </section>
   );
