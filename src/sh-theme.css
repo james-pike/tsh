@@ -869,7 +869,7 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
 .sh-hero { max-width: var(--site-max, 100%); margin: 0 auto; background: var(--sh-paper); }
 .sh-hero__stage {
   position: relative;
-  height: clamp(520px, 78vh, 760px);
+  height: clamp(440px, 62vh, 600px);
   overflow: hidden;
   color: #fff;
   background: var(--sh-denim-deep);
@@ -898,7 +898,7 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
   max-width: min(620px, 52%);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   animation: sh-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @keyframes sh-rise { from { opacity: 0; transform: translateY(calc(-58% + 14px)); } to { opacity: 1; transform: translateY(-58%); } }
@@ -907,7 +907,7 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
   margin: 0;
   font-family: var(--sh-stencil);
   font-weight: 400;
-  font-size: clamp(2.6rem, 4.6vw, 4.6rem);
+  font-size: clamp(2.4rem, 4.2vw, 4.2rem);
   line-height: 1;
   letter-spacing: 0.01em;
   color: #fff;
@@ -937,7 +937,7 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
   position: absolute;
   left: clamp(32px, 6vw, 96px);
   right: clamp(32px, 4vw, 56px);
-  bottom: 34px;
+  bottom: 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -970,17 +970,17 @@ html:has(.site-header--gift) .sh-catgroup__item .home-catalog__catnav-label { fl
 
 @media (max-width: 1100px) { .sh-hero__brands li:nth-child(n + 5) { display: none; } }
 @media (max-width: 900px) {
-  .sh-hero__stage { height: 560px; }
+  .sh-hero__stage { height: 480px; }
   .sh-hero__stage::after { inset: 8px; }
   .sh-hero__shade {
     background: linear-gradient(0deg, rgba(17, 24, 34, 0.94) 0%, rgba(17, 24, 34, 0.78) 48%, rgba(17, 24, 34, 0.2) 100%);
   }
-  .sh-hero__content { left: 24px; right: 24px; top: auto; bottom: 84px; transform: none; max-width: none; gap: 12px; animation-name: sh-fade; }
+  .sh-hero__content { left: 24px; right: 24px; top: auto; bottom: 70px; transform: none; max-width: none; gap: 12px; animation-name: sh-fade; }
   .sh-hero__title { font-size: clamp(2rem, 8.4vw, 2.8rem); }
   .sh-hero__lede { font-size: 1rem; }
   .sh-hero__cta { height: 46px; padding: 0 22px; }
   .sh-hero__mark { width: 60px; right: 22px; top: 22px; }
-  .sh-hero__foot { left: 24px; right: 24px; bottom: 28px; }
+  .sh-hero__foot { left: 24px; right: 24px; bottom: 26px; }
   .sh-hero__brands { display: none; }
   .sh-hero__strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sh-tile { height: 120px; }
