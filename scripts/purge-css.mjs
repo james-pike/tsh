@@ -33,11 +33,21 @@ ast.walkRules((rule) => {
   for (const sel of rule.selectors) {
     let alive = true;
     try {
-      selectorParser((s) => {
-        s.walk((n) => {
-          if ((n.type === "class" || n.type === "id") && !isUsed(n.value)) { alive = false; if (report) dead.set(n.value, (dead.get(n.value) || 0) + 1); }
+      // A compound is dead if any plain class/id in it is unused. Pseudo args:
+      //  :not(x)              -> never kills (an unmatchable x makes :not true)
+      //  :has/:is/:where(a,b) -> kills only if EVERY alternative is dead
+      const deadSel = (container) => {
+        let d = false;
+        container.each((n) => {
+          if ((n.type === "class" || n.type === "id") && !isUsed(n.value)) { d = true; if (report) dead.set(n.value, (dead.get(n.value) || 0) + 1); }
+          else if (n.type === "pseudo" && n.nodes && n.nodes.length) {
+            const name = n.value.toLowerCase();
+            if (/^:(has|is|where|matches|-webkit-any|-moz-any)$/.test(name)) { if (n.nodes.every((alt) => deadSel(alt))) d = true; }
+          }
         });
-      }).processSync(sel);
+        return d;
+      };
+      selectorParser((root) => { root.each((selNode) => { if (deadSel(selNode)) alive = false; }); }).processSync(sel);
     } catch { /* unparsable: keep */ }
     if (alive) keep.push(sel); else removedSel++;
   }
