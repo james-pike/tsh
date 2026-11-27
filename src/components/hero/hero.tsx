@@ -30,7 +30,7 @@ const SLIDES: Slide[] = [
     },
     cta: { en: "Shop workwear", fr: "Vêtements de travail" },
     cat: "Workwear",
-    brands: ["carhartt", "dickies", "blaklader", "bigbill", "toughduck", "pioneer"],
+    brands: ["carhartt", "dickies", "blaklader", "bigbill", "toughduck", "redkap", "pioneer"],
   },
   {
     img: "footwear",
@@ -43,7 +43,7 @@ const SLIDES: Slide[] = [
     },
     cta: { en: "Shop footwear", fr: "Chaussures" },
     cat: "Footwear",
-    brands: ["timberland", "terra", "keen", "redwing", "blundstone", "baffin"],
+    brands: ["timberland", "terra", "keen", "redwing", "blundstone", "baffin", "royer"],
   },
   {
     img: "embroidery",
@@ -56,7 +56,7 @@ const SLIDES: Slide[] = [
     },
     cta: { en: "About our embroidery", fr: "Notre broderie" },
     href: "/about/",
-    brands: ["stormtech", "cx2", "carhartt", "redkap", "dickies", "pioneer"],
+    brands: ["stormtech", "cx2", "carhartt", "redkap", "dickies", "toughduck", "pioneer"],
   },
   {
     img: "fr",
@@ -69,7 +69,7 @@ const SLIDES: Slide[] = [
     },
     cta: { en: "Shop hi-vis & FR", fr: "Haute visibilité et ignifuge" },
     cat: "Hi-Vis & FR",
-    brands: ["rasco", "bigbill", "oberon", "carhartt", "viking", "pioneer"],
+    brands: ["rasco", "bigbill", "oberon", "carhartt", "viking", "redkap", "pioneer"],
   },
 ];
 
