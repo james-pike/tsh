@@ -813,7 +813,7 @@ export default component$(() => {
       <div class="mobile-coming-soon" role="dialog" aria-label="Under maintenance">
         <div class="mobile-coming-soon__inner">
           <div class="mobile-coming-soon__brand brand-cluster">
-            <img class="brand-cluster__logo" src="/sh/logo.png" alt="The Safety House" width="2471" height="300" />
+            <img class="brand-cluster__logo" src="/sh/logo-600.webp" alt="The Safety House" width="600" height="73" />
           </div>
           <h1 class="mobile-coming-soon__title">Mobile &amp; Tablet<br />Coming Soon</h1>
         </div>
@@ -835,7 +835,7 @@ export default component$(() => {
               }
             }}
           >
-            <img class="brand-cluster__logo" src="/sh/logo.png" alt="The Safety House" width="2471" height="300" />
+            <img class="brand-cluster__logo" src="/sh/logo-600.webp" alt="The Safety House" width="600" height="73" />
           </Link>
           <nav class="sh-nav" aria-label={locale.value === "fr" ? "Le magasin" : "The store"}>
             {SITE_PAGES.map((pg) => (
@@ -1153,7 +1153,7 @@ export default component$(() => {
       <footer class="sh-footer">
         <div class="sh-footer__inner">
           <div class="sh-footer__brand">
-            <img class="sh-footer__logo" src="/sh/logo.png" alt="The Safety House" width="2471" height="300" loading="lazy" />
+            <img class="sh-footer__logo" src="/sh/logo-600.webp" alt="The Safety House" width="600" height="73" loading="lazy" />
             <p class="sh-footer__blurb">{locale.value === "fr"
               ? "Vêtements de travail, chaussures de sécurité CSA et broderie sur place, à Ottawa."
               : "Workwear, CSA safety footwear and in-house embroidery, in Ottawa."}</p>
@@ -1188,7 +1188,7 @@ export default component$(() => {
             <Link href="/contact/">{locale.value === "fr" ? "Heures d’ouverture" : "Store hours"}</Link>
 
           </div>
-          <img class="sh-footer__mule" src="/sh/stubbornly-different.png" alt="Stubbornly Different" width="2400" height="3000" loading="lazy" />
+          <img class="sh-footer__mule" src="/sh/stubbornly-different-320.webp" alt="Stubbornly Different" width="320" height="400" loading="lazy" />
         </div>
         <div class="sh-footer__base">
           <span>© {new Date().getFullYear()} The Safety House</span>

@@ -96,6 +96,15 @@ export const Hero = component$(() => {
   const lang = locale.value === "fr" ? "fr" : "en";
   const active = useSignal(0);
   const paused = useSignal(false);
+  // Only the first slide's photo loads with the page; the rest are fetched once
+  // the page is idle, ahead of their turn.
+  const restReady = useSignal(false);
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(() => {
+    const go = () => (restReady.value = true);
+    if ("requestIdleCallback" in window) (window as any).requestIdleCallback(go, { timeout: 2500 });
+    else setTimeout(go, 1200);
+  });
 
   const openCat = $((cat: string) => {
     window.dispatchEvent(new CustomEvent("select-category", { detail: cat }));
@@ -136,9 +145,9 @@ export const Hero = component$(() => {
       >
         {SLIDES.map((sl, i) => (
           <picture key={sl.img} class={`sh-hero__slide ${i === active.value ? "is-active" : ""}`}>
-            <source media="(max-width: 900px)" srcset={`/sh/slide-${sl.img}-900.webp`} />
+            {(i === 0 || restReady.value || i === active.value) && <source media="(max-width: 900px)" srcset={`/sh/slide-${sl.img}-900.webp`} />}
             <img
-              src={`/sh/slide-${sl.img}-1920.webp`}
+              src={i === 0 || restReady.value || i === active.value ? `/sh/slide-${sl.img}-1920.webp` : undefined}
               alt={i === active.value ? sl.alt[lang] : ""}
               width="1920"
               height="960"

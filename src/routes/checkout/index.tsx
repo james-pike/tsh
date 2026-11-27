@@ -368,7 +368,7 @@ export default component$(() => {
       <div class="drawer cart-drawer">
         <div class="cart-drawer__site-header">
           <Link href="/" class="site-header__logo">
-            <img src="/sh/logo.png" alt="The Safety House" class="brand-cluster__logo" width="2471" height="300" loading="eager" decoding="sync" />
+            <img src="/sh/logo-600.webp" alt="The Safety House" class="brand-cluster__logo" width="600" height="73" loading="eager" decoding="sync" />
           </Link>
           <nav class="site-header__nav">
             <button class="cart-btn" onClick$={() => {  nav("/"); }}>

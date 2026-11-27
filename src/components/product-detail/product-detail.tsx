@@ -708,7 +708,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             )}
           </div>
           <div class="product-modal__details">
-            <h2 class="product-modal__name">{p.name}</h2>
+            <h1 class="product-modal__name">{p.name}</h1>
             {(() => {
               // Tall fit costs more on some SKUs. The fit is either a Regular/Tall
               // variant toggle (getVariantMap) or a tall-suffixed size token.
@@ -884,7 +884,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
         const headingSuffix = useCat ? catLabel : t("nav.milestone", locale.value);
         return (
           <div class="related-items">
-            <h3 class="related-items__title">{t("product.more", locale.value)} {headingSuffix}</h3>
+            <h2 class="related-items__title">{t("product.more", locale.value)} {headingSuffix}</h2>
             {/* In-frame: related items switch the panel in place (button + onSelectSku$).
                 Route: they navigate (Link). */}
             <div class="related-items__grid">
