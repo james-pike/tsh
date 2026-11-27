@@ -1609,3 +1609,13 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
 }
 .sh-xhero__badge::before { content: '◆'; font-size: 0.7rem; }
 @media (min-width: 1024px) { .sh-xhero__badge { font-size: 0.9rem; margin-bottom: 26px; } }
+/* Slide index: larger and more legible. */
+@media (min-width: 640px) {
+  .sh-xhero__index { gap: 20px; }
+  .sh-xhero__idx { gap: 14px; color: #fff; }
+  .sh-xhero__idx-label { font-size: 1.08rem; letter-spacing: 0.12em; }
+  .sh-xhero__idx-rule { width: 36px; }
+  .sh-xhero__idx-rule span { width: 18px; height: 2px; }
+  .sh-xhero__idx.is-on .sh-xhero__idx-rule span { width: 36px; }
+  .sh-xhero__idx-mark { font-size: 1.15rem; color: rgba(255, 255, 255, 0.9); }
+}
