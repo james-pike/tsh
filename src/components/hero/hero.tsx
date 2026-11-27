@@ -210,7 +210,6 @@ export const Hero = component$(() => {
         <div class="sh-xhero__copy">
           <h1 class="sh-xhero__title">
             <span style={fade(60)}>{s.head[0][lang]}</span>
-            <span class="sh-xhero__accent" style={fade(110)}>{s.head[1][lang]}</span>
           </h1>
           <p class="sh-xhero__sub" style={fade(150)}>{s.sub[lang]}</p>
         </div>
