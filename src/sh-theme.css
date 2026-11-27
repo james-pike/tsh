@@ -1701,3 +1701,7 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
   .sh-xhero__index { right: 48px; }
 }
 @media (min-width: 1280px) { .sh-xhero__seal { right: 64px; } }
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner .cart-btn,
+  html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner .cart-btn.cart-btn--active { padding: 0 10px !important; gap: 6px !important; }
+}
