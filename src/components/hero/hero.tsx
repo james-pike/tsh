@@ -1,8 +1,6 @@
 import { $, component$, useContext, useSignal, useStore, useTask$, useVisibleTask$ } from "@builder.io/qwik";
-import { fastScrollTo } from "../../lib/scroll";
 import { Link } from "@builder.io/qwik-city";
 import { LocaleContext } from "../../i18n";
-import { stickyTop } from "../../routes/layout";
 import { catSlug } from "../../lib/categories";
 
 /**
@@ -42,8 +40,8 @@ const SLIDES: Slide[] = [
     eyebrow: { en: "Canada’s Safety Experts", fr: "Les experts canadiens en sécurité" },
     head: [{ en: "Rugged Workwear", fr: "Vêtements de travail" }, { en: "For All Trades", fr: "Pour tous les métiers" }],
     sub: {
-      en: "Rugged workwear, hi-vis and FR from the brands job sites trust — in stock and shipped same day across the Ottawa Valley.",
-      fr: "Vêtements de travail robustes, haute visibilité et ignifuges des marques de confiance — en stock et expédiés le jour même dans la vallée de l’Outaouais.",
+      en: "Workwear, hi-vis and FR from the brands job sites trust. In stock, shipped same day.",
+      fr: "Vêtements de travail, haute visibilité et ignifuges des marques de confiance. En stock, expédiés le jour même.",
     },
     brands: ["carhartt", "dickies", "blaklader", "bigbill", "toughduck", "rasco", "redkap", "pioneer", "cx2", "viking"],
     badge: "8",
@@ -57,8 +55,8 @@ const SLIDES: Slide[] = [
     eyebrow: { en: "CSA-certified", fr: "Certifiées CSA" },
     head: [{ en: "Safety Footwear", fr: "Chaussures de sécurité" }, { en: "Built to Protect", fr: "Faites pour protéger" }],
     sub: {
-      en: "CSA-certified safety footwear fit for the job — steel toe, composite and met-guard, from the brands crews rely on.",
-      fr: "Chaussures de sécurité certifiées CSA adaptées au travail — embout d’acier, composite et protège-métatarse, des marques auxquelles les équipes se fient.",
+      en: "CSA-certified steel toe, composite and met-guard boots from the brands crews rely on.",
+      fr: "Bottes certifiées CSA à embout d’acier, composite ou protège-métatarse, des marques fiables.",
     },
     brands: ["timberland", "terra", "keen", "redwing", "blundstone", "baffin", "royer", "jbgoodhue", "canadawest", "irishsetter"],
     badge: "2",
@@ -72,8 +70,8 @@ const SLIDES: Slide[] = [
     eyebrow: { en: "CAT 2 arc-rated", fr: "CAT 2 résistant aux arcs" },
     head: [{ en: "Flame Resistant", fr: "Vêtements ignifuges" }, { en: "Built to Endure", fr: "Faits pour durer" }],
     sub: {
-      en: "Arc-rated FR layers, coveralls and welding leathers — CAT 2 and up, from the brands that keep welding and utility crews protected.",
-      fr: "Couches ignifuges résistantes aux arcs, combinaisons et cuirs de soudage — CAT 2 et plus, des marques qui protègent les équipes de soudage et de services publics.",
+      en: "Arc-rated FR layers, coveralls and welding leathers, CAT 2 and up.",
+      fr: "Couches ignifuges résistantes aux arcs, combinaisons et cuirs de soudage, CAT 2 et plus.",
     },
     brands: ["rasco", "bigbill", "carhartt", "pioneer", "toughduck", "dickies", "blaklader", "redkap", "cx2", "viking"],
     cta: { en: "Shop FR & Hi-Vis", fr: "Ignifuge et haute visibilité" },
@@ -86,8 +84,8 @@ const SLIDES: Slide[] = [
     eyebrow: { en: "For Your Team", fr: "Pour votre équipe" },
     head: [{ en: "Custom Embroidery", fr: "Broderie sur mesure" }, { en: "Built for Crews", fr: "Pour les équipes" }],
     sub: {
-      en: "Custom embroidery and printing on any garment — left chest to full back. Most crew orders ship in five business days.",
-      fr: "Broderie et impression sur mesure sur tout vêtement — de la poitrine au dos complet. La plupart des commandes d’équipe sont expédiées en cinq jours ouvrables.",
+      en: "Embroidery and printing on any garment. Most crew orders ship in five business days.",
+      fr: "Broderie et impression sur tout vêtement. La plupart des commandes d’équipe partent en cinq jours ouvrables.",
     },
     brands: ["carhartt", "dickies", "stormtech", "cx2", "pioneer", "bigbill", "blaklader", "redkap", "toughduck", "orangeriver"],
     badge: "9e",
@@ -166,6 +164,27 @@ export const Hero = component$(() => {
   });
 
   // eslint-disable-next-line qwik/no-use-visible-task
+  // Phones: the category tab bar stays hidden until the products reach the
+  // top of the screen (it is pinned under the header, so it would otherwise sit
+  // over the cover photo the whole way down).
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ cleanup }) => {
+    const root = document.documentElement;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const catalog = document.querySelector(".home-catalog");
+      const header = document.querySelector(".site-header");
+      if (!catalog || !header) return;
+      const away = window.innerWidth <= 600 && catalog.getBoundingClientRect().top > header.getBoundingClientRect().bottom + 1;
+      root.classList.toggle("sh-tabs-away", away);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    cleanup(() => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); root.classList.remove("sh-tabs-away"); });
+  });
   useVisibleTask$(({ cleanup }) => {
     const ready = () => (restReady.value = true);
     if ("requestIdleCallback" in window) (window as any).requestIdleCallback(ready, { timeout: 2500 });
@@ -239,12 +258,8 @@ export const Hero = component$(() => {
         </div>
         <div class="sh-xhero__actions" style={fade(190)}>
           {s.cat ? (
-            <a class="sh-xhero__cta" style={s.accent ? { background: s.accent } : undefined} href={`/#${catSlug(s.cat)}`} onClick$={(e) => {
-              e.preventDefault();
-              window.dispatchEvent(new CustomEvent("select-category", { detail: s.cat }));
-              const catalog = document.querySelector(".home-catalog");
-              if (catalog) fastScrollTo(catalog.getBoundingClientRect().top + window.scrollY - stickyTop() + 2);
-            }}>{s.cta[lang]}</a>
+            // Opens the shop page on the slide's category.
+            <Link class="sh-xhero__cta" style={s.accent ? { background: s.accent } : undefined} href={`/shop/#${catSlug(s.cat)}`}>{s.cta[lang]}</Link>
           ) : (
             <Link class="sh-xhero__cta" style={s.accent ? { background: s.accent } : undefined} href={s.href!}>{s.cta[lang]}</Link>
           )}

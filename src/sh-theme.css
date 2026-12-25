@@ -2147,3 +2147,37 @@ html:root body .product-card .product-card__name-row { margin-bottom: var(--sh-c
 /* Brand and price chips share one text size. */
 html:root body .product-card .product-card__brand,
 html:root body .product-card .product-card__pricechip { font-size: 13px; }
+
+/* ── Phone home page: tab bar and a tighter, steady cover ────────────────────
+   The category tab bar stays out of sight until the products reach it
+   (hero.tsx sets .sh-tabs-away), so the cover sits right under the header and
+   the catalog keeps its own room for the bar. The cover has a fixed height
+   (the small viewport, which does not change as the browser bar slides away),
+   so neither scrolling nor a slide with shorter text moves anything below it. */
+@media (max-width: 600px) {
+  html:root .home-catalog__header { transition: opacity 0.18s ease, visibility 0.18s; }
+  html.sh-tabs-away:root .home-catalog__header { opacity: 0; visibility: hidden; pointer-events: none; }
+  html:root body .apparel-page .sh-hero.sh-xhero { margin-top: 0; min-height: 0; height: max(calc(100svh - 55px), 560px); }
+  html:root body .apparel-page:has(.sh-hero) .home-catalog__inner { padding-top: 44px !important; }
+
+  html:root body .sh-xhero .sh-xhero__content { flex: 1; justify-content: center; gap: 24px; padding: 24px 20px 20px; }
+  html:root body .sh-xhero .sh-xhero__badge { font-size: 0.75rem; padding: 6px 11px; margin-bottom: 16px; }
+  html:root body .sh-xhero .sh-xhero__title { font-size: 3rem; line-height: 1; }
+  html:root body .sh-xhero .sh-xhero__sub {
+    margin-top: 14px; max-width: 32ch; font-size: 1.0625rem; line-height: 1.45;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  }
+  html:root body .sh-xhero .sh-xhero__cta { height: 52px; padding: 0 26px; font-size: 1.0625rem; }
+}
+@media (max-width: 600px) {
+  /* Brand row: logos kept inside their own cell (they were wider than it and
+     ran into each other), and a shorter strip. */
+  html:root body .sh-xhero .sh-xhero__brands { gap: 14px 18px; padding: 4px 20px 20px; }
+  html:root body .sh-xhero .sh-xslot { height: 40px; }
+  html:root body .sh-xhero .sh-xlogo { max-width: 100%; max-height: 34px; }
+}
+@media (max-width: 600px) {
+  /* Copy starts at the same height on every slide, so the badge and headline
+     don't hop as the slides change. */
+  html:root body .sh-xhero .sh-xhero__content { justify-content: flex-start; padding-top: 64px; }
+}
