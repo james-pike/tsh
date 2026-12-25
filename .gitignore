@@ -41,6 +41,3 @@ lerna-debug.log*
 # Yarn
 .yarn/*
 !.yarn/releases
-
-# Notes from the dev-site note button
-/dev-notes

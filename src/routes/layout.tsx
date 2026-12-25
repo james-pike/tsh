@@ -865,15 +865,7 @@ export default component$(() => {
             ))}
           </nav>
           <nav class="site-header__nav">
-            {/* Dev server only: the note button stands in for search. */}
-            {import.meta.env.DEV && (
-              <button type="button" class="site-header__search-btn dn-trigger" data-dn="start" aria-label="Leave a note on this page">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" />
-                </svg>
-              </button>
-            )}
-            {!import.meta.env.DEV && showSearch.value && (
+            {showSearch.value && (
               <button class="site-header__search-btn" onClick$={[
                 // FIRST-TAP FOCUS FIX: iOS/iPadOS only raise the keyboard + caret
                 // for a focus() made synchronously inside the tap. A regular $()

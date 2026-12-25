@@ -2219,22 +2219,3 @@ html:has(.sh-xhero), html:has(.sh-xhero) body { overflow-anchor: none; }
   /* Logos sit on the bottom edge, clear of the phone's home bar. */
   html:root body .sh-xhero .sh-xhero__brands { padding: 0 20px calc(18px + env(safe-area-inset-bottom)); }
 }
-
-/* Dev-site note button (src/components/dev-notes; dev server only). */
-.dn { font: 500 14px/1.35 Barlow, system-ui, sans-serif !important; }
-.dn * { font-family: inherit !important; }
-.dn-trigger { position: relative; color: #c2006a !important; }
-.dn-trigger[data-count]:not([data-count=""])::after { content: attr(data-count); position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #c2006a; color: #fff; font: 700 10px/16px Barlow, system-ui, sans-serif; text-align: center; }
-.dn-trigger--saved { color: #15803d !important; }
-html.dn-picking .dn-trigger { color: #f0c420 !important; }
-html.dn-picking body * { cursor: crosshair !important; }
-.dn__tip { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 2147483000; margin: 0; padding: 8px 12px; border-radius: 6px; background: #1c2430; color: #fff; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
-.dn__ring { position: fixed; z-index: 2147482999; border: 2px solid #c2006a; border-radius: 3px; background: rgba(194, 0, 106, 0.08); pointer-events: none; }
-.dn__sheet { position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 2147483000; max-width: 440px; margin-left: auto; padding: 12px; border-radius: 8px; background: #fff; color: #1c2430; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
-.dn__where { margin: 0 0 8px; font-weight: 700; font-size: 13px; color: #c2006a; }
-.dn__text { display: block; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #c7cace; border-radius: 4px; font-size: 16px; resize: vertical; color: inherit; background: #fff; }
-.dn__row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-.dn__cancel, .dn__save { height: 40px; padding: 0 14px; border-radius: 4px; font-weight: 700; font-size: 14px; cursor: pointer; }
-.dn__cancel { border: 1px solid #c7cace; background: #fff; color: #1c2430; }
-.dn__save { border: 0; background: #c2006a; color: #fff; }
-.dn [hidden] { display: none !important; }

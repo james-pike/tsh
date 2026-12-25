@@ -4,7 +4,6 @@ import { RouterHead } from "./components/router-head/router-head";
 
 import "./global.css";
 import "./sh-theme.css";
-import { DevNotes } from "./components/dev-notes/dev-notes";
 
 export default component$(() => {
   /**
@@ -58,8 +57,6 @@ export default component$(() => {
       </head>
       <body lang="en" translate="no" class="notranslate loading">
         <RouterOutlet />
-        {/* Dev server only: the note button for leaving notes on the page. */}
-        {import.meta.env.DEV && <DevNotes />}
         <script dangerouslySetInnerHTML="(function(){function r(){document.body.classList.remove('loading');document.body.classList.add('ready')}if(document.readyState!=='loading'){r()}else{document.addEventListener('DOMContentLoaded',r)}})()" />
       </body>
     </QwikCityProvider>
