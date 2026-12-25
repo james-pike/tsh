@@ -1,5 +1,5 @@
 import { component$, useSignal, useComputed$, useContext, $, useTask$, useVisibleTask$, useOnDocument, Slot } from "@builder.io/qwik";
-import { useLocation, useNavigate } from "@builder.io/qwik-city";
+import { Link, useLocation, useNavigate } from "@builder.io/qwik-city";
 import { LocaleContext, t } from "../../i18n";
 import { allProducts, categoryLabel, colorName } from "../../routes/apparel/products";
 import { GIFT_CATEGORIES, CATEGORY_ICONS, CATEGORY_GROUPS, catsFor, groupOf, catSlug } from "../../lib/categories";
@@ -8,6 +8,7 @@ import { sizeGroups, sortColorsWhiteLast } from "../../routes/apparel/utils";
 import { stickyTop } from "../../routes/layout";
 import { SecondaryBarContext } from "../../context/secondary-bar";
 import { inStore } from "../../lib/lineup";
+import { SpacingPanel } from "../spacing-panel/spacing-panel";
 
 // Category list + glyphs live in a shared leaf module so the shell's menu drawer
 // uses the exact same source (see src/lib/categories.ts). Re-exported here for
@@ -171,6 +172,14 @@ const BRAND_BY_SKU: Record<string, string> = {
   "MN-54": "The North Face", // titled "North Face AIM …" (no "The")
   "MN-55": "The North Face",
 };
+// Price bands for the sidebar filter. A price belongs to exactly one band.
+const PRICE_BANDS = [
+  { id: "u50", max: 50, en: "Under $50", fr: "Moins de 50 $" },
+  { id: "50", max: 100, en: "$50 to $99", fr: "50 $ à 99 $" },
+  { id: "100", max: 150, en: "$100 to $149", fr: "100 $ à 149 $" },
+  { id: "150", max: Infinity, en: "$150 and up", fr: "150 $ et plus" },
+];
+const bandOf = (price: number) => PRICE_BANDS.find((b) => price < b.max)!.id;
 export function brandOf(p: Product): string | null {
   if (BRAND_BY_SKU[p.sku]) return BRAND_BY_SKU[p.sku];
   const n = p.name.toLowerCase();
@@ -257,70 +266,71 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
   const hoverColorName = useSignal("");
   // The clicked swatch's colour name stays shown (not only on hover).
   const pickedColorName = useSignal("");
-  // When the hover colour name (an absolute overlay) is long enough to overflow
-  // onto the gender prefix ("Men's"/"Women's") to its right, hide that prefix so
-  // it doesn't show as a half-covered fragment. Measured after the overlay paints.
-  const colorNameRef = useSignal<HTMLElement>();
-  const genderRef = useSignal<HTMLElement>();
-  const genderHidden = useSignal(false);
-  // Measure AFTER the overlay text re-renders (track hoverColorName), not in the
-  // hover handler — otherwise it measures the previous, shorter name's width.
+  // The swatch / size row is always one line. When the colour name (shown on
+  // hover or after a pick) leaves no room, the gender word ("Men's"/"Women's")
+  // gives way first, then the sizes too. 0 = all shown, 1 = no gender, 2 = no
+  // gender or sizes.
+  const rowRef = useSignal<HTMLElement>();
+  const squeeze = useSignal(0);
+  // Measure AFTER the name re-renders (track it), with everything shown again.
   // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(({ track }) => {
+  useVisibleTask$(({ track, cleanup }) => {
     const name = track(() => hoverColorName.value || pickedColorName.value);
-    if (!name) { genderHidden.value = false; return; }
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const ov = colorNameRef.value;
-      const g = genderRef.value;
-      genderHidden.value = !!(ov && g && ov.getBoundingClientRect().right > g.getBoundingClientRect().left - 2);
-    }));
+    const row = rowRef.value;
+    if (!row) return;
+    // The row clips sideways (so letter tails aren't cut), which makes its
+    // scrollWidth unreliable: compare the children's edges with the row's.
+    const overflows = () => {
+      const box = row.getBoundingClientRect();
+      return [...row.children].some((k) => {
+        const r = (k as HTMLElement).getBoundingClientRect();
+        return r.width > 0 && (r.right > box.right + 0.5 || r.left < box.left - 0.5);
+      });
+    };
+    const measure = () => {
+      row.classList.remove("product-card__color-size-row--s1", "product-card__color-size-row--s2");
+      let level = 0;
+      if (overflows()) {
+        level = 1;
+        row.classList.add("product-card__color-size-row--s1");
+        // The sizes only give way to a colour name, never on their own.
+        if (name && overflows()) level = 2;
+        row.classList.remove("product-card__color-size-row--s1");
+      }
+      // Apply directly as well: an unchanged level triggers no re-render.
+      if (level) row.classList.add(`product-card__color-size-row--s${level}`);
+      squeeze.value = level;
+    };
+    let raf = requestAnimationFrame(() => { raf = requestAnimationFrame(measure); });
+    cleanup(() => cancelAnimationFrame(raf));
   });
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(({ cleanup }) => {
     const el = nameRef.value;
     if (!el) return;
+    // Every title is the same text size; it is never shrunk to fit. A title
+    // too long for its line first gets a slightly wider row (into the card's
+    // side padding), then tighter letter spacing, then ends in an ellipsis.
     const fit = () => {
       el.style.fontSize = "";
       el.style.letterSpacing = "";
       el.style.whiteSpace = "nowrap";
       el.style.overflow = "hidden";
-      // A title that doesn't fit at the normal width gets a slightly wider row
-      // (into the card's side padding, evenly) before shrinking.
+      el.style.textOverflow = "ellipsis";
       const row = el.parentElement;
       row?.classList.remove("product-card__name-row--wide");
       if (el.scrollWidth > el.clientWidth + 0.5) row?.classList.add("product-card__name-row--wide");
-      // Tighten the letter spacing a little first (up to ~0.025em), and only
-      // shrink the text if the title still doesn't fit.
+      // Still too long: tighten the letter spacing until it fits (up to
+      // ~0.14em, enough for the longest current title). The text size itself
+      // never changes; the ellipsis is only a last resort beyond that.
       if (el.scrollWidth > el.clientWidth + 0.5) {
         const ls0 = parseFloat(getComputedStyle(el).letterSpacing) || 0;
-        const floor = ls0 - parseFloat(getComputedStyle(el).fontSize) * 0.025;
+        const floor = ls0 - parseFloat(getComputedStyle(el).fontSize) * 0.14;
         let ls = ls0;
         while (el.scrollWidth > el.clientWidth + 0.5 && ls > floor) {
           ls -= 0.1;
           el.style.letterSpacing = `${ls}px`;
         }
-      }
-      const base = parseFloat(getComputedStyle(el).fontSize);
-      let px = base;
-      const min = base * 0.62;
-      let guard = 0;
-      const step = 0.1; // fine steps, so the title ends right at the price
-      while (el.scrollWidth > el.clientWidth + 0.5 && px > min && guard++ < 200) {
-        px -= step;
-        el.style.fontSize = `${px}px`;
-      }
-      // A title that needed fitting gets a touch smaller still, so
-      // it doesn't run right up to the price.
-      if (row?.classList.contains("product-card__name-row--wide")) {
-        px = Math.max(min, parseFloat(getComputedStyle(el).fontSize) * 0.985);
-        el.style.fontSize = `${px}px`;
-      }
-      if (el.scrollWidth > el.clientWidth + 0.5) {
-        // Can't fit even at the floor: wrap instead. Explicit "normal" because the
-        // CSS now starts titles on one line (see .product-card__name in global.css).
-        el.style.whiteSpace = "normal";
-        el.style.overflow = "";
-        el.style.fontSize = "";
       }
     };
     // Measure only after the grid has laid out and web fonts have loaded —
@@ -370,6 +380,8 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
     >
       <div class="product-card__image">
         {cardBrand && <span class="product-card__brand">{cardBrand}</span>}
+        {/* Price as a chip in the photo's bottom-right corner, the brand's twin. */}
+        <span class="product-card__pricechip">${(Number(item.price) || 0) % 1 === 0 ? Number(item.price) || 0 : (Number(item.price) || 0).toFixed(2)}</span>
         {/* Bound to the activeImg signal so a swatch click swaps the src in
             place (a nested component wouldn't react to the signal change). */}
         <picture>
@@ -418,7 +430,7 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
             })()}
           </div>
         </div>
-        <div class="product-card__color-size-row">
+        <div ref={rowRef} class={`product-card__color-size-row product-card__color-size-row--oneline${squeeze.value ? ` product-card__color-size-row--s${squeeze.value}` : ""}`}>
           {(() => {
             const all = item.colors || [];
             // Show the SKU's actual colours as swatches (no declutter filter) so
@@ -472,14 +484,14 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
                   <span class="product-card__color-more" aria-label="More colours">+</span>
                 )}
                 {(hoverColorName.value || singleColorName || pickedColorName.value) && (
-                  <span ref={colorNameRef} class={`product-card__color-name${singleColorName ? "" : " product-card__color-name--overlay"}`}>{hoverColorName.value || singleColorName || pickedColorName.value}</span>
+                  <span class={`product-card__color-name${singleColorName ? "" : " product-card__color-name--overlay"}`}>{hoverColorName.value || singleColorName || pickedColorName.value}</span>
                 )}
               </div>
             ) : <span />;
           })()}
           {(() => {
             const g = genderOf(item);
-            return g === "Men" || g === "Women" ? <span ref={genderRef} class={`product-card__gender${genderHidden.value ? " product-card__gender--hidden" : ""}`}>{t(g === "Men" ? "gender.mens" : "gender.womens", locale.value)}</span> : null;
+            return g === "Men" || g === "Women" ? <span class="product-card__gender">{t(g === "Men" ? "gender.mens" : "gender.womens", locale.value)}</span> : null;
           })()}
           {/* Fits shown beside each other on one line — regular plus any extra
               variant (Tall/Short) the SKU carries. The " / " separator between
@@ -547,6 +559,15 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
   useOnDocument(
     "click",
     $((ev: Event) => {
+      // A filter menu in the bar closes when the click lands outside it.
+      document.querySelectorAll<HTMLDetailsElement>(".sh-fmenu[open]").forEach((d) => {
+        if (!d.contains(ev.target as Node)) d.open = false;
+      });
+    }),
+  );
+  useOnDocument(
+    "click",
+    $((ev: Event) => {
       if (!isPdp.value) return;
       const tg = ev.target as HTMLElement | null;
       if (!tg || !tg.classList) return;
@@ -558,6 +579,15 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
   // secondary bar and this catalog stay in lockstep. These are the same signals,
   // just provided one level up — every read/write below is unchanged.
   const { activeCat, searchQuery, searchOpen, visibleCategories: publishedCats } = useContext(SecondaryBarContext);
+  // Price bands picked in the sidebar, and how many products per row the bar's switch asks for.
+  const priceBands = useSignal<string[]>([]);
+  const gridCols = useSignal<2 | 4 | 5 | 6>(5);
+  // The product on a product page, for the bar above it that says where it sits.
+  const pdpItem = useComputed$(() => {
+    if (!isPdp.value) return undefined;
+    const seg = loc.url.pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+    return allProducts.find((p) => p.sku.toLowerCase() === seg);
+  });
   // Mobile tab strip: true once scrolled to the end (flips the chevron cue).
   const tabsAtEnd = useSignal(false);
   // Center the active category tab in the scrollable strip. The double rAF
@@ -774,6 +804,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
     const genders = new Set(inCat.map(genderOf));
     const sizes = new Set(inCat.flatMap((p) => sizesOf(p)));
     const brands = new Set(inCat.map(brandOf).filter(Boolean) as string[]);
+    const bands = new Set(inCat.map((p) => bandOf(p.price)));
     // Letter sizes first (in range order), then numeric shoe sizes ascending.
     const shoeSizes = [...sizes]
       .filter((s) => !SIZE_ORDER.includes(s))
@@ -784,6 +815,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       sizes: [...SIZE_ORDER.filter((s) => sizes.has(s)), ...shoeSizes],
       // Brands listed alphabetically.
       brands: BRAND_LIST.filter((b) => brands.has(b)).sort((a, b) => a.localeCompare(b)),
+      bands: PRICE_BANDS.filter((b) => bands.has(b.id)),
     };
   });
 
@@ -795,6 +827,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       if (f.genders.length) out = out.filter((p) => f.genders.includes(genderOf(p)));
       if (f.sizes.length) out = out.filter((p) => sizesOf(p).some((s) => f.sizes.includes(s)));
       if (f.brands.length) out = out.filter((p) => f.brands.includes(brandOf(p) || ""));
+      if (priceBands.value.length) out = out.filter((p) => priceBands.value.includes(bandOf(p.price)));
       return out;
     };
 
@@ -1036,10 +1069,51 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               )}
             </div>
           )}
-          {!isPdp.value && (effFilters.value.genders.length > 0 || effFilters.value.sizes.length > 0 || effFilters.value.brands.length > 0) && (
+          {!isPdp.value && facetOptions.value.sizes.length > 1 && (
+            <div class="home-catalog__filter-group">
+              <div class="home-catalog__filter-title">{locale.value === "fr" ? "Taille" : "Size"}</div>
+              <div class="sh-sizeopts">
+                {/* With every collection showing, the list sticks to garment sizes;
+                    boot and waist sizes appear once their collection is picked. */}
+                {facetOptions.value.sizes.filter((sz) => activeCat.value !== "All" || SIZE_ORDER.includes(sz) || effFilters.value.sizes.includes(sz)).map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    class={`sh-sizeopt ${effFilters.value.sizes.includes(sz) ? "active" : ""}`}
+                    aria-pressed={effFilters.value.sizes.includes(sz)}
+                    onClick$={() => {
+                      const f = effFilters.value;
+                      filters.value = { ...f, sizes: f.sizes.includes(sz) ? f.sizes.filter((x) => x !== sz) : [...f.sizes, sz] };
+                      scrollProductsBelowBar();
+                    }}
+                  >{sz}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          {!isPdp.value && facetOptions.value.bands.length > 1 && (
+            <div class="home-catalog__filter-group">
+              <div class="home-catalog__filter-title">{locale.value === "fr" ? "Prix" : "Price"}</div>
+              {facetOptions.value.bands.map((b) => (
+                <button
+                  key={b.id}
+                  class={`home-catalog__filter-opt ${priceBands.value.includes(b.id) ? "active" : ""}`}
+                  onClick$={() => {
+                    priceBands.value = priceBands.value.includes(b.id) ? priceBands.value.filter((x) => x !== b.id) : [...priceBands.value, b.id];
+                    scrollProductsBelowBar();
+                  }}
+                >
+                  <span class="home-catalog__filter-check" />
+                  {locale.value === "fr" ? b.fr : b.en}
+                </button>
+              ))}
+            </div>
+          )}
+          {!isPdp.value && (effFilters.value.genders.length > 0 || effFilters.value.sizes.length > 0 || effFilters.value.brands.length > 0 || priceBands.value.length > 0) && (
             <button
               class="home-catalog__filter-clear"
               onClick$={() => {
+                priceBands.value = [];
                 filters.value = { cat: activeCat.value, genders: [], sizes: [], brands: [] };
                 scrollProductsBelowBar();
               }}
@@ -1047,6 +1121,8 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               {t("filter.clear", locale.value)}
             </button>
           )}
+          {/* Working tool: sliders for the card spacing (bottom-left corner). */}
+          <SpacingPanel />
         </aside>
         {isPdp.value ? (
           <div
@@ -1060,10 +1136,46 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
               if (t === el || t.classList.contains("apparel-catalog")) nav("/shop/");
             }}
           >
+            {pdpItem.value && (() => {
+              // The same bar the shop has above its grid, used here as the
+              // trail back: Shop, the collection, the category, this product.
+              const p = pdpItem.value!;
+              const g = groupOf(p.category);
+              const fr = locale.value === "fr";
+              return (
+                <nav class="sh-results sh-results--pdp" aria-label={fr ? "Fil d’Ariane" : "Breadcrumb"}>
+                  <ol class="sh-trail">
+                    <li><Link href="/shop/">{fr ? "Boutique" : "Shop"}</Link></li>
+                    {g && <li><Link href={`/shop/#${catSlug(g.key)}`}>{categoryLabel(g.key, locale.value)}</Link></li>}
+                    {g && g.key !== p.category && g.cats.length > 1 && (
+                      <li><Link href={`/shop/#${catSlug(p.category)}`}>{categoryLabel(p.category, locale.value)}</Link></li>
+                    )}
+                    {/* The page's own title is right below, so the trail ends on the
+                        product code (the maker's style number, or our SKU). */}
+                    <li aria-current="page">{((p as { details?: string }).details?.match(/#[A-Za-z0-9-]+/) ?? [p.sku])[0]}</li>
+                  </ol>
+                  <form
+                    class="sh-results__search sh-results__search--pdp"
+                    role="search"
+                    preventdefault:submit
+                    onSubmit$={(_, form) => {
+                      const q = ((form.elements.namedItem("q") as HTMLInputElement | null)?.value ?? "").trim();
+                      if (!q) return;
+                      searchQuery.value = q;
+                      activeCat.value = categoryForQuery(q, baseProducts.value);
+                      nav("/shop/");
+                    }}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                    <input type="search" name="q" autoComplete="off" placeholder={fr ? "Chercher dans la boutique" : "Search the shop"} aria-label={fr ? "Chercher dans la boutique" : "Search the shop"} />
+                  </form>
+                </nav>
+              );
+            })()}
             <Slot />
           </div>
         ) : (
-          <div class="apparel-grid apparel-grid--cols-3">
+          <div class={`apparel-grid apparel-grid--cols-3 sh-grid--c${gridCols.value}`}>
             <div class="sh-results">
               <p class="sh-results__count">
                 <strong>
@@ -1089,7 +1201,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
                   </div>
                 );
               })()}
-              {(effFilters.value.genders.length > 0 || effFilters.value.brands.length > 0) && (
+              {(effFilters.value.genders.length > 0 || effFilters.value.brands.length > 0 || effFilters.value.sizes.length > 0 || priceBands.value.length > 0) && (
                 <ul class="sh-results__chips" aria-label={locale.value === "fr" ? "Filtres actifs" : "Active filters"}>
                   {effFilters.value.genders.map((g) => (
                     <li key={`g-${g}`}>
@@ -1107,13 +1219,102 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
                       </button>
                     </li>
                   ))}
+                  {effFilters.value.sizes.map((sz) => (
+                    <li key={`s-${sz}`}>
+                      <button type="button" class="sh-chip" aria-label={(locale.value === "fr" ? "Retirer le filtre " : "Remove filter ") + sz}
+                        onClick$={() => { const f = effFilters.value; filters.value = { ...f, sizes: f.sizes.filter((x) => x !== sz) }; }}>
+                        {sz}<span aria-hidden="true">×</span>
+                      </button>
+                    </li>
+                  ))}
+                  {PRICE_BANDS.filter((b) => priceBands.value.includes(b.id)).map((b) => (
+                    <li key={`p-${b.id}`}>
+                      <button type="button" class="sh-chip" aria-label={(locale.value === "fr" ? "Retirer le filtre " : "Remove filter ") + (locale.value === "fr" ? b.fr : b.en)}
+                        onClick$={() => { priceBands.value = priceBands.value.filter((x) => x !== b.id); }}>
+                        {locale.value === "fr" ? b.fr : b.en}<span aria-hidden="true">×</span>
+                      </button>
+                    </li>
+                  ))}
                   <li>
-                    <button type="button" class="sh-chip sh-chip--clear" onClick$={() => { filters.value = { cat: activeCat.value, genders: [], sizes: [], brands: [] }; }}>
+                    <button type="button" class="sh-chip sh-chip--clear" onClick$={() => { priceBands.value = []; filters.value = { cat: activeCat.value, genders: [], sizes: [], brands: [] }; }}>
                       {locale.value === "fr" ? "Tout effacer" : "Clear all"}
                     </button>
                   </li>
                 </ul>
               )}
+              {/* Filters as menus in the bar (desktop); the sidebar keeps the
+                  collections only. Each button shows how many are picked. */}
+              <div class="sh-fbar">
+                {facetOptions.value.genders.length >= 1 && (
+                  <details class="sh-fmenu" name="sh-fmenu">
+                    <summary>{t("filter.fit", locale.value)}{effFilters.value.genders.length > 0 && <b>{effFilters.value.genders.length}</b>}</summary>
+                    <div class="sh-fmenu__panel">
+                      {facetOptions.value.genders.map((g) => (
+                        <button key={g} type="button" class={`home-catalog__filter-opt ${effFilters.value.genders.includes(g) ? "active" : ""}`}
+                          onClick$={() => { const f = effFilters.value; filters.value = { ...f, genders: f.genders.includes(g) ? f.genders.filter((x) => x !== g) : [...f.genders, g] }; }}>
+                          <span class="home-catalog__filter-check" />{t(`fit.${g.toLowerCase()}` as any, locale.value)}
+                        </button>
+                      ))}
+                    </div>
+                  </details>
+                )}
+                {facetOptions.value.brands.length >= 1 && (
+                  <details class="sh-fmenu" name="sh-fmenu">
+                    <summary>{t("filter.brand", locale.value)}{effFilters.value.brands.length > 0 && <b>{effFilters.value.brands.length}</b>}</summary>
+                    <div class="sh-fmenu__panel sh-fmenu__panel--cols">
+                      {facetOptions.value.brands.map((b) => (
+                        <button key={b} type="button" class={`home-catalog__filter-opt ${effFilters.value.brands.includes(b) ? "active" : ""}`}
+                          onClick$={() => { const f = effFilters.value; filters.value = { ...f, brands: f.brands.includes(b) ? f.brands.filter((x) => x !== b) : [...f.brands, b] }; }}>
+                          <span class="home-catalog__filter-check" />{b}
+                        </button>
+                      ))}
+                    </div>
+                  </details>
+                )}
+                {facetOptions.value.sizes.length > 1 && (
+                  <details class="sh-fmenu" name="sh-fmenu">
+                    <summary>{locale.value === "fr" ? "Taille" : "Size"}{effFilters.value.sizes.length > 0 && <b>{effFilters.value.sizes.length}</b>}</summary>
+                    <div class="sh-fmenu__panel sh-fmenu__panel--sizes">
+                      {facetOptions.value.sizes.filter((sz) => activeCat.value !== "All" || SIZE_ORDER.includes(sz) || effFilters.value.sizes.includes(sz)).map((sz) => (
+                        <button key={sz} type="button" class={`sh-sizeopt ${effFilters.value.sizes.includes(sz) ? "active" : ""}`} aria-pressed={effFilters.value.sizes.includes(sz)}
+                          onClick$={() => { const f = effFilters.value; filters.value = { ...f, sizes: f.sizes.includes(sz) ? f.sizes.filter((x) => x !== sz) : [...f.sizes, sz] }; }}>{sz}</button>
+                      ))}
+                    </div>
+                  </details>
+                )}
+                {facetOptions.value.bands.length > 1 && (
+                  <details class="sh-fmenu" name="sh-fmenu">
+                    <summary>{locale.value === "fr" ? "Prix" : "Price"}{priceBands.value.length > 0 && <b>{priceBands.value.length}</b>}</summary>
+                    <div class="sh-fmenu__panel">
+                      {facetOptions.value.bands.map((b) => (
+                        <button key={b.id} type="button" class={`home-catalog__filter-opt ${priceBands.value.includes(b.id) ? "active" : ""}`}
+                          onClick$={() => { priceBands.value = priceBands.value.includes(b.id) ? priceBands.value.filter((x) => x !== b.id) : [...priceBands.value, b.id]; }}>
+                          <span class="home-catalog__filter-check" />{locale.value === "fr" ? b.fr : b.en}
+                        </button>
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </div>
+              {/* Search sits in the bar on desktop; the header keeps logo, nav, cart. */}
+              <label class="sh-results__search sh-results__search--shop">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                <input
+                  type="search"
+                  autoComplete="off"
+                  value={searchQuery.value}
+                  placeholder={locale.value === "fr" ? "Chercher dans la boutique" : "Search the shop"}
+                  aria-label={locale.value === "fr" ? "Chercher dans la boutique" : "Search the shop"}
+                  onInput$={(_, el) => { searchQuery.value = el.value; activeCat.value = categoryForQuery(el.value, baseProducts.value); }}
+                />
+              </label>
+              <div class="sh-density" role="group" aria-label={locale.value === "fr" ? "Produits par rangée" : "Products per row"}>
+                {/* 2 per row is a testing view: big cards with their spacing labelled. */}
+                {([2, 4, 5, 6] as const).map((n) => (
+                  <button key={n} type="button" class={gridCols.value === n ? "active" : ""} aria-pressed={gridCols.value === n}
+                    title={locale.value === "fr" ? `${n} par rangée` : `${n} per row`} onClick$={() => (gridCols.value = n)}>{n}</button>
+                ))}
+              </div>
               <label class="sh-results__sort">
                 <span>{locale.value === "fr" ? "Trier par" : "Sort by"}</span>
                 <select
@@ -1136,6 +1337,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
                     : (locale.value === "fr" ? "Retirez un filtre pour voir plus d’articles." : "Remove a filter to see more items.")}
                 </p>
                 <button type="button" class="sh-empty__btn" onClick$={() => {
+                  priceBands.value = [];
                   filters.value = { cat: activeCat.value, genders: [], sizes: [], brands: [] };
                   if (searchQuery.value) { window.dispatchEvent(new CustomEvent("apparel-search-clear")); searchQuery.value = ""; activeCat.value = "All"; }
                 }}>

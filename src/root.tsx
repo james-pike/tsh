@@ -48,6 +48,12 @@ export default component$(() => {
         `} />
         {/* Theme before first paint (no light flash for dark-mode visitors). */}
         <script dangerouslySetInnerHTML={`(function(){try{var t=localStorage.getItem('sh-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})()`} />
+        {/* Wide screens: the page keeps the proportions it has at 1536px and
+            grows with the window, instead of stopping at a fixed column with
+            margins either side. Set before first paint so nothing jumps.
+            It is not used to shrink the page: parts of the layout are sized in
+            viewport units, which zoom does not scale, so they come apart. */}
+        <script dangerouslySetInnerHTML={`(function(){var B=1536,d=document.documentElement;function f(){var w=window.innerWidth;d.style.zoom=w>B?(w/B).toFixed(4):''}f();addEventListener('resize',f)})()`} />
       </head>
       <body lang="en" translate="no" class="notranslate loading">
         <RouterOutlet />

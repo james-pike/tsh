@@ -1,3 +1,4 @@
+import { FeatureCells } from "../../components/feature-cells/feature-cells";
 import { component$, Slot } from "@builder.io/qwik";
 import { useLocation } from "@builder.io/qwik-city";
 import { ProductCatalog } from "../../components/product-catalog/product-catalog";
@@ -15,6 +16,7 @@ export default component$(() => {
   return (
     <div class="apparel-page dot-pattern">
       {loc.url.pathname === "/" && <Hero />}
+      {loc.url.pathname === "/" && <FeatureCells />}
       <ProductCatalog>
         <Slot />
       </ProductCatalog>

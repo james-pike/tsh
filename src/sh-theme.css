@@ -1772,3 +1772,378 @@ html:has(.site-header--gift) .checkout-modal__gift--entry .checkout-modal__gift-
 .sh-gate__title { margin-bottom: 20px; }
 /* Headline a touch smaller. */
 @media (min-width: 1024px) { .sh-xhero__title { font-size: min(5.3rem, 5.25vw); } }
+
+/* ── Feature cells: between the cover and the catalogue. One sheet of cells
+   with thin seams, the collections as photographs and three notes in denim. ── */
+.sh-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 150px; gap: 2px; padding: 2px 0; background: #0f151e; }
+.sh-cell { position: relative; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: 16px 18px; color: #fff; text-decoration: none; background: var(--sh-denim-deep); }
+.sh-cell:focus-visible { outline: 3px solid var(--sh-gold); outline-offset: -3px; z-index: 1; }
+.sh-cell--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.sh-cell--photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(15, 21, 30, 0.88), rgba(15, 21, 30, 0.1) 62%); }
+.sh-cell__name, .sh-cell__count { position: relative; z-index: 1; }
+.sh-cell__name { font-family: var(--sh-stencil); font-size: 1.375rem; line-height: 1.1; }
+.sh-cell__count { margin-top: 4px; font-size: 0.875rem; font-weight: 500; color: var(--sh-gold); }
+.sh-cell--c0 { grid-column: 1 / -1; grid-row: span 2; }
+.sh-cell--c0 .sh-cell__name { font-size: 2rem; }
+.sh-cell--note { grid-column: 1 / -1; justify-content: center; gap: 6px; background-color: var(--sh-denim-deep); background-image: linear-gradient(rgba(26, 36, 51, 0.86), rgba(26, 36, 51, 0.86)), url('/sh/denim-1040.webp'); background-size: auto, 520px; }
+.sh-cell__title { font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
+.sh-cell__text { font-size: 0.9375rem; line-height: 1.45; color: rgba(255, 255, 255, 0.74); max-width: 34em; }
+.sh-cell__link { margin-top: 4px; font-size: 0.9375rem; font-weight: 600; color: var(--sh-gold); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+@media (hover: hover) {
+  .sh-cell--photo:hover img { transform: scale(1.04); }
+  .sh-cell--note:hover .sh-cell__link { text-decoration-thickness: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .sh-cell--photo img { transition: none; } }
+@media (min-width: 900px) {
+  .sh-cells { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 230px 230px 170px; grid-auto-rows: auto; }
+  .sh-cell { padding: 20px 24px; }
+  .sh-cell--c0 { grid-column: 1 / 6; grid-row: 1 / 3; }
+  .sh-cell--c1 { grid-column: 6 / 9; grid-row: 1; }
+  .sh-cell--c2 { grid-column: 9 / 13; grid-row: 1; }
+  .sh-cell--stitch { grid-column: 6 / 10; grid-row: 2; }
+  .sh-cell--c3 { grid-column: 10 / 13; grid-row: 2; }
+  .sh-cell--c4 { grid-column: 1 / 5; grid-row: 3; }
+  .sh-cell--ship { grid-column: 5 / 9; grid-row: 3; }
+  .sh-cell--visit { grid-column: 9 / 13; grid-row: 3; }
+  .sh-cell--c0 .sh-cell__name { font-size: 2.75rem; }
+  .sh-cell__name { font-size: 1.625rem; }
+}
+
+/* ── Product page: the brand chip on its own line above the title ── */
+html:has(.site-header--gift) .pdp-brand {
+  display: inline-block; align-self: flex-start; width: max-content; margin: 0 0 10px; padding: 5px 11px 4px;
+  border-radius: 3px; background: var(--sh-denim-deep); color: #fff;
+  font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3;
+}
+html[data-theme="dark"]:has(.site-header--gift) .pdp-brand { background: var(--sh-gold); color: #1a2433; }
+
+/* ── Hero as cells. On desktop the cover is a grid: the message (74%), a
+   column for the seal and the slide list (26%), and the brand row beneath.
+   Every size inside is a fraction of the hero's own width (cqw), so each part
+   keeps the same share of the cover on a laptop, a monitor and at any zoom. ── */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .sh-xhero {
+    container-type: inline-size;
+    display: grid !important;
+    grid-template-columns: minmax(0, 74fr) minmax(0, 26fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__content {
+    grid-column: 1; grid-row: 1; gap: 2.9cqw !important;
+    padding: max(120px, 9cqw) 2cqw 3.4cqw 4.2cqw !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.13);
+  }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__copy { width: auto; max-width: none; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__title { font-size: 5.9cqw !important; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__badge { font-size: 0.95cqw !important; margin-bottom: 1.7cqw !important; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__sub { max-width: 44cqw !important; margin-top: 1.7cqw !important; font-size: 1.55cqw !important; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__cta { height: 4cqw !important; padding: 0 2.2cqw !important; font-size: 1.3cqw !important; }
+
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__seal,
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__index {
+    position: relative !important; inset: auto !important; transform: none !important;
+    grid-column: 2; grid-row: 1; justify-self: end; margin-right: 4.2cqw;
+  }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__seal { align-self: end; margin-bottom: 13.8cqw; } /* sits just above the slide list */
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__seal img { width: 8.5cqw !important; max-height: 8.5cqw !important; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__index { align-self: end; margin-bottom: 3.4cqw; gap: 1.3cqw !important; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__idx { gap: 0.8cqw; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__idx-label { font-size: 1.2cqw !important; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__idx-mark { font-size: 1.05cqw !important; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__idx-rule { width: 1.8cqw; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__idx.is-on .sh-xhero__idx-rule span { width: 1.8cqw; }
+
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__brands {
+    grid-column: 1 / -1; grid-row: 2; gap: 1.6cqw !important;
+    padding: 1.5cqw 4.2cqw 1.7cqw !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+  }
+  html:has(.site-header--gift) .sh-xhero .sh-xslot { height: 3.7cqw; }
+  html:has(.site-header--gift) .sh-xhero .sh-xlogo { max-height: 3.7cqw; max-width: 9.5cqw; }
+}
+
+/* ── TEMPORARY GUIDES: hero cell outlines, for checking alignment. Remove
+   this whole block when done. Solid = a cell, dashed = what sits inside it. ── */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__content,
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__brands { outline: 2px solid #f0c420; outline-offset: -2px; }
+  html:has(.site-header--gift) .sh-xhero::after { content: ""; grid-column: 2; grid-row: 1; outline: 2px solid #35d0ff; outline-offset: -2px; pointer-events: none; }
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__copy,
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__actions,
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__seal,
+  html:has(.site-header--gift) .sh-xhero .sh-xhero__index,
+  html:has(.site-header--gift) .sh-xhero .sh-xslot { outline: 1px dashed rgba(255, 255, 255, 0.85); }
+}
+
+/* ── Product page: the secondary bar, matching the one above the shop grid ── */
+html:has(.site-header--gift) .sh-results--pdp { flex-wrap: nowrap; min-height: 52px; margin: 0 0 12px; }
+.sh-trail { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 0; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: 0.98rem; color: var(--sh-ink-2); }
+.sh-trail li { display: flex; align-items: baseline; min-width: 0; }
+.sh-trail li + li::before { content: "/"; margin: 0 10px; color: var(--sh-line); }
+.sh-trail a { color: var(--sh-ink-2); text-decoration: none; }
+.sh-trail a:hover { color: var(--sh-ink); text-decoration: underline; text-underline-offset: 3px; }
+.sh-trail [aria-current] { font-weight: 700; color: var(--sh-ink); }
+.sh-trail a:focus-visible { outline: 2px solid var(--sh-gold); outline-offset: 2px; }
+@media (max-width: 700px) { .sh-trail li:not(:last-child):not(:nth-last-child(2)) { display: none; } .sh-trail li:nth-last-child(2)::before { content: none; } }
+html[data-theme="dark"] .sh-trail [aria-current] { color: #e7ebf0; }
+
+/* ── Shop page: more of the sidebar and the bar put to work ── */
+html:has(.site-header--gift) .sh-results__search--pdp { flex: none; margin-left: auto; }
+.sh-sizeopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; padding: 4px 16px 6px 19px; }
+.sh-sizeopt { height: 34px; padding: 0 4px; border: 1px solid var(--sh-line); border-radius: 3px; background: var(--sh-paper); color: var(--sh-ink); font: inherit; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.sh-sizeopt:hover { border-color: var(--sh-ink-2); }
+.sh-sizeopt.active { background: var(--sh-denim-deep); border-color: var(--sh-denim-deep); color: #fff; box-shadow: inset 0 -3px 0 var(--sh-gold); }
+.sh-sizeopt:focus-visible { outline: 2px solid var(--sh-gold); outline-offset: 2px; }
+html[data-theme="dark"] .sh-sizeopt { background: transparent; color: #e7ebf0; border-color: #334052; }
+html[data-theme="dark"] .sh-sizeopt.active { background: var(--sh-gold); border-color: var(--sh-gold); color: #1a2433; box-shadow: none; }
+
+.sh-density { display: none; }
+@media (min-width: 1025px) {
+  .sh-density { display: flex; flex: none; border: 1px solid var(--sh-line); border-radius: 3px; overflow: hidden; }
+  .sh-density button { display: grid; place-items: center; width: 36px; height: 34px; padding: 0; border: 0; background: var(--sh-paper); color: var(--sh-ink-2); cursor: pointer; }
+  .sh-density button + button { border-left: 1px solid var(--sh-line); }
+  .sh-density button.active { background: var(--sh-denim-deep); color: #fff; }
+  .sh-density button:focus-visible { outline: 2px solid var(--sh-gold); outline-offset: -2px; }
+  html:has(.site-header--gift) .apparel-grid.sh-grid--c6 { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  html:has(.site-header--gift) .sh-grid--c6 .product-card__name { font-size: 0.875rem !important; }
+}
+@media (min-width: 1025px) {
+  /* Small tiles carry the essentials only: brand, name, price, colours. */
+  html:has(.site-header--gift) .sh-grid--c6 .product-card__sizes,
+  html:has(.site-header--gift) .sh-grid--c6 .product-card__gender,
+  html:has(.site-header--gift) .sh-grid--c6 .product-card__colors-text { display: none !important; }
+}
+
+/* ── Filters live in the results bar on desktop, as menus ── */
+.sh-fbar { display: none; }
+@media (min-width: 1025px) {
+  .sh-fbar { display: flex; align-items: center; gap: 6px; margin-right: auto; }
+  /* the sidebar keeps the collections; its filter groups move to the bar */
+  html:has(.site-header--gift) .home-catalog__filters .home-catalog__filter-group,
+  html:has(.site-header--gift) .home-catalog__filters .home-catalog__filter-clear { display: none !important; }
+  /* picked filters are counted on the menu buttons, so the bar keeps only "Clear all" */
+  html:has(.site-header--gift) .sh-results__chips li:not(:last-child) { display: none; }
+  html:has(.site-header--gift) .sh-results__chips { margin: 0; }
+  .sh-fmenu { position: relative; }
+  .sh-fmenu summary { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 11px 0 12px; border: 1px solid var(--sh-line); border-radius: 3px; background: var(--sh-paper); color: var(--sh-ink); font-size: 0.95rem; font-weight: 600; cursor: pointer; list-style: none; user-select: none; white-space: nowrap; }
+  .sh-fmenu summary::-webkit-details-marker { display: none; }
+  .sh-fmenu summary::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 1px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: 0.7; }
+  .sh-fmenu summary:hover { border-color: var(--sh-ink-2); }
+  .sh-fmenu summary:focus-visible { outline: 2px solid var(--sh-gold); outline-offset: 2px; }
+  .sh-fmenu[open] summary { background: var(--sh-denim-deep); border-color: var(--sh-denim-deep); color: #fff; }
+  .sh-fmenu[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+  .sh-fmenu summary b { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--sh-gold); color: #1a2433; font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sh-fmenu__panel { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; min-width: 200px; padding: 8px 6px; border: 1px solid var(--sh-line); border-radius: 4px; background: var(--sh-paper); box-shadow: 0 14px 30px -12px rgba(16, 24, 36, 0.4); }
+  .sh-fmenu__panel .home-catalog__filter-opt { width: 100%; padding-left: 10px !important; padding-right: 10px !important; white-space: nowrap; }
+  .sh-fmenu__panel--cols { display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+  .sh-fmenu__panel--sizes { display: grid; grid-template-columns: repeat(5, 46px); gap: 6px; padding: 10px; }
+  html[data-theme="dark"] .sh-fmenu summary, html[data-theme="dark"] .sh-fmenu__panel { background: #151c26; color: #e7ebf0; border-color: #334052; }
+}
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .sh-fbar { margin-right: 0; }
+  html:has(.site-header--gift) .sh-results__chips { order: 1; margin: 0 auto 0 4px; }
+  html:has(.site-header--gift) .sh-results:not(:has(.sh-results__chips)) .sh-fbar { margin-right: auto; }
+  html:has(.site-header--gift) .sh-density, html:has(.site-header--gift) .sh-results__sort { order: 2; }
+  .sh-fmenu__panel--cols { grid-template-columns: repeat(2, minmax(176px, 1fr)); }
+}
+
+/* ── Product page: a smaller photo column, so the details start further left ── */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .product-modal__layout { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr) !important; }
+}
+
+/* ── Product cards: price as a chip in the photo's bottom-right corner ── */
+html:has(.site-header--gift) .product-card__pricechip {
+  position: absolute; right: 0; bottom: 0; z-index: 2; pointer-events: none;
+  padding: 4px 8px 3px 10px; border-radius: 2px 0 0 0;
+  background-color: var(--sh-canvas); color: var(--sh-denim);
+  font-size: 0.8125rem; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums;
+}
+html:has(.site-header--gift) .product-card .product-card__price-group,
+html:has(.site-header--gift) .product-card .product-card__price-bottom { display: none !important; }
+html[data-theme="dark"]:has(.site-header--gift) .product-card__pricechip { color: #c3cedc; }
+
+/* ── Shop grid: five across on full-width desktop (small tiles: seven) ── */
+@media (min-width: 1281px) {
+  html:has(.site-header--gift) .home-catalog__inner > .apparel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  html:has(.site-header--gift) .home-catalog__inner > .apparel-grid.sh-grid--c6 { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+}
+
+/* ── Products per row: 4, 5 or 6, picked in the bar (wide desktop only) ── */
+@media (min-width: 1025px) and (max-width: 1280px) { .sh-density { display: none; } }
+@media (min-width: 1281px) {
+  html:has(.site-header--gift) .home-catalog__inner > .apparel-grid.sh-grid--c4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  html:has(.site-header--gift) .home-catalog__inner > .apparel-grid.sh-grid--c5 { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  html:has(.site-header--gift) .home-catalog__inner > .apparel-grid.sh-grid--c6 { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .sh-density button { width: 34px; font: inherit; font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+
+/* ── Search moved from the header into the secondary bar (desktop) ── */
+@media (min-width: 1025px) {
+  html:has(.site-header--gift) .site-header .site-header__search,
+  html:has(.site-header--gift) .site-header .site-header__search-btn { display: none !important; }
+  html:has(.site-header--gift) .sh-results__search--shop { order: 2; flex: 0 1 230px; width: auto; min-width: 150px; margin-left: 0; }
+}
+
+/* Colour swatches: nearly square corners (product cards and product page). */
+html:root .product-card .product-card__color-dot,
+html:root .product-modal .product-modal__color,
+html:root .product-modal__color { border-radius: 1px; }
+
+/* Colour swatches sit slightly closer together on the cards. */
+html:root body .product-card .product-card__colors { gap: 3.5px; column-gap: 3.5px; }
+
+/* The swatch / size row is always one line. product-catalog.tsx adds --s1
+   (drop the gender word) or --s2 (drop the sizes too) when a colour name
+   needs the room. */
+html:root .product-card .product-card__color-size-row--oneline { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; column-gap: 0.5em; }
+html:root .product-card .product-card__color-size-row--oneline > * { flex-shrink: 0; }
+html:root .product-card .product-card__color-size-row--oneline .product-card__colors { flex-wrap: nowrap; }
+html:root .product-card .product-card__color-size-row--oneline .product-card__sizes { white-space: nowrap; }
+html:root .product-card .product-card__color-size-row--s1 .product-card__gender,
+html:root .product-card .product-card__color-size-row--s2 .product-card__gender,
+html:root .product-card .product-card__color-size-row--s2 .product-card__sizes { display: none !important; }
+/* Sizes stay in the right corner: the gender word (when shown) takes the free
+   space on its left, otherwise the sizes do. */
+html:root .product-card .product-card__color-size-row--oneline .product-card__gender { margin-left: auto; }
+html:root .product-card .product-card__color-size-row--oneline:not(:has(.product-card__gender)) .product-card__sizes,
+html:root .product-card .product-card__color-size-row--s1 .product-card__sizes { margin-left: auto; }
+
+/* Spacing panel (working tool). For now it takes the place of the shop
+   sidebar: the sidebar's own contents are hidden while the panel is open.
+   Click the panel's title to collapse it and get the sidebar back. */
+.sp-panel { display: none; }
+@media (min-width: 1000px) {
+  html:not(.sp-panel-closed) .home-catalog__filters > *:not(.sp-panel) { display: none !important; }
+  .sp-panel { display: block; position: fixed; left: 0; top: 72px; bottom: 0; z-index: 60; width: 256px; box-sizing: border-box; overflow-y: auto; padding: 10px 12px 14px; background: #fff; border-right: 1px solid #d5d8dc; font: 500 12px/1.3 Barlow, system-ui, sans-serif; color: #1c2430; }
+  html.sp-panel-closed .sp-panel { top: auto; overflow: visible; border-top: 1px solid #d5d8dc; padding: 8px 12px; }
+  .sp-panel__head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+  .sp-panel__title { flex: 1; text-align: left; font: 700 14px/1.2 Barlow, system-ui, sans-serif; background: none; border: 0; padding: 2px 0; color: inherit; cursor: pointer; }
+  .sp-panel__btn { font: 600 11px/1 Barlow, system-ui, sans-serif; padding: 4px 6px; border: 1px solid #c7cace; border-radius: 2px; background: #f4f5f6; color: inherit; cursor: pointer; }
+  .sp-panel__btn:hover { background: #e9ebed; }
+  .sp-panel button:focus-visible, .sp-panel input:focus-visible { outline: 2px solid #1c2430; outline-offset: 1px; }
+  .sp-panel__group { margin: 12px 0 2px; padding-bottom: 3px; border-bottom: 1px solid #e3e5e8; font: 700 12px/1.2 Barlow, system-ui, sans-serif; }
+  .sp-panel__row { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; align-items: baseline; margin-top: 5px; }
+  .sp-panel__val { font-variant-numeric: tabular-nums; color: #5b6168; }
+  .sp-panel__val--changed { color: #1c2430; font-weight: 700; }
+  .sp-panel__row input { grid-column: 1 / -1; width: 100%; margin: 1px 0 0; height: 14px; accent-color: #1c2430; }
+  html.sp-panel-closed .sp-panel__list, html.sp-panel-closed .sp-panel__btn { display: none; }
+}
+
+/* Shop page only (the page with the catalogue and no hero): one typeface,
+   Barlow, for every piece of text and every number, headings included. */
+html:has(.home-catalog):not(:has(.sh-xhero)) { --sh-stencil: "Barlow", system-ui, sans-serif; }
+html:has(.home-catalog):not(:has(.sh-xhero)) body,
+html:has(.home-catalog):not(:has(.sh-xhero)) body *:not(svg):not(svg *) { font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif !important; }
+@media (min-width: 1000px) {
+  /* A letter-spacing slider sits indented under its text-size slider. */
+  .sp-panel__row--sub { margin: 1px 0 8px 12px; }
+  .sp-panel__row--sub .sp-panel__name { color: #5b6168; }
+}
+
+/* One left edge for the card: the title, the colour swatches and the brand
+   chip's text all start --sh-card-edge in from the card's left side. */
+html:root body .product-card { --sh-card-edge: 7.5px; }
+html:root body .product-card .product-card__info { padding-left: var(--sh-card-edge); }
+html:root body .product-card .product-card__brand { padding-left: var(--sh-card-edge); }
+/* A long title may widen its row to the right only, never past the left edge. */
+html:root body .product-card .product-card__name-row,
+html:root body .product-card .product-card__name-row.product-card__name-row--wide { margin-left: 0; }
+
+/* The swatch / size row is exactly as tall as its swatches, with no hidden
+   slack above or below it, so the two numbers that matter are plain:
+   title-to-swatches (the title row's bottom margin) and swatches-to-card-bottom
+   (the info block's bottom padding). Values chosen to match the look before. */
+html:root body .product-card .product-card__color-size-row { margin-bottom: 0; }
+html:root body .product-card .product-card__color-size-row .product-card__sizes,
+html:root body .product-card .product-card__color-size-row .product-card__sizes-line,
+html:root body .product-card .product-card__color-size-row .product-card__gender,
+html:root body .product-card .product-card__color-size-row .product-card__color-name,
+html:root body .product-card .product-card__color-size-row .product-card__color-more { line-height: 1.1; }
+html:root body .product-card .product-card__name-row { margin-bottom: 6px; }
+html:root body .product-card .product-card__info { padding-bottom: 14px; }
+/* Clip the row sideways only, so letter tails (the "y" in Grey) are not cut. */
+html:root .product-card .product-card__color-size-row--oneline { overflow: visible; overflow-x: clip; }
+
+/* One card padding value: the left edge (title, swatches, brand chip text),
+   the right edge and the bottom all use --sh-card-pad. */
+html:root body .product-card { --sh-card-pad: 7.5px; --sh-card-edge: var(--sh-card-pad); }
+html:root body .product-card .product-card__info { padding-right: var(--sh-card-pad); padding-bottom: var(--sh-card-pad); }
+@media (min-width: 1000px) {
+  /* The slider for the part of the card under the pointer. */
+  .sp-panel__row--hot { background: #fff1b8; box-shadow: 0 0 0 4px #fff1b8; border-radius: 1px; }
+  .sp-panel__row--hot .sp-panel__name { font-weight: 700; }
+}
+/* The price chip's text lines up with the right edge, like the sizes below it. */
+html:root body .product-card .product-card__pricechip { padding-right: var(--sh-card-pad); }
+/* Equal padding either side of the price, set by the card padding. */
+html:root body .product-card .product-card__pricechip { padding-left: var(--sh-card-pad); }
+/* Equal padding either side of the brand name, set by the card padding. */
+html:root body .product-card .product-card__brand { padding-right: var(--sh-card-pad); }
+/* The colour name sits one card-padding away from the swatches. */
+html:root body .product-card .product-card__colors { --sh-swatch-gap: 3.5px; }
+html:root body .product-card .product-card__colors .product-card__color-name { margin-left: calc(var(--sh-card-pad) - var(--sh-swatch-gap)); }
+/* The title's box is trimmed to its letters (capital tops to baseline), so
+   "Photo to title" and "Title to swatches" measure real visible space: at 0 the
+   letters touch. The defaults below add back the line spacing that used to be
+   hidden, so the cards look as before. */
+html:root body .product-card .product-card__name { text-box: trim-both cap alphabetic; }
+html:root body .product-card .product-card__name-row { min-height: 0; margin-bottom: 11px; }
+html:root body .product-card .product-card__info { padding-top: 9px; }
+/* Card padding is the one spacing rule: it is also the space from the photo to
+   the title, and the title-to-swatches gap is two thirds of it (the title and
+   its swatches are a group, so they sit closer than the padding around them). */
+html:root body .product-card .product-card__info { padding-top: var(--sh-card-pad); }
+html:root body .product-card .product-card__name-row { margin-bottom: calc(var(--sh-card-pad) * 2 / 3); }
+/* The swatch row's text (sizes, Men's/Women's, colour name) sits on the same
+   bottom line as the swatches, trimmed to its letters, so the space under the
+   row is the card padding everywhere along it. */
+html:root body .product-card .product-card__color-size-row,
+html:root body .product-card .product-card__color-size-row .product-card__colors { align-items: flex-end; }
+html:root body .product-card .product-card__color-size-row .product-card__sizes,
+html:root body .product-card .product-card__color-size-row .product-card__gender,
+html:root body .product-card .product-card__color-size-row .product-card__color-name,
+html:root body .product-card .product-card__color-size-row .product-card__color-more { text-box: trim-both cap alphabetic; }
+
+/* 2 per row: a testing view with big cards (wide desktop only, like 4/5/6). */
+@media (min-width: 1281px) {
+  html:root .home-catalog__inner > .apparel-grid.sh-grid--c2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  /* Each card is a 5-per-row card magnified 2.5 times, so spacing and text are
+     exactly what the normal view uses, just big enough to see and label. */
+  html:root .home-catalog__inner > .apparel-grid.sh-grid--c2 > .product-card { zoom: var(--sh-c2-zoom, 2.5); }
+}
+/* Spacing labels drawn over the cards in the 2-per-row view. */
+.sp-ov { position: fixed; inset: 0; pointer-events: none; z-index: 55; }
+.sp-ov__dim { position: absolute; background: #e2007a; }
+.sp-ov__dim--v { width: 1px; transform: translateX(-0.5px); }
+.sp-ov__dim--h { height: 1px; transform: translateY(-0.5px); }
+.sp-ov__dim::before, .sp-ov__dim::after { content: ""; position: absolute; background: #e2007a; }
+.sp-ov__dim--v::before, .sp-ov__dim--v::after { left: -3px; width: 7px; height: 1px; }
+.sp-ov__dim--v::before { top: 0; } .sp-ov__dim--v::after { bottom: 0; }
+.sp-ov__dim--h::before, .sp-ov__dim--h::after { top: -3px; width: 1px; height: 7px; }
+.sp-ov__dim--h::before { left: 0; } .sp-ov__dim--h::after { right: 0; }
+.sp-ov__tag { position: absolute; padding: 1px 3px; background: #c2006a; color: #fff; font: 700 10px/1.1 Barlow, system-ui, sans-serif !important; border-radius: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sp-ov__dim--v .sp-ov__tag { left: 6px; top: 50%; transform: translateY(-50%); }
+.sp-ov__dim--h .sp-ov__tag { left: 50%; bottom: 5px; transform: translateX(-50%); }
+.sp-ov__size { position: absolute; transform: translate(-100%, -100%); padding: 1px 3px; background: #1d4ed8; color: #fff; font: 700 10px/1.1 Barlow, system-ui, sans-serif !important; border-radius: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sp-ov__size--left { transform: translate(0, -100%); }
+
+/* Brand and price chips: a shade darker than the card, so they read as tabs
+   on the photo rather than as part of the card below. */
+html:root body .product-card .product-card__brand,
+html:root body .product-card .product-card__pricechip { background-color: #e1e4e9 !important; /* card is #eef0f3 */ }
+html[data-theme="dark"]:root body .product-card .product-card__brand,
+html[data-theme="dark"]:root body .product-card .product-card__pricechip { background-color: #28303c !important; /* card is #1b222c */ }
+/* Size text (and Men's/Women's, colour name, "+") is centred on the swatches:
+   the middle of the capital letters sits level with the middle of the swatches. */
+html:root body .product-card .product-card__color-size-row,
+html:root body .product-card .product-card__color-size-row .product-card__colors { align-items: center; }
+/* Chips: trimmed to their letters, with the card padding above and below as
+   well as at the sides, so the space around the text is the same all round. */
+html:root body .product-card .product-card__brand,
+html:root body .product-card .product-card__pricechip { text-box: trim-both cap alphabetic; padding-top: var(--sh-card-pad); padding-bottom: var(--sh-card-pad); }
+/* Title to swatches equals the card padding too (was two thirds of it). */
+html:root body .product-card .product-card__name-row { margin-bottom: var(--sh-card-pad); }
+/* Brand and price chips share one text size. */
+html:root body .product-card .product-card__brand,
+html:root body .product-card .product-card__pricechip { font-size: 13px; }

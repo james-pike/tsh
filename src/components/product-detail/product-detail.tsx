@@ -708,7 +708,10 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             )}
           </div>
           <div class="product-modal__details">
-            <h1 class="product-modal__name">{p.name}</h1>
+            {/* Brand on its own line above the title, as on the sister sites, so
+                the title does not repeat it. */}
+            {brandOf(p) && <div class="pdp-brand">{brandOf(p)}</div>}
+            <h1 class="product-modal__name">{brandOf(p) ? stripBrand(p.name, brandOf(p)!) : p.name}</h1>
             {(() => {
               // Tall fit costs more on some SKUs. The fit is either a Regular/Tall
               // variant toggle (getVariantMap) or a tall-suffixed size token.
