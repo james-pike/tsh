@@ -2181,3 +2181,9 @@ html:root body .product-card .product-card__pricechip { font-size: 13px; }
      don't hop as the slides change. */
   html:root body .sh-xhero .sh-xhero__content { justify-content: flex-start; padding-top: 64px; }
 }
+
+/* Home page: no scroll anchoring. Chrome (not Safari) moves the scroll position
+   to make up for anything above the screen that changes size, such as a cover
+   slide or an image finishing loading, which shows as a jump on the first
+   scroll. Safari has no scroll anchoring, which is why it never jumped there. */
+html:has(.sh-xhero), html:has(.sh-xhero) body { overflow-anchor: none; }
