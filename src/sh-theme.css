@@ -2156,18 +2156,24 @@ html:root body .product-card .product-card__pricechip { font-size: 13px; }
    so neither scrolling nor a slide with shorter text moves anything below it. */
 @media (max-width: 600px) {
   html:root .home-catalog__header { transition: opacity 0.18s ease, visibility 0.18s; }
-  html.sh-tabs-away:root .home-catalog__header { opacity: 0; visibility: hidden; pointer-events: none; }
+  /* Hidden from the first paint on the home page; hero.tsx adds .sh-tabs-here
+     once the products reach the top of the screen. */
+  html:has(.sh-xhero):not(.sh-tabs-here):root .home-catalog__header { opacity: 0; visibility: hidden; pointer-events: none; }
   html:root body .apparel-page .sh-hero.sh-xhero { margin-top: 0; min-height: 0; height: max(calc(100svh - 55px), 560px); }
   html:root body .apparel-page:has(.sh-hero) .home-catalog__inner { padding-top: 44px !important; }
 
   html:root body .sh-xhero .sh-xhero__content { flex: 1; justify-content: center; gap: 24px; padding: 24px 20px 20px; }
-  html:root body .sh-xhero .sh-xhero__badge { font-size: 0.75rem; padding: 6px 11px; margin-bottom: 16px; }
-  html:root body .sh-xhero .sh-xhero__title { font-size: 3rem; line-height: 1; }
+  html:root body .sh-xhero .sh-xhero__badge { margin-bottom: 16px; }
+  /* Headline back at its full size, except where "Embroidery" would run off a
+     narrow screen: then every slide's headline shrinks just enough to fit. */
+  html:root body .sh-xhero .sh-xhero__title { font-size: min(3.72rem, calc((100vw - 40px) / 6.4)); }
+  /* Subtitle back at its full size too, a touch smaller only on the narrowest
+     phones so it still fits in three lines. */
+  html:root body .sh-xhero .sh-xhero__sub { font-size: min(25.5px, 6.5vw); }
   html:root body .sh-xhero .sh-xhero__sub {
-    margin-top: 14px; max-width: 32ch; font-size: 1.0625rem; line-height: 1.45;
+    margin-top: 14px;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
   }
-  html:root body .sh-xhero .sh-xhero__cta { height: 52px; padding: 0 26px; font-size: 1.0625rem; }
 }
 @media (max-width: 600px) {
   /* Brand row: logos kept inside their own cell (they were wider than it and
@@ -2187,3 +2193,29 @@ html:root body .product-card .product-card__pricechip { font-size: 13px; }
    slide or an image finishing loading, which shows as a jump on the first
    scroll. Safari has no scroll anchoring, which is why it never jumped there. */
 html:has(.sh-xhero), html:has(.sh-xhero) body { overflow-anchor: none; }
+
+/* ── Phone cover, final layout ────────────────────────────────────────────────
+   Three bands, top to bottom: the copy block centred in the open space, a row
+   of slide markers, and the brand logos along the bottom edge. Every slide's
+   copy block is the same height (the subtitle always takes three lines of
+   room), so centring it never makes anything hop between slides. */
+@media (max-width: 600px) {
+  html:root body .sh-xhero .sh-xhero__content { justify-content: center; gap: 26px; padding: 28px 20px 24px; }
+  html:root body .sh-xhero .sh-xhero__sub { min-height: calc(3lh); }
+  /* Full-width button: easy to reach with a thumb, and it squares the block off. */
+  html:root body .sh-xhero .sh-xhero__actions { width: 100%; }
+  html:root body .sh-xhero .sh-xhero__cta { width: 100%; justify-content: center; }
+
+  /* Slide markers: short bars, the current one gold, so it reads as a carousel. */
+  html:root body .sh-xhero .sh-xhero__index { position: relative; inset: auto; transform: none; display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 0 20px 18px; }
+  html:root body .sh-xhero .sh-xhero__idx { padding: 10px 0; text-shadow: none; }
+  html:root body .sh-xhero .sh-xhero__idx-label,
+  html:root body .sh-xhero .sh-xhero__idx-mark { display: none; }
+  html:root body .sh-xhero .sh-xhero__idx-rule { width: auto; }
+  html:root body .sh-xhero .sh-xhero__idx-rule span { width: 22px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.45); }
+  html:root body .sh-xhero .sh-xhero__idx.is-on .sh-xhero__idx-rule span { width: 40px; background: var(--sh-gold); }
+  html:root body .sh-xhero .sh-xhero__idx:focus-visible { outline: 2px solid var(--sh-gold); outline-offset: 2px; }
+
+  /* Logos sit on the bottom edge, clear of the phone's home bar. */
+  html:root body .sh-xhero .sh-xhero__brands { padding: 0 20px calc(18px + env(safe-area-inset-bottom)); }
+}

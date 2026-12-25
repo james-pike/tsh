@@ -55,8 +55,8 @@ const SLIDES: Slide[] = [
     eyebrow: { en: "CSA-certified", fr: "Certifiées CSA" },
     head: [{ en: "Safety Footwear", fr: "Chaussures de sécurité" }, { en: "Built to Protect", fr: "Faites pour protéger" }],
     sub: {
-      en: "CSA-certified steel toe, composite and met-guard boots from the brands crews rely on.",
-      fr: "Bottes certifiées CSA à embout d’acier, composite ou protège-métatarse, des marques fiables.",
+      en: "CSA-certified steel toe, composite and met-guard safety boots.",
+      fr: "Bottes de sécurité certifiées CSA à embout d’acier, composite ou protège-métatarse.",
     },
     brands: ["timberland", "terra", "keen", "redwing", "blundstone", "baffin", "royer", "jbgoodhue", "canadawest", "irishsetter"],
     badge: "2",
@@ -176,14 +176,14 @@ export const Hero = component$(() => {
       const catalog = document.querySelector(".home-catalog");
       const header = document.querySelector(".site-header");
       if (!catalog || !header) return;
-      const away = window.innerWidth <= 600 && catalog.getBoundingClientRect().top > header.getBoundingClientRect().bottom + 1;
-      root.classList.toggle("sh-tabs-away", away);
+      const here = catalog.getBoundingClientRect().top <= header.getBoundingClientRect().bottom + 1;
+      root.classList.toggle("sh-tabs-here", here);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
-    cleanup(() => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); root.classList.remove("sh-tabs-away"); });
+    cleanup(() => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); root.classList.remove("sh-tabs-here"); });
   });
   useVisibleTask$(({ cleanup }) => {
     const ready = () => (restReady.value = true);
