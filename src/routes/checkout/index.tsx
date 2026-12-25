@@ -56,6 +56,11 @@ export default component$(() => {
   const cartHydrated = useSignal(false);
 
   const summaryOpen = useSignal(true);
+  // Phones split this page in two: the cart first (items and totals), then the
+  // checkout details (name, address, payment) after "Continue to checkout".
+  // The second step is #details in the address, so the back button returns to
+  // the cart. Wider screens show both together and ignore this.
+  const step = useSignal<"cart" | "details">("cart");
   const formError = useSignal("");
   // Per-field validation messages, shown on each field's label line (not one
   // message at the bottom). Keys: firstName lastName email phone address city
@@ -182,8 +187,16 @@ export default component$(() => {
     // pushes the form (and Place Order) well down the page. Wider screens keep
     // it open.
     if (typeof window !== "undefined" && window.innerWidth <= 600) {
-      summaryOpen.value = false;
+      summaryOpen.value = location.hash !== "#details";
     }
+    const onHash = () => {
+      step.value = location.hash === "#details" ? "details" : "cart";
+      if (window.innerWidth <= 600) summaryOpen.value = step.value === "cart";
+      window.scrollTo(0, 0);
+    };
+    if (location.hash === "#details") step.value = "details";
+    window.addEventListener("hashchange", onHash);
+    cleanup(() => window.removeEventListener("hashchange", onHash));
     window.addEventListener("cart-updated", loadCart);
     cleanup(() => window.removeEventListener("cart-updated", loadCart));
   });
@@ -364,7 +377,7 @@ export default component$(() => {
   const isEmpty = cartHydrated.value && cart.items.length === 0;
 
   return (
-    <div class="modal-overlay checkout-page checkout-page--gift">
+    <div class={`modal-overlay checkout-page checkout-page--gift checkout-page--step-${step.value}`}>
       <div class="drawer cart-drawer">
         <div class="cart-drawer__site-header">
           <Link href="/" class="site-header__logo">
@@ -391,7 +404,11 @@ export default component$(() => {
             {/* Until a gift card is applied, only the code field shows — the
                 address/contact fields and payment section stay hidden (CSS). */}
             <div class="cart-drawer__details-step">
-              <Link href="/shop/" class="cart-drawer__back-btn">
+              <button type="button" class="cart-drawer__back-btn sh-step-back" onClick$={() => { if (history.length > 1 && location.hash === "#details") history.back(); else location.hash = ""; }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+                {locale.value === "fr" ? "Retour au panier" : "Back to cart"}
+              </button>
+              <Link href="/shop/" class="cart-drawer__back-btn sh-step-shop">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
                 {locale.value === "fr" ? "Retour à la boutique" : "Back to shop"}
               </Link>
@@ -603,8 +620,11 @@ export default component$(() => {
               <span class="cart-drawer__total">
                 {cartCount.value} {cartCount.value !== 1 ? t("cart.items", locale.value) : t("cart.item", locale.value)}{empProvince.value ? ` — $${orderTotal.value.toFixed(2)}` : ` — $${subtotal.value.toFixed(2)} + ${t("cart.invoice.tax", locale.value).toLowerCase()}`}
               </span>
+              <button type="button" class="btn btn--primary cart-drawer__order-btn sh-step-next" onClick$={() => { location.hash = "details"; }}>
+                {locale.value === "fr" ? "Passer à la caisse" : "Continue to checkout"}
+              </button>
               <button
-                class={`btn btn--primary cart-drawer__order-btn ${!canPlaceOrder.value ? "cart-drawer__order-btn--disabled" : ""}`}
+                class={`btn btn--primary cart-drawer__order-btn sh-step-place ${!canPlaceOrder.value ? "cart-drawer__order-btn--disabled" : ""}`}
                 disabled={!canTryOrder.value || submitting.value}
                 onClick$={submitOrder}
               >

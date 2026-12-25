@@ -1243,10 +1243,10 @@ html:has(.site-header--gift) .home-catalog__catnav-item:not(.sh-catgroup__head[a
   html:has(.site-header--gift) .product-modal__layout { padding-top: 28px !important; align-items: start !important; }
 }
 /* Checkout: one clean bar, full-height columns, no stray fragments. */
-html:has(.site-header--gift) .checkout-page { min-height: calc(100vh - 73px); background: var(--sh-paper) !important; }
+html:has(.site-header--gift) .checkout-page { min-height: calc(100vh - var(--wt-header-h)); background: var(--sh-paper) !important; }
 html:has(.site-header--gift) .checkout-page .cart-drawer__back-btn,
 html:has(.site-header--gift) .checkout-page .cart-drawer__header { box-shadow: none !important; border-bottom: 1px solid var(--sh-line) !important; }
-html:has(.site-header--gift) .checkout-page .drawer.cart-drawer { box-shadow: none !important; background: var(--sh-paper) !important; min-height: calc(100vh - 73px); }
+html:has(.site-header--gift) .checkout-page .drawer.cart-drawer { box-shadow: none !important; background: var(--sh-paper) !important; min-height: calc(100vh - var(--wt-header-h)); }
 @media (min-width: 1025px) {
   html:has(.site-header--gift) .checkout-page .cart-drawer__summary-toggle,
   html:has(.site-header--gift) .checkout-page .cart-drawer__summary-head svg { display: none !important; }
@@ -1505,7 +1505,7 @@ html:has(.site-header--gift) .product-modal__details li::marker { content: '' !i
 /* Desktop: the header sits over the cover until the page scrolls, then turns
    solid (as on the original landing page). */
 @media (min-width: 1025px) {
-  .sh-xhero { margin-top: -73px; min-height: 100svh; }
+  .sh-xhero { margin-top: calc(-1 * var(--wt-header-h)); min-height: 100svh; }
   .sh-xhero .sh-xhero__content { padding-top: 153px; }
   html:has(.sh-xhero):not(.scrolled) body .site-header.site-header--gift,
   html:has(.sh-xhero):not(.scrolled) body .site-header.site-header--gift .site-header__inner {
@@ -2014,7 +2014,6 @@ html:root .product-card .product-card__color-size-row--s1 .product-card__sizes {
    Click the panel's title to collapse it and get the sidebar back. */
 .sp-panel { display: none; }
 @media (min-width: 1000px) {
-  html:not(.sp-panel-closed) .home-catalog__filters > *:not(.sp-panel) { display: none !important; }
   .sp-panel { display: block; position: fixed; left: 0; top: 72px; bottom: 0; z-index: 60; width: 256px; box-sizing: border-box; overflow-y: auto; padding: 10px 12px 14px; background: #fff; border-right: 1px solid #d5d8dc; font: 500 12px/1.3 Barlow, system-ui, sans-serif; color: #1c2430; }
   html.sp-panel-closed .sp-panel { top: auto; overflow: visible; border-top: 1px solid #d5d8dc; padding: 8px 12px; }
   .sp-panel__head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
@@ -2113,7 +2112,7 @@ html:root body .product-card .product-card__color-size-row .product-card__color-
   html:root .home-catalog__inner > .apparel-grid.sh-grid--c2 > .product-card { zoom: var(--sh-c2-zoom, 2.5); }
 }
 /* Spacing labels drawn over the cards in the 2-per-row view. */
-.sp-ov { position: fixed; inset: 0; pointer-events: none; z-index: 55; }
+.sp-ov { position: fixed; inset: 0; pointer-events: none; z-index: 2147482000; }
 .sp-ov__dim { position: absolute; background: #e2007a; }
 .sp-ov__dim--v { width: 1px; transform: translateX(-0.5px); }
 .sp-ov__dim--h { height: 1px; transform: translateY(-0.5px); }
@@ -2159,7 +2158,7 @@ html:root body .product-card .product-card__pricechip { font-size: 13px; }
   /* Hidden from the first paint on the home page; hero.tsx adds .sh-tabs-here
      once the products reach the top of the screen. */
   html:has(.sh-xhero):not(.sh-tabs-here):root .home-catalog__header { opacity: 0; visibility: hidden; pointer-events: none; }
-  html:root body .apparel-page .sh-hero.sh-xhero { margin-top: 0; min-height: 0; height: max(calc(100svh - 55px), 560px); }
+  html:root body .apparel-page .sh-hero.sh-xhero { margin-top: 0; min-height: 0; height: max(calc(100svh - var(--wt-header-h)), 560px); }
   html:root body .apparel-page:has(.sh-hero) .home-catalog__inner { padding-top: 44px !important; }
 
   html:root body .sh-xhero .sh-xhero__content { flex: 1; justify-content: center; gap: 24px; padding: 24px 20px 20px; }
@@ -2219,3 +2218,79 @@ html:has(.sh-xhero), html:has(.sh-xhero) body { overflow-anchor: none; }
   /* Logos sit on the bottom edge, clear of the phone's home bar. */
   html:root body .sh-xhero .sh-xhero__brands { padding: 0 20px calc(18px + env(safe-area-inset-bottom)); }
 }
+
+/* Phones: the category tab bar floats over the page (fixed), so the room the
+   catalog kept for it showed as a white band under the features. */
+@media (max-width: 600px) {
+  html:root body .apparel-page:has(.sh-hero) .home-catalog__inner { padding-top: 0 !important; }
+}
+/* Phones and tablets: the product page shows the breadcrumb bar under the
+   header, so the second one (category / item number) above the photo goes. */
+@media (max-width: 1023px) {
+  html:root body .sh-results--pdp { display: none !important; }
+}
+
+/* Phone checkout in two steps (see step in routes/checkout/index.tsx): the
+   cart, then the details on the next screen. Wider screens show both. */
+.sh-step-back, .sh-step-next { display: none !important; }
+@media (max-width: 600px) {
+  .checkout-page--step-cart .checkout-modal__form,
+  .checkout-page--step-cart .checkout-modal__pay,
+  .checkout-page--step-cart .cart-drawer__error,
+  .checkout-page--step-cart .sh-step-place,
+  .checkout-page--step-details .sh-step-shop { display: none !important; }
+  .checkout-page--step-cart .sh-step-next { display: inline-flex !important; align-items: center; justify-content: center; }
+  .checkout-page--step-details .sh-step-back { display: inline-flex !important; }
+}
+
+/* Header: slightly bigger logo, less room above and below it. The header's
+   height comes from --wt-box-h, and everything pinned under it (tab bar,
+   breadcrumbs, hero) reads the same variable, so it all follows. */
+@media (max-width: 600px) {
+  html:root:has(.site-header--gift) { --wt-box-h: 40px; --wt-box-my: 6px; }
+  html:has(.site-header--gift) .site-header .brand-cluster__logo { height: 22px; }
+}
+@media (min-width: 601px) and (max-width: 1024px) {
+  html:root:has(.site-header--gift) { --wt-box-h: 56px; }
+}
+@media (min-width: 1025px) {
+  html:root:has(.site-header--gift) { --wt-box-h: 58px; --wt-box-my: 4px; }
+  html:has(.site-header--gift) .site-header .brand-cluster__logo { height: 35px; }
+}
+/* Desktop: no strip of page grey between the sidebar and the product grid. */
+@media (min-width: 1025px) {
+  html:root body .home-catalog__inner { column-gap: 0 !important; }
+}
+/* Phones: the header buttons were sized from the header height; keep them at
+   their old size now the header is shorter. */
+@media (max-width: 600px) {
+  html:has(.site-header--gift) body .site-header .site-header__nav > button { height: 34px !important; }
+  html:has(.site-header--gift) body .site-header .site-header__nav > .cart-btn { width: 38px !important; min-width: 38px !important; }
+  html:has(.site-header--gift) body .site-header .site-header__nav > .hamburger-btn { width: 34px !important; }
+  html:has(.site-header--gift) body .site-header.site-header--gift .site-header__inner .cart-btn svg { width: 22px !important; height: 22px !important; }
+}
+/* Desktop: page links sit on the right, next to the cart, instead of centred. */
+@media (min-width: 1025px) {
+  html:root body .site-header .sh-nav { position: static !important; transform: none !important; left: auto; margin: 0 28px 0 auto !important; }
+}
+
+/* Spacing editor (spacing-panel.tsx): a small box at the bottom-left, over the
+   sidebar, and draggable lines and tags. */
+@media (min-width: 1000px) {
+  html:root body .sp-panel { top: auto !important; bottom: 0; max-height: 40vh; overflow-y: auto; border-top: 1px solid #d5d8dc; box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08); }
+  .sp-panel__btn--edit { background: #fff; }
+  html.sp-edit .sp-panel__btn--edit { background: #c2006a; border-color: #c2006a; color: #fff; }
+  .sp-panel__tip { margin: 6px 0 4px; color: #5b6168; font: 500 11px/1.35 Barlow, system-ui, sans-serif; }
+  .sp-panel__list { margin: 0; white-space: pre-wrap; font: 600 11px/1.45 Barlow, system-ui, sans-serif; color: #1c2430; }
+}
+/* Lines and tags take the mouse; the layer around them doesn't. */
+.sp-ov__dim, .sp-ov__size { pointer-events: auto; touch-action: none; }
+.sp-ov__dim--v { cursor: ns-resize; }
+.sp-ov__dim--h { cursor: ew-resize; }
+.sp-ov__size { cursor: move; }
+/* A wider invisible grab area around each 1px line. */
+.sp-ov__dim--v { border-left: 4px solid transparent; border-right: 4px solid transparent; background-clip: padding-box; margin-left: -4px; }
+.sp-ov__dim--h { border-top: 4px solid transparent; border-bottom: 4px solid transparent; background-clip: padding-box; margin-top: -4px; }
+.sp-ov--dragging, .sp-ov--dragging .sp-ov__tag { background-color: #ff2e9a !important; }
+html.sp-dragging, html.sp-dragging * { user-select: none !important; }
+html:root body .sp-panel { z-index: 2147482001 !important; }

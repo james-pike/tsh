@@ -893,7 +893,10 @@ export default component$(() => {
                 // header settle via the scroll listener), THEN open the search once
                 // it's pinned. In every other state nothing repositions, so we open
                 // synchronously (keeps the mobile keyboard opening on the first tap).
-                const needsReposition = !!catalog && (loc.url.pathname === "/" || loc.url.pathname === "/shop/") && window.scrollY < stickyPos - 1;
+                // With the menu open the page behind it is locked in place, so nothing
+                // may scroll or move the header: the search opens where it is.
+                const inMenu = menuOpen.value;
+                const needsReposition = !inMenu && !!catalog && (loc.url.pathname === "/" || loc.url.pathname === "/shop/") && window.scrollY < stickyPos - 1;
                 const open = () => {
                   searchOpen.value = true;
                   header?.classList.add("site-header--search-open");
@@ -914,7 +917,7 @@ export default component$(() => {
                   // bar, and every open nudged the page ~6px. That nudge was the
                   // shift around the tab strip.
                   const alreadyPinned = !!header?.classList.contains("site-header--tabs-stuck");
-                  if (!needsReposition && catalog && !alreadyPinned) {
+                  if (!inMenu && !needsReposition && catalog && !alreadyPinned) {
                     const top = catalog.getBoundingClientRect().top + window.scrollY - headerH;
                     // Only reposition for a MEANINGFUL gap. stickyTop() drifts a
                     // few px from the header's real height, so with the old +2
@@ -934,7 +937,7 @@ export default component$(() => {
                   // the visual viewport (iOS reports the keyboard offset via the
                   // viewport "scroll" event).
                   const vvp = window.visualViewport;
-                  if (vvp && header && (loc.url.pathname === "/" || loc.url.pathname === "/shop/")) {
+                  if (!inMenu && vvp && header && (loc.url.pathname === "/" || loc.url.pathname === "/shop/")) {
                     header.__pin?.();
                     // Self-tears down once the search closes (via any path), so we
                     // don't leak the pin and move the header when typing elsewhere.

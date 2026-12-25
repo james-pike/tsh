@@ -176,7 +176,11 @@ export const Hero = component$(() => {
       const catalog = document.querySelector(".home-catalog");
       const header = document.querySelector(".site-header");
       if (!catalog || !header) return;
-      const here = catalog.getBoundingClientRect().top <= header.getBoundingClientRect().bottom + 1;
+      // The bar shows once the top of the products reaches the bottom of where
+      // it pins, so it never lands on top of the "All products" row.
+      const bar = document.querySelector(".home-catalog__header");
+      const barH = bar && getComputedStyle(bar).position === "fixed" ? bar.getBoundingClientRect().height : 0;
+      const here = catalog.getBoundingClientRect().top <= header.getBoundingClientRect().bottom + barH + 1;
       root.classList.toggle("sh-tabs-here", here);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
